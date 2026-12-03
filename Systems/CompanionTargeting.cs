@@ -16,7 +16,9 @@ internal sealed class CompanionTargeting {
     internal bool Holding=>Obscured&&SameTarget&&Main.GameUpdateCount-lastSeen<SightGrace;
     internal NPC VisibleTarget=>SameTarget&&!Obscured?current:null;
     internal void Engage(NPC npc)=>Remember(npc);
-    internal void Clear(){current=null;currentEpoch=null;Obscured=false;}
+    NPC focus;CompanionNpcEpoch focusEpoch;
+    internal void Focus(NPC npc){focus=npc;focusEpoch=npc.GetGlobalNPC<CompanionNpcEpoch>();Remember(npc);}
+    internal void Clear(){focus=null;focusEpoch=null;current=null;currentEpoch=null;Obscured=false;}
     NPC Remember(NPC target){current=target;currentType=target?.type??0;currentEpoch=target?.GetGlobalNPC<CompanionNpcEpoch>();Obscured=false;if(target!=null)lastSeen=Main.GameUpdateCount;return target;}
     internal static bool Destructible(NPC npc)=>npc is {active:true,friendly:false,dontTakeDamage:false,immortal:false}&&npc.type>=NPCID.None&&NPCID.Sets.ProjectileNPC[npc.type];
     internal static bool Incoming(NPC npc,Vector2 point){
@@ -38,7 +40,12 @@ internal sealed class CompanionTargeting {
     }
     internal NPC Select(Player owner,Vector2 cat,bool working){
         if(owner.GetModPlayer<CompanionPlayer>().CombatMode==CompanionCombatMode.Passive)return Remember(null);
-        if(Marked(owner,cat) is {} marked)return Remember(marked);
+        if(Marked(owner,cat) is {} marked){focus=null;return Remember(marked);}
+        if(focus!=null){
+            if(focus.active&&ReferenceEquals(focusEpoch,focus.GetGlobalNPC<CompanionNpcEpoch>())&&
+                Attackable(owner,cat,focus,CompanionCombatReach.TrackingRange))return Remember(focus);
+            focus=null;focusEpoch=null;
+        }
         bool retained=SameTarget;
         // Acquisition and firing share both direct and conditional flight paths.
         var path=CompanionAttackPath.For(owner);

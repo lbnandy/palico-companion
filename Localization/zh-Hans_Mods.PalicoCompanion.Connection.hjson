@@ -1,0 +1,40 @@
+Title: 模型连接
+Local: 本机服务
+Custom: 自定义
+Address: 接口地址
+ModelLabel: 模型
+Model: 模型名称（可填写或从下方选择）
+PasteKey: 粘贴 API 密钥
+ReplaceKey: 已配置密钥 · 替换
+ClearKey: 清除保存密钥
+FetchModels: 获取模型
+Test: 测试连接
+Working: 正在连接…
+PendingKey: 密钥已填入，点击设置页的保存后生效。
+KeyFailed: 无法保存密钥。请检查剪贴板；非 Windows 请用环境变量。
+CustomHint: 填写服务提供的基础地址或完整接口地址。
+ChooseModel: 点击选择模型，也可在上方输入关键词筛选。
+NoModels: 服务没有返回模型，请手动填写模型名称。
+ModelsFailed: 无法获取模型，可手动填写后测试连接。
+Success: 连接成功，保存设置后即可聊天。
+Authentication: 密钥无效或没有访问权限。
+Configuration: 请检查地址、模型名称及该模型是否支持此回复格式。
+RateLimited: 请求受限，请检查服务额度或稍后再试。
+Timeout: 请求超时，请稍后再试。
+Failed: 请求失败，请稍后重试或检查服务状态。
+OpenAI: OpenAI
+DeepSeek: DeepSeek
+Gemini: Gemini
+Claude: Claude
+OpenRouter: OpenRouter
+Provider: 服务
+Qwen: 千问
+Doubao: 豆包
+SiliconFlow: 硅基流动
+QwenHint: 默认中国内地；其他地区请填写控制台提供的地址。
+NoMatchingModels: 没有匹配项，可改关键词或直接填写模型名称。
+EmptyResponse: 服务已响应，但模型没有返回文字。可重试或换模型。
+FormatResponse: 服务已响应，但回复格式有误。可重试或换模型。
+IncompleteResponse: 服务已响应，但回复被截断。可重试或换模型。
+InvalidResponse: 服务已响应，但返回内容不符合对话接口格式。
+Cancelled: 测试已取消。

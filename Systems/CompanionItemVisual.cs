@@ -28,7 +28,7 @@ public static class CompanionItemVisual {
         public bool Active,Requested;
         public SpriteBatch Batch;
         public Vector2 Feet;
-        public int Pose,Direction;
+        public int Pose,Direction,RiderFrame;
         public Color Light;
     }
     // Like CompanionDye.Scope, this is a draw-only, allocation-free scope.
@@ -36,13 +36,21 @@ public static class CompanionItemVisual {
     // after both hands' items, using the pose actually drawn for the body.
     public readonly struct HeldItemScope:IDisposable {
         readonly Foreground previous;
-        public HeldItemScope(SpriteBatch batch,Vector2 feet,int pose,int direction,Color light){
+        public HeldItemScope(SpriteBatch batch,Vector2 feet,int pose,int direction,Color light,int riderFrame){
             previous=pendingForeground;
-            pendingForeground=new Foreground{Active=true,Batch=batch,Feet=feet,Pose=pose,Direction=direction,Light=light};
+            pendingForeground=new Foreground{Active=true,Batch=batch,Feet=feet,Pose=pose,Direction=direction,Light=light,RiderFrame=riderFrame};
         }
         public void Dispose(){
             var current=pendingForeground;pendingForeground=previous;
-            if(current.Requested)DrawForeground(current.Batch,current.Feet,current.Pose,current.Direction,current.Light);
+            if(!current.Requested)return;
+            if(current.RiderFrame>=0){
+                if(!Palamute.UsesGroundBody(current.Pose)){
+                    Palamute.DrawRiderPaws(current.Batch,current.Feet,current.RiderFrame,current.Direction,current.Light);
+                    return;
+                }
+                current.Feet+=Palamute.BodyOffset(current.RiderFrame,current.Direction);
+            }
+            DrawForeground(current.Batch,current.Feet,current.Pose,current.Direction,current.Light);
         }
     }
     public static void BeginUse(Item item,Vector2 at) {

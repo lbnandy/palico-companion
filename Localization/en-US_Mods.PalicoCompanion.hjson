@@ -1,4 +1,5 @@
 Keybinds: {
+	PalamutePounce.DisplayName: Palamute pounce
 	Stow.DisplayName: Stow / call out Palico
 	Hud.DisplayName: Toggle Palico status card
 	Environment.DisplayName: Cycle terrain work mode
@@ -233,7 +234,14 @@ Configs: {
 
 		SharePotionBuffs: {
 			Label: Share potion and station buffs
-			Tooltip: Both modes share the owner's regular potion buffs and buffs from the Sharpening Station, Ammo Box, Crystal Ball, Bewitching Table and War Table until they end. Identical buffs do not stack. Inherited stats still use their own percentages, even with sharing disabled. Excludes food, pets, mounts, equipment procs and class bursts.
+			Tooltip:
+				'''
+				Shares the owner's regular potion buffs and buffs from these stations in both modes:
+				Sharpening Station, Ammo Box, Crystal Ball, Bewitching Table and War Table.
+				Shared buffs last until the owner's buff ends. Identical buffs do not stack.
+				Inherited stats use their own percentages even with sharing disabled.
+				Excludes food, pets, mounts, equipment procs and class bursts.
+				'''
 		}
 
 		DamageReductionInheritancePercent: {
@@ -606,20 +614,32 @@ Configs: {
 		Chat.Tooltip: ""
 		Both.Tooltip: ""
 	}
+
+	CompanionThinkingMode: {
+		Tooltip: ""
+		Default.Tooltip: ""
+		Off.Tooltip: ""
+		Minimal.Tooltip: ""
+		Low.Tooltip: ""
+		Medium.Tooltip: ""
+		High.Tooltip: ""
+		XHigh.Tooltip: ""
+		Max.Tooltip: ""
+	}
 }
 
 MemoryTwins: the Twins
 
 Speech: {
 	PetFood: {
-		Line1: For me? Thanks, Boss!
-		Line2: You should have a bite too, Boss.
-		Line3: Food! Give me a moment, Boss.
+		Line1: For me? Thanks, <palico-address>!
+		Line2: You should have a bite too, <palico-address>.
+		Line3: Food! Give me a moment, <palico-address>.
 	}
 
 	PetFoodFish: {
 		Line1: Fish! Now that's a treat, meow!
-		Line2: Save me some of this next time, Boss!
+		Line2: Save me some of this next time, <palico-address>!
 		Line3: So that's what smelled so good!
 	}
 
@@ -630,19 +650,19 @@ Speech: {
 	}
 
 	BossEventGoblin: {
-		Line1: Goblins at our doorstep, Meowster!
+		Line1: Goblins at our doorstep, <palico-address>!
 		Line2: Spiky balls! Watch your paws... feet!
 		Line3: They brought a whole army. Good thing you brought me!
 	}
 
 	BossEventSnowman: {
 		Line1: That snowman has a GUN! Mine never do that!
-		Line2: Don't shoot! Meowster, scoot over!
+		Line2: Don't shoot! <palico-address>, scoot over!
 		Line3: Why can't the snowmen I build help with the fighting?
 	}
 
 	BossEventPirate: {
-		Line1: Pirates! They're not getting our stuff, Meowster!
+		Line1: Pirates! They're not getting our stuff, <palico-address>!
 		Line2: Even their birds are fighting! Heads up!
 		Line3: If they're here to rob us... can we rob them back?
 	}
@@ -656,13 +676,13 @@ Speech: {
 	BossEventBloodMoon: {
 		Line1: The moon's gone red... I'm staying close tonight.
 		Line2: With all that racket outside, are we getting any sleep?
-		Line3: A red moon... I'll keep watch with you, Meowster.
+		Line3: A red moon... I'll keep watch with you, <palico-address>.
 	}
 
 	BossEventEclipse: {
 		Line1: Why's it dark already? Those things don't look sleepy!
 		Line2: It's daytime! Where did all these monsters come from?
-		Line3: Meowster, the sun's gone! It was just there!
+		Line3: <palico-address>, the sun's gone! It was just there!
 	}
 
 	BossEventPumpkinMoon: {
@@ -679,12 +699,12 @@ Speech: {
 
 	BossEventArmy: {
 		Line1: They're after the crystal! I'll help guard it!
-		Line2: More of them by the crystal, Meowster! On my way!
+		Line2: More of them by the crystal, <palico-address>! On my way!
 		Line3: Want our crystal? You'll have to get past me!
 	}
 
 	BossEventSlimeRain: {
-		Line1: That's not rain, Meowster! It's slimes!
+		Line1: That's not rain, <palico-address>! It's slimes!
 		Line2: Jelly falling from the sky... Wait. Not food.
 		Line3: Heads up! Today's rain bounces!
 	}
@@ -692,35 +712,35 @@ Speech: {
 	BossEventPillars: {
 		Line1: That's a lot of strange creatures around that pillar. Let's go together.
 		Line2: Where did that huge pillar come from?
-		Line3: I don't know this place, Meowster. Don't leave me behind!
+		Line3: I don't know this place, <palico-address>. Don't leave me behind!
 	}
 
 	RestEventQuiet: {
-		Line1: Meowster... I'm hungry. Didn't notice until now.
+		Line1: <palico-address>... I'm hungry. Didn't notice until now.
 		Line2: Let me have a look. You're not hurt, are you?
 		Line3: Finally, some quiet. I could barely hear myself calling you!
 	}
 
 	OwnerHurtDeath: {
-		Line1: Meowster...? I'll watch our things until you get back.
-		Line2: Meowster... I couldn't protect you.
+		Line1: <palico-address>...? I'll watch our things until you get back.
+		Line2: <palico-address>... I couldn't protect you.
 		Line3: We'll get it when you come back. I'll be here.
 	}
 
 	WelcomeRevived: {
-		Line1: Meowster! You're back! I was so worried.
+		Line1: <palico-address>! You're back! I was so worried.
 		Line2: You're back! Let me look at you. You're really okay?
 		Line3: Oh, thank goodness... I didn't know what to do.
 	}
 
 	WorkingBagFull: {
-		Line1: Bag's full, Meowster! Can't fit any more!
-		Line2: Can't squeeze another thing in. A little room, Meowster?
+		Line1: Bag's full, <palico-address>! Can't fit any more!
+		Line2: Can't squeeze another thing in. A little room, <palico-address>?
 		Line3: My bag's bursting... But there's more loot!
 	}
 
 	DeliveredUpgrade: {
-		Line1: This'll make you stronger, Meowster! Here!
+		Line1: This'll make you stronger, <palico-address>! Here!
 		Line2: Found something good! Don't lose it!
 		Line3: Saved this one for you. Go on, take it!
 	}
@@ -728,11 +748,11 @@ Speech: {
 	LootPlunder: {
 		Line1: Extra loot! {0}, all ours!
 		Line2: Hehe! They were hiding {0}. Not from these paws!
-		Line3: Look, Meowster! Another {0}. I'll take it!
+		Line3: Look, <palico-address>! Another {0}. I'll take it!
 	}
 
 	BossRematchSlimeKing: {
-		Line1: The big jelly's back, Meowster!
+		Line1: The big jelly's back, <palico-address>!
 		Line2: Back for another fight, crown and all. Sore loser?
 		Line3: We've beaten this one! Still a very big blob, though.
 	}
@@ -774,14 +794,14 @@ Speech: {
 	}
 
 	BossRematchWall: {
-		Line1: That moving wall again! Run and fight, Meowster!
+		Line1: That moving wall again! Run and fight, <palico-address>!
 		Line2: Same wall. Still won't let us turn back!
 		Line3: Another long run? Wait for these little legs!
 	}
 
 	BossRematchQueenSlime: {
 		Line1: The sparkly slime's back! Remember, she flies!
-		Line2: Keep looking up, Meowster! I remember those wings.
+		Line2: Keep looking up, <palico-address>! I remember those wings.
 		Line3: The queen wants another try. Doesn't give up... just like you.
 	}
 
@@ -792,7 +812,7 @@ Speech: {
 	}
 
 	BossRematchDestroyer: {
-		Line1: The metal worm's back, Meowster!
+		Line1: The metal worm's back, <palico-address>!
 		Line2: It brought those little flying eyes again!
 		Line3: I hear it underneath us! Just like last time!
 	}
@@ -806,13 +826,13 @@ Speech: {
 	BossRematchPlantera: {
 		Line1: The flower that chases people is back!
 		Line2: Remember this flower? It gets even angrier!
-		Line3: Who broke the bulb this time, Meowster?
+		Line3: Who broke the bulb this time, <palico-address>?
 	}
 
 	BossRematchGolem: {
 		Line1: That big lump of temple stone again!
 		Line2: Last time, even knocking its head off didn't stop it!
-		Line3: Back to break the temple's big rock, Meowster?
+		Line3: Back to break the temple's big rock, <palico-address>?
 	}
 
 	BossRematchDuke: {
@@ -846,31 +866,31 @@ Speech: {
 	}
 
 	RestMemory: {
-		Line1: Remember when we beat {0}, Meowster? Hehe. I do.
+		Line1: Remember when we beat {0}, <palico-address>? Hehe. I do.
 		Line2: We beat {0}, you and me! Still feels good to say it.
 		Line3: When you tell everyone about {0}, mention me too, okay?
 	}
 
 	FirstMeet: {
-		Line1: Gathering, hunting... take me along, Meowster! I'm here to help.
-		Line2: So you're my Meowster? Then I'm coming with you!
-		Line3: Meowster! Meowster! Don't leave without me!
+		Line1: Gathering, hunting... take me along, <palico-address>! I'm here to help.
+		Line2: So you're my <palico-address>? Then I'm coming with you!
+		Line3: <palico-address>! <palico-address>! Don't leave without me!
 		Line4: All packed! Where are we going?
 		Line5: Small cat, roomy bag. You'll see!
-		Line6: I want to see what's out there too, Meowster.
+		Line6: I want to see what's out there too, <palico-address>.
 	}
 
 	Welcome: {
-		Line1: Where to today, Meowster?
+		Line1: Where to today, <palico-address>?
 		Line2: Take me! Take me!
-		Line3: Out with my Meowster again. Hehe.
+		Line3: Out with my <palico-address> again. Hehe.
 		Line4: Bag's packed. Paws ready!
-		Line5: There you are, Meowster! I've been waiting!
+		Line5: There you are, <palico-address>! I've been waiting!
 		Line6: Oh, you're here! I'm awake, I'm awake!
 	}
 
 	Heal: {
-		Line1: Gulp... Took my potion, Meowster. I can keep up.
+		Line1: Gulp... Took my potion, <palico-address>. I can keep up.
 		Line2: Bitter... I didn't spit it out! Honest.
 		Line3: Potion down! I've still got some fight in me!
 		Line4: That's a bit better. That last hit really stung.
@@ -881,14 +901,14 @@ Speech: {
 	Downed: {
 		Line1: I need to hide a moment... Let me catch my breath.
 		Line2: No more hitting! I'm getting out of here!
-		Line3: Falling back, Meowster! I'll come help as soon as I can!
+		Line3: Falling back, <palico-address>! I'll come help as soon as I can!
 		Line4: Can't swing another paw... Just need a rest.
 		Line5: Couldn't hold on that time. I'll be back.
-		Line6: I'll come back, Meowster... Don't replace me.
+		Line6: I'll come back, <palico-address>... Don't replace me.
 	}
 
 	Recovered: {
-		Line1: Meowster! All better!
+		Line1: <palico-address>! All better!
 		Line2: Back to help! You're okay, aren't you?
 		Line3: I'm fine now! Where'd that nasty thing go?
 		Line4: Got my strength back. Let's get to it!
@@ -897,7 +917,7 @@ Speech: {
 	}
 
 	Tree: {
-		Line1: New little tree planted, Meowster!
+		Line1: New little tree planted, <palico-address>!
 		Line2: One tree down, one sapling in!
 		Line3: That tiny thing grows into a whole tree?
 		Line4: Grow big, little tree! We'll be back!
@@ -915,48 +935,48 @@ Speech: {
 	}
 
 	Recall: {
-		Line1: Coming, Meowster!
+		Line1: Coming, <palico-address>!
 		Line2: You call, I come running!
 		Line3: Here! Here! Glad you didn't forget me.
 		Line4: Need a paw with something?
-		Line5: Heard you! What's up, Meowster?
+		Line5: Heard you! What's up, <palico-address>?
 		Line6: I'm coming, I'm coming!
 	}
 
 	Rest: {
 		Line1: Not asleep. Just resting my eyes.
 		Line2: I was thinking... What was I thinking about?
-		Line3: Want to sit down too, Meowster?
+		Line3: Want to sit down too, <palico-address>?
 		Line4: No hurry? I'll sit a tiny bit longer.
-		Line5: Scoot over a little, Meowster?
+		Line5: Scoot over a little, <palico-address>?
 		Line6: Zzz... Hm? Are we going?
 	}
 
 	OwnerHurt: {
-		Line1: Meowster! Did that hurt?
-		Line2: Who hit my Meowster?!
+		Line1: <palico-address>! Did that hurt?
+		Line2: Who hit my <palico-address>?!
 		Line3: Still fighting after that? Then I'm with you.
 		Line4: You can say it hurts. I won't laugh.
 		Line5: I'm coming to help!
-		Line6: Meowster! Are you all right?
+		Line6: <palico-address>! Are you all right?
 	}
 
 	Ore: {
-		Line1: Got that ore loose, Meowster!
+		Line1: Got that ore loose, <palico-address>!
 		Line2: Hehe! Got it!
 		Line3: Oof... My paws are tingling.
 		Line4: Heave... there it goes!
-		Line5: Is that enough ore, Meowster?
+		Line5: Is that enough ore, <palico-address>?
 		Line6: More ore for us!
 	}
 
 	Loot: {
 		Line1: Found something!
 		Line2: This looks good. Into the bag!
-		Line3: Meowster! Another treasure for the bag!
+		Line3: <palico-address>! Another treasure for the bag!
 		Line4: Taking this too. You might need it.
 		Line5: Safely tucked away!
-		Line6: I'll carry the loot, Meowster!
+		Line6: I'll carry the loot, <palico-address>!
 	}
 
 	RouteRecovered: {
@@ -964,8 +984,8 @@ Speech: {
 		Line2: Much easier over here with you.
 		Line3: I wasn't lost... Just took the long way.
 		Line4: That path's blocked. Coming back to you!
-		Line5: Can't get through... Wait for me, Meowster!
-		Line6: Meowster! Finally caught up!
+		Line5: Can't get through... Wait for me, <palico-address>!
+		Line6: <palico-address>! Finally caught up!
 	}
 
 	Build: {
@@ -978,7 +998,7 @@ Speech: {
 	}
 
 	FoundCrystal: {
-		Line1: Meowster! Life Crystal, {0}!
+		Line1: <palico-address>! Life Crystal, {0}!
 		Line2: That shiny thing {0} is a Life Crystal!
 		Line3: Life Crystal {0}! Let's take it!
 		Line4: Found a Life Crystal! Look {0}.
@@ -988,7 +1008,7 @@ Speech: {
 
 	FoundChest: {
 		Line1: A chest, {0}! What's inside, I wonder?
-		Line2: Meowster! Chest, {0}!
+		Line2: <palico-address>! Chest, {0}!
 		Line3: A chest! Look {0}. I want a peek too.
 		Line4: There's a chest {0}! Let me watch you open it.
 		Line5: Found a chest, {0}. Shall we?
@@ -996,9 +1016,9 @@ Speech: {
 	}
 
 	FoundFruit: {
-		Line1: Life Fruit, {0}, Meowster!
+		Line1: Life Fruit, {0}, <palico-address>!
 		Line2: Look {0}! That's Life Fruit!
-		Line3: Meowster! Look! Life Fruit, {0}!
+		Line3: <palico-address>! Look! Life Fruit, {0}!
 		Line4: Found the Life Fruit! It's {0}.
 		Line5: Life Fruit, {0}. Saving that for you!
 		Line6: There's Life Fruit hiding in the leaves, {0}.
@@ -1010,7 +1030,7 @@ Speech: {
 		Line3: Plantera's Bulb, {0}! Take me if you're fighting it.
 		Line4: That pink flower {0} means big trouble.
 		Line5: Plantera's Bulb, {0}. Let's remember this spot.
-		Line6: Meowster! Plantera's Bulb! Right {0}.
+		Line6: <palico-address>! Plantera's Bulb! Right {0}.
 	}
 
 	FoundRescue: {
@@ -1018,15 +1038,15 @@ Speech: {
 		Line2: There's someone over there! Look {0}.
 		Line3: Let's check {0}. That person looks in trouble.
 		Line4: Someone's stuck, {0}. Can we help?
-		Line5: Meowster, someone's trapped {0}!
-		Line6: Someone needs rescuing {0}, Meowster!
+		Line5: <palico-address>, someone's trapped {0}!
+		Line6: Someone needs rescuing {0}, <palico-address>!
 	}
 
 	NoAmmo: {
-		Line1: Meowster, I've got no ammo for this weapon!
-		Line2: More ammo, Meowster?
+		Line1: <palico-address>, I've got no ammo for this weapon!
+		Line2: More ammo, <palico-address>?
 		Line3: Huh? Nothing's coming out... I'm out of ammo!
-		Line4: Meowster, have you got any ammo for me?
+		Line4: <palico-address>, have you got any ammo for me?
 		Line5: Not a single shot left in the bag...
 		Line6: I'm not slacking! I'm out of ammo!
 	}
@@ -1034,15 +1054,15 @@ Speech: {
 	NoMana: {
 		Line1: I'm out of mana!
 		Line2: Nothing... Give me a moment to get some mana back.
-		Line3: Not enough mana, Meowster. Let me catch my breath.
-		Line4: Give me a moment to get my mana back, Meowster.
+		Line3: Not enough mana, <palico-address>. Let me catch my breath.
+		Line4: Give me a moment to get my mana back, <palico-address>.
 		Line5: No spells left in me... I need a breather.
-		Line6: Any Mana Potions, Meowster? I'm running on empty.
+		Line6: Any Mana Potions, <palico-address>? I'm running on empty.
 	}
 
 	ManaPotion: {
 		Line1: Gulp... Mana's back!
-		Line2: Potion down, Meowster! Back to it.
+		Line2: Potion down, <palico-address>! Back to it.
 		Line3: Good thing I packed a Mana Potion. Gulp!
 		Line4: Glug... There's my mana!
 		Line5: Glug, glug... Ready to fight again!
@@ -1050,48 +1070,48 @@ Speech: {
 	}
 
 	Boss: {
-		Line1: "{0} is here! I'm with you, Meowster!"
+		Line1: "{0} is here! I'm with you, <palico-address>!"
 		Line2: "{0}... We're really fighting this? Then I'm in!"
 		Line3: "{0} wants a fight! Count me in too!"
 		Line4: Who cares how big it is? Let's get {0}!
 		Line5: It's {0}. I'm a little scared. Just a little.
-		Line6: "{0} is here, Meowster! Watch me!"
+		Line6: "{0} is here, <palico-address>! Watch me!"
 	}
 
 	BossVictory: {
-		Line1: We beat {0}, Meowster!
+		Line1: We beat {0}, <palico-address>!
 		Line2: "{0} down! Knew you could do it!"
 		Line3: We beat {0}! I helped too... right?
-		Line4: We beat {0}! You all right, Meowster?
-		Line5: Hehe! Even {0} couldn't beat my Meowster.
+		Line4: We beat {0}! You all right, <palico-address>?
+		Line5: Hehe! Even {0} couldn't beat my <palico-address>.
 		Line6: We beat {0}! Something tasty for dinner tonight?
 	}
 
 	Working: {
 		Line1: I'll lend a paw over here!
 		Line2: Hup! Time to work!
-		Line3: Leave this bit to me, Meowster!
+		Line3: Leave this bit to me, <palico-address>!
 		Line4: Spotted it! On my way.
 		Line5: My turn to help!
-		Line6: Watch these paws, Meowster!
+		Line6: Watch these paws, <palico-address>!
 	}
 
 	FishCaught: {
-		Line1: Caught {0}, Meowster!
+		Line1: Caught {0}, <palico-address>!
 		Line2: A bite! It's {0}!
 		Line3: Up it comes! {0}!
 		Line4: Hehe! Got you, {0}!
 		Line5: Finally! {0}!
-		Line6: Meowster, {0}! Worth the wait!
+		Line6: <palico-address>, {0}! Worth the wait!
 	}
 
 	Delivered: {
-		Line1: Brought it back! Here, Meowster!
-		Line2: Catch, Meowster!
-		Line3: Here you go, Meowster!
+		Line1: Brought it back! Here, <palico-address>!
+		Line2: Catch, <palico-address>!
+		Line3: Here you go, <palico-address>!
 		Line4: Go on, take it! Picked it up for you.
 		Line5: Got it! You needed this, right?
-		Line6: Over here, Meowster! A little something for you!
+		Line6: Over here, <palico-address>! A little something for you!
 	}
 
 	BossSlimeKing: {
@@ -1126,12 +1146,12 @@ Speech: {
 
 	BossVictoryEater: {
 		Line1: Finally ran out of worm! I lost count of the pieces.
-		Line2: Not even a tail left. Nice work, Meowster!
+		Line2: Not even a tail left. Nice work, <palico-address>!
 		Line3: World's still here. So are we! No dinner for that worm.
 	}
 
 	BossBrain: {
-		Line1: Meowster! Its brain's on the OUTSIDE!
+		Line1: <palico-address>! Its brain's on the OUTSIDE!
 		Line2: Little eyes around a giant brain... I'm getting dizzy.
 		Line3: With a brain that big, is it smarter than me?
 	}
@@ -1139,13 +1159,13 @@ Speech: {
 	BossVictoryBrain: {
 		Line1: Big brain. Still couldn't beat us!
 		Line2: All those little eyes are gone too! So many eyes...
-		Line3: Who needs a giant brain? I've got my Meowster!
+		Line3: Who needs a giant brain? I've got my <palico-address>!
 	}
 
 	BossBee: {
 		Line1: That bee is LOUD!
 		Line2: Queen Bee! I didn't eat her honey. Honest!
-		Line3: Keep that stinger away from me! Meowster!
+		Line3: Keep that stinger away from me! <palico-address>!
 	}
 
 	BossVictoryBee: {
@@ -1173,13 +1193,13 @@ Speech: {
 	}
 
 	BossVictoryDeerclops: {
-		Line1: The one-eyed brute's down, Meowster!
+		Line1: The one-eyed brute's down, <palico-address>!
 		Line2: Ground's stopped shaking. We won!
 		Line3: We won! I was only shivering because it's cold.
 	}
 
 	BossWall: {
-		Line1: Meowster, the wall's chasing us! RUN!
+		Line1: <palico-address>, the wall's chasing us! RUN!
 		Line2: Flesh and eyes all over that wall... I don't want to be squashed!
 		Line3: It keeps getting closer! Forward, forward!
 	}
@@ -1198,7 +1218,7 @@ Speech: {
 
 	BossVictoryQueenSlime: {
 		Line1: Even the big sparkly slime couldn't stop us!
-		Line2: I'd like wings like those, Meowster.
+		Line2: I'd like wings like those, <palico-address>.
 		Line3: Ugh... My fur's all stuck together.
 	}
 
@@ -1246,7 +1266,7 @@ Speech: {
 
 	BossVictoryPlantera: {
 		Line1: The big biting flower's down!
-		Line2: Let's not bring that flower home, Meowster.
+		Line2: Let's not bring that flower home, <palico-address>.
 		Line3: Next time I get you flowers, I'll pick ones that don't bite.
 	}
 
@@ -1277,18 +1297,18 @@ Speech: {
 	BossEmpress: {
 		Line1: So pretty... Wait. Are those lights coming AT us?
 		Line2: How can someone so pretty hit so hard?!
-		Line3: Lights everywhere! Which way are you, Meowster?
+		Line3: Lights everywhere! Which way are you, <palico-address>?
 	}
 
 	BossVictoryEmpress: {
 		Line1: We won! Still seeing lights when I close my eyes.
-		Line2: Pretty, but fierce! You were amazing, Meowster.
-		Line3: Those wings were lovely, Meowster.
+		Line2: Pretty, but fierce! You were amazing, <palico-address>.
+		Line3: Those wings were lovely, <palico-address>.
 	}
 
 	BossCultist: {
 		Line1: The robed one's flying! Doesn't even need a kite.
-		Line2: Meowster, he's casting something at us!
+		Line2: <palico-address>, he's casting something at us!
 		Line3: Mrr?! How'd he get up there so fast?
 	}
 
@@ -1306,7 +1326,7 @@ Speech: {
 
 	BossVictoryMoonLord: {
 		Line1: We beat THAT! We really, really did!
-		Line2: See, Meowster? I stayed with you. We won!
+		Line2: See, <palico-address>? I stayed with you. We won!
 		Line3: We won... Extra pats when we get home?
 	}
 
@@ -1317,7 +1337,7 @@ Speech: {
 	}
 
 	BossVictoryBetsy: {
-		Line1: Dragon down! High paw, Meowster!
+		Line1: Dragon down! High paw, <palico-address>!
 		Line2: I've fought a dragon now. Hehe!
 		Line3: Even a fire-breathing dragon couldn't beat us!
 	}
@@ -1330,12 +1350,12 @@ Speech: {
 
 	RestSnow: {
 		Line1: My paws are cold. What? I'm not inching closer to you!
-		Line2: Are you cold too, Meowster?
+		Line2: Are you cold too, <palico-address>?
 		Line3: Even my nose is cold here.
 	}
 
 	RestDesert: {
-		Line1: Meowster, there's sand all through my clothes...
+		Line1: <palico-address>, there's sand all through my clothes...
 		Line2: It's so hot, I ought to turn over so I cook evenly.
 		Line3: It's all sand. How do you know which way we're going?
 	}
@@ -1355,7 +1375,7 @@ Speech: {
 	RestUnderworld: {
 		Line1: I'm hot and I haven't even moved.
 		Line2: Better check before sitting down. Don't want toasted buns.
-		Line3: I don't want to be a roast dumpling, Meowster.
+		Line3: I don't want to be a roast dumpling, <palico-address>.
 	}
 
 	RestOcean: {
@@ -1372,14 +1392,14 @@ Speech: {
 
 	DeliveredLife: {
 		Line1: Brought you {0}! Patch yourself up!
-		Line2: Over here, Meowster! {0} delivery!
+		Line2: Over here, <palico-address>! {0} delivery!
 		Line3: Here's {0}! Still hurting?
 	}
 
 	DeliveredMana: {
 		Line1: Brought you {0}! A little mana for you.
 		Line2: Here, {0}! Get some mana back.
-		Line3: Your {0} is here, Meowster!
+		Line3: Your {0} is here, <palico-address>!
 	}
 
 	FishCaughtCrate: {
@@ -1391,13 +1411,13 @@ Speech: {
 	FishCaughtQuest: {
 		Line1: Caught {0}! That's what the little Angler wanted, right?
 		Line2: It's {0}! Tell the Angler I caught it.
-		Line3: Got the {0} for your quest, Meowster!
+		Line3: Got the {0} for your quest, <palico-address>!
 	}
 }
 
 TrainingSpeech: {
 	DeliveredUpgrade: {
-		Line1: This'll make you stronger, Meowster! Here!
+		Line1: This'll make you stronger, <palico-address>! Here!
 		Line2: Found something good! Don't lose it!
 		Line3: Saved this one for you. Go on, take it!
 	}
@@ -1405,11 +1425,11 @@ TrainingSpeech: {
 	LootPlunder: {
 		Line1: Extra loot! {0}, all ours!
 		Line2: Hehe! They were hiding {0}. Not from these paws!
-		Line3: Look, Meowster! Another {0}. I'll take it!
+		Line3: Look, <palico-address>! Another {0}. I'll take it!
 	}
 
-	Ready: We've got the materials for {0}, Meowster! Recipe's in the guide.
-	Workbench: Wood and some iron bars make a Palico Workbench. I want to learn new tricks, Meowster!
+	Ready: We've got the materials for {0}, <palico-address>! Recipe's in the guide.
+	Workbench: Wood and some iron bars make a Palico Workbench. I want to learn new tricks, <palico-address>!
 	PlaceBench: Got the workbench! Put it down and right-click for my gear recipes.
 	Equip: Pop that gear in the slots beside my bag. Let me try it!
 	Belt: An Expanded Toolbelt means room for another support item! Recipe's in the guide.
@@ -1458,6 +1478,31 @@ TrainingNames: {
 }
 
 Items: {
+	PalamuteSaddle: {
+		DisplayName: Palamute Saddle
+		Tooltip:
+			'''
+			Summons Pup R. to ride
+			Double-tap left or right to pounce forward. Press the opposite direction to stop
+			Pouncing on an enemy deals damage and briefly makes you invincible
+			'''
+	}
+
+	HunterMask: {
+		DisplayName: Lance Gunn Mask
+		Tooltip: ""
+	}
+
+	HunterGarb: {
+		DisplayName: Lance Gunn Shirt
+		Tooltip: ""
+	}
+
+	HunterBoots: {
+		DisplayName: Lance Gunn Pants
+		Tooltip: ""
+	}
+
 	HoneyCage.Tooltip: ""
 	GuardShield.Tooltip: ""
 	CleansingPot.Tooltip: ""
@@ -1490,7 +1535,7 @@ BalanceHostOnly: Only the host can change shared ability values in multiplayer. 
 
 StrengthPresets: {
 	Assist: {
-		Label: Go, Meowster! (Support)
+		Label: Go, <palico-address>! (Support)
 		Tooltip:
 			'''
 			Take the lead in combat, with your Palico lending a hand
@@ -1500,7 +1545,7 @@ StrengthPresets: {
 	}
 
 	Standard: {
-		Label: Let me help, Meowster! (Standard)
+		Label: Let me help, <palico-address>! (Standard)
 		Tooltip:
 			'''
 			Fight side by side, or let your Palico take care of the odd enemy (default)
@@ -1510,7 +1555,7 @@ StrengthPresets: {
 	}
 
 	Strong: {
-		Label: Leave it to me, Meowster! (Strong)
+		Label: Leave it to me, <palico-address>! (Strong)
 		Tooltip:
 			'''
 			For a more relaxed playthrough, with your Palico doing more of the fighting
@@ -1532,8 +1577,17 @@ CartChoices: {
 }
 
 CartSpeech: {
-	Free: Lie back, Meowster. This ride is on me!
-	Small: Fare collected! Let's get you home, Meowster.
-	Gold: That was one expensive ride, Meowster...
-	Costly: Let's bank those coins next time, Meowster...
+	Free: Lie back, <palico-address>. This ride is on me!
+	Small: Fare collected! Let's get you home, <palico-address>.
+	Gold: That was one expensive ride, <palico-address>...
+	Costly: Let's bank those coins next time, <palico-address>...
 }
+
+Buffs: {
+	PalamuteRide: {
+		DisplayName: Palamute
+		Description: Riding a Palamute
+	}
+}
+
+Mounts.Palamute.DisplayName: Palamute

@@ -62,7 +62,7 @@ internal sealed class CompanionCartVisual : UIElement {
         var data=new DrawData(texture,ground,source,Color.White*opacity,0,spriteOrigin,pixel,SpriteEffects.None);
         CompanionDye.DrawImmediate(batch,passenger,data,Cart.Dye,clothesOnly,CompanionSprite.CartCat,Cart.HoodColor);
         if(Cart.Caption!=null&&ModContent.GetInstance<CompanionConfig>().Chatter){
-            string line=Language.GetTextValue(Cart.Caption);
+            string line=CompanionAddress.Text(Cart.Caption);
             float textScale=Math.Min(.8f,(width-40)/Math.Max(1,FontAssets.MouseText.Value.MeasureString(line).X));
             Utils.DrawBorderString(batch,line,new Vector2(width/2,ground.Y+20),new Color(245,224,183)*opacity,textScale,.5f);
         }

@@ -47,12 +47,12 @@ internal sealed class CompanionDirective {
     internal static string Label(DirectiveKind kind)=>kind switch {
         DirectiveKind.Mine=>CompanionText.Get("CompanionDirective.Mine"),DirectiveKind.Tree=>CompanionText.Get("CompanionDirective.Tree"),DirectiveKind.Collect=>CompanionText.Get("CompanionDirective.Collect"),DirectiveKind.Fish=>CompanionText.Get("CompanionDirective.Fish"),_=>CompanionText.Get("CompanionDirective.AimHint")
     };
-    internal bool Request(CompanionPlayer s,DirectiveKind kind,Point cell,out string message) {
+    internal bool Request(CompanionPlayer s,DirectiveKind kind,Point cell,out string message,int targetType=-1) {
         message=CompanionText.Message("CompanionDirective.CannotWork");
         if(CompanionNetwork.Client||!s.Enabled||s.Stowed||s.Paused||s.Player.dead||s.Vitals.Downed||s.Cat?.ModProjectile is not CompanionCat cat)return false;
         message=CompanionText.Message("CompanionDirective.TooFar");
         if(!CompanionStation.Contains(s,cell.ToWorldCoordinates())||!WorldGen.InWorld(cell.X,cell.Y,10)||Vector2.DistanceSquared(cell.ToWorldCoordinates(),s.Player.Center)>480*480)return false;
-        if(Kind==kind&&Cell==cell){message=CompanionText.Message("CompanionDirective.AlreadyWorking");return true;}
+        if(Kind==kind&&Cell==cell&&(kind!=DirectiveKind.Collect||targetType<0||drops.Values.All(type=>type==targetType))){message=CompanionText.Message("CompanionDirective.AlreadyWorking");return true;}
         FieldAssist mining=null;
         var selected=new List<Item>();
         switch(kind) {
@@ -64,7 +64,7 @@ internal sealed class CompanionDirective {
                 if(!TreeAssist.Mature(cell,out var top)||TreeAssist.Protected(s.Player,cell,top)||Vector2.DistanceSquared(cell.ToWorldCoordinates(),s.Player.Center)>320*320)return false;
                 break;
             case DirectiveKind.Collect:
-                selected.AddRange(Main.item.Where(i=>i.active&&!i.IsAir&&Vector2.DistanceSquared(i.Center,cell.ToWorldCoordinates())<112*112&&CompanionPickup.CanCollect(i,s.Player,s,false)));
+                selected.AddRange(Main.item.Where(i=>i.active&&!i.IsAir&&(targetType<0||i.type==targetType)&&Vector2.DistanceSquared(i.Center,cell.ToWorldCoordinates())<112*112&&CompanionPickup.CanCollect(i,s.Player,s,false)));
                 message=CompanionText.Message("CompanionDirective.NoItems");if(selected.Count==0)return false;
                 message=CompanionText.Message("CompanionDirective.BagFull");if(!selected.Any(i=>CompanionPickup.HasRoom(i,s)))return false;break;
             case DirectiveKind.Fish:

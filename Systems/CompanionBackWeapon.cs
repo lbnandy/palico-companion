@@ -129,7 +129,11 @@ public sealed class CompanionBackWeapon : ModSystem {
         Vector2 origin=opaque.Center.ToVector2();
         if(direction<0)origin.X=frame.Width-origin.X;
         var kind=Kind(item,opaque);
-        var offset=pose.Offset+CompanionSpriteLayout.CarryOffset(bodyPose,kind is CarryKind.Waist or CarryKind.Sidearm or CarryKind.ShortBlade);
+        var carryOffset=CompanionSpriteLayout.CarryOffset(bodyPose,kind is CarryKind.Waist or CarryKind.Sidearm or CarryKind.ShortBlade);
+        if(cat.RiderFrame>=0)
+            carryOffset=Palamute.UsesGroundBody(bodyPose) ? carryOffset+Palamute.BodyOffset(cat.RiderFrame,1)
+                : Palamute.RiderHandOffset(cat.RiderFrame,true)-CompanionSpriteLayout.MainHand[CompanionSpriteLayout.Idle];
+        var offset=pose.Offset+carryOffset;
         var position=(feet+new Vector2(offset.X*direction,offset.Y)).Floor();
         CompanionItemVisual.DrawItem(Main.spriteBatch,item,texture,frame,position,rotation,origin,scale,
             direction<0?SpriteEffects.FlipHorizontally:SpriteEffects.None,light,(int)Main.GameUpdateCount);

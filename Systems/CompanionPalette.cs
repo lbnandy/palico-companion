@@ -38,8 +38,10 @@ public sealed class CompanionPalette : ModSystem {
     }
     internal void Clear(){var textures=new List<Texture2D>();foreach(var e in cache.Values)if(e.Texture!=null)textures.Add(e.Texture);cache.Clear();original=pixels=null;Main.QueueMainThreadAction(()=>{foreach(var t in textures)t.Dispose();});}
     }
-    static readonly PaletteCache bodies=new(),heads=new(),uiHeads=new(),cartCats=new(),recoils=new();
+    static readonly PaletteCache bodies=new(),riders=new(),seated=new(),heads=new(),uiHeads=new(),cartCats=new(),recoils=new();
     internal static Texture2D SpriteTexture(Texture2D source,CompanionPlayer s)=>
+        source==CompanionSprite.Rider?seated.Texture(source,s.Player.whoAmI,s.HoodColor):
+        source==CompanionSprite.RiderPoses?riders.Texture(source,s.Player.whoAmI,s.HoodColor):
         source==CompanionSprite.Atlas?Texture(s):source==CompanionBarrelVisual.RecoilTexture?
         recoils.Texture(source,s.Player.whoAmI,s.HoodColor):source;
     internal static Texture2D CartTexture(int owner,int rgb)=>cartCats.Texture(CompanionSprite.CartCat,owner,rgb);
@@ -49,5 +51,5 @@ public sealed class CompanionPalette : ModSystem {
     internal static Texture2D HeadTexture(int owner,int rgb)=>heads.Texture(CompanionSprite.Head,owner,rgb);
     internal static Texture2D UiHeadTexture(int owner,int rgb)=>uiHeads.Texture(CompanionSprite.HeadUi,owner,rgb);
     // One texture per player plus one isolated preview, never per slider step.
-    public override void Unload(){bodies.Clear();heads.Clear();uiHeads.Clear();cartCats.Clear();recoils.Clear();}
+    public override void Unload(){bodies.Clear();riders.Clear();seated.Clear();heads.Clear();uiHeads.Clear();cartCats.Clear();recoils.Clear();}
 }

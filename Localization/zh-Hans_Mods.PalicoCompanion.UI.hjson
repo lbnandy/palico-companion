@@ -1,0 +1,4 @@
+DefaultAddress: 老大
+AppearanceAddress: 对你的称呼
+AddressHint: 固定台词与 AI 共用；留空叫“老大”。本机所有角色共用。
+AddressSaveFailed: 称呼未能保存，请检查设置文件是否可写。

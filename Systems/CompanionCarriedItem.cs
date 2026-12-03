@@ -65,7 +65,7 @@ public sealed class CompanionCarriedItem:GlobalItem {
         return null;
     }
     internal static Vector2 Position(Projectile cat){
-        var hand=CompanionSpriteLayout.MainHand[Frame];hand.X*=cat.direction<0?-1:1;
+        var hand=CompanionSprite.HandOffset(cat,Frame);
         return cat.Bottom+hand+new Vector2(2*cat.direction,-2+cat.gfxOffY);
     }
     public override bool PreDrawInWorld(Item item,SpriteBatch spriteBatch,Color lightColor,Color alphaColor,ref float rotation,ref float scale,int whoAmI)=>Carrier==null;

@@ -45,6 +45,23 @@ public sealed class CompanionMemories {
     internal void Recall(int index){if(index>=0&&index<Count&&victories.Contains(IdentityAt(index)))recalled.Add(IdentityAt(index));}
     internal bool Visited(string place)=>places.Contains(place);
     internal void Visit(string place){if(places.Count<Limit&&Valid(place))places.Add(place);}
+    internal object DialogueContext(string query){
+        var names=Enumerable.Range(0,Count).ToDictionary(IdentityAt,i=>Name(i));
+        var candidates=victories.Select(id=>(Id:id,Kind:"victory",Name:names.GetValueOrDefault(id,id)))
+            .Concat(places.Select(id=>{
+                string key="Mods.PalicoCompanion.LlmPlaces."+id;
+                string name=Terraria.Localization.Language.GetTextValue(key);
+                return (Id:id,Kind:"visit",Name:name==key?id:name);
+            }));
+        int left=420;var selected=new List<object>();
+        foreach(var fact in candidates.OrderByDescending(f=>Dialogue.DialogueMemory.Relevance(query,f.Name+" "+f.Id)*10+(f.Id==latest?2:0)).ThenBy(f=>f.Id,StringComparer.Ordinal)){
+            string name=Dialogue.DialogueClient.PlainText(fact.Name,80);
+            if(selected.Count>=6||name.Length+fact.Kind.Length>left)continue;
+            selected.Add(new{kind=fact.Kind,name});left-=name.Length+fact.Kind.Length;
+        }
+        return new{scope="shared adventures; world and date unknown",lastKnownVictory=names.GetValueOrDefault(latest),victoryCount=victories.Count,visitCount=places.Count,
+            partial=selected.Count<victories.Count+places.Count,selected};
+    }
     static bool Valid(string id)=>!string.IsNullOrWhiteSpace(id)&&id.Length<=160;
     static void WriteSet(BinaryWriter w,HashSet<string> values){w.Write((ushort)values.Count);foreach(string value in values.OrderBy(x=>x,StringComparer.Ordinal))w.Write(value);}
     static void ReadSet(BinaryReader r,HashSet<string> values){int count=r.ReadUInt16();if(count>Limit)throw new InvalidDataException("Too many companion memories");values.Clear();for(int i=0;i<count;i++){string id=r.ReadString();if(!Valid(id))throw new InvalidDataException("Invalid companion memory");values.Add(id);}}

@@ -1,5 +1,3 @@
-{
-    "Blacklist": "Exclude listed items",
-    "Whitelist": "Only listed items",
-    "Coins": "Coins only"
-}
+Blacklist: Exclude listed items
+Whitelist: Only listed items
+Coins: Coins only

@@ -97,6 +97,6 @@ internal static class CompanionInventoryOperations {
         var p=Main.LocalPlayer;var inventory=p.inventory.Take(50).ToArray();
         foreach(var item in items)if(!item.IsAir){InventoryTransfer.Move(item,inventory);if(!item.IsAir)p.QuickSpawnItem(p.GetSource_Misc("PalicoTransferRemainder"),item,item.stack);}
         Array.Copy(inventory,p.inventory,50);
-        for(int i=0;i<50;i++)NetMessage.SendData(MessageID.SyncEquipment,-1,-1,null,p.whoAmI,i);
+        if(CompanionNetwork.Client)for(int i=0;i<50;i++)NetMessage.SendData(MessageID.SyncEquipment,-1,-1,null,p.whoAmI,i);
     }
 }

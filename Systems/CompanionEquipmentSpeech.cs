@@ -74,7 +74,7 @@ public sealed partial class CompanionExpression {
 
     internal bool TryHint(CompanionPlayer s,string key,string context) {
         if(!IsLocalListener(s)||!ChatEnabled(s)||!s.Introduced||tick<flavorAt||!pacing.Ready(tick,CompanionSpeechPacing.Priority.Routine))return false;
-        CompanionSpeechDisplay.Show(s,Language.GetTextValue("Mods.PalicoCompanion.TrainingSpeech."+key,context));
+        CompanionLlmDialogue.Present(s,key,CompanionAddress.Text("Mods.PalicoCompanion.TrainingSpeech."+key,context));
         pacing.Spoken(tick,CompanionSpeechPacing.Priority.Routine);flavorAt=tick+1800;return true;
     }
 
@@ -91,7 +91,7 @@ public sealed partial class CompanionExpression {
         // local discoveries, equipment changes and guide hints that just spoke.
         if(priority is CompanionSpeechPacing.Priority.Routine or CompanionSpeechPacing.Priority.Equipment && !pacing.Ready(tick,priority))return;
         s.Dialogue.Observe(lineKey);pacing.Spoken(tick,priority);flavorAt=tick+1800;
-        string text=Language.GetTextValue(lineKey,CompanionMemories.Context(lineKey,context));
-        s.NetSpeechCount++;s.NetLastSpeech=text;CompanionSpeechDisplay.Show(s,text);
+        string text=CompanionAddress.Text(lineKey,CompanionMemories.Context(lineKey,context));
+        s.NetSpeechCount++;s.NetLastSpeech=text;CompanionLlmDialogue.Present(s,pool,text);
     }
 }

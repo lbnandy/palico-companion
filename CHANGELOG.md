@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.3
+
+### 简体中文
+
+- 新增呆狗坐骑和猎仁时装。呆狗能二段跳和扑击，玩家骑行时呆猫也会骑上自己的呆狗。
+- 新增可选的 AI 对话（Beta）。呆猫可以记住对话、根据装备和世界进度给建议、查官方 Wiki，也能按聊天指令行动或递东西。
+- 修复与 Vacuum Bags 同用时，呆猫在专服共享增益或喝血药后消失、无法重新叫出的问题。
+
+### English
+
+- Added the Palamute mount and the Lance Gunn vanity set. The Palamute can double jump and pounce, and your palico can ride alongside you.
+- Added optional AI chat (beta). Your palico can remember conversations, suggest gear for your stage of the game, look things up on the official Wiki, follow orders and hand you items.
+- Fixed palicos disappearing on dedicated servers with Vacuum Bags when sharing buffs or drinking a healing potion.
+
 ## 1.2.18 — 2026-11-26
 
 ### 简体中文

@@ -42,8 +42,8 @@ CompanionControlUI: {
 }
 
 CompanionDelivery: {
-	CoinsBanked: Your coins are tucked away in the Piggy Bank, Meowster!
-	ItemsDelivered: Here you go, Meowster! All packed away.
+	CoinsBanked: Your coins are tucked away in the Piggy Bank, <palico-address>!
+	ItemsDelivered: Here you go, <palico-address>! All packed away.
 }
 
 CompanionDirective: {
@@ -381,6 +381,9 @@ Guide: {
 		[Support slots and upgrades]
 		The Expanded Toolbelt adds 1 support slot. Using a Demon Heart adds another in Expert or Master worlds. In Classic worlds, gear from the extra Expert slot returns to the backpack, or is held safely if full.
 		Use Reinforced, Improved, Masterwork, then Celestial Toolkits to strengthen work and support gear. Some skill cooldowns also decrease. See Upgrades & crafting for recipes.
+
+		[Lance Gunn vanity set]
+		After Skeletron is defeated and the Clothier moves in, he sells the Lance Gunn Mask, Shirt, and Pants for a base price of 1 gold each. Wear any of the three in your vanity slots.
 		'''
 	Reserves:
 		'''
@@ -430,6 +433,10 @@ Guide: {
 
 		[Fly a kite]
 		Hold a vanilla kite and right-click your idle Palico nearby. Hold left-click to let out line, right-click to reel in; switch items to finish.
+
+		[Riding Pup R.]
+		After you defeat the Eater of Worlds or Brain of Cthulhu, the Zoologist sells the Palamute Saddle for a base price of 5 gold. While riding, you can double jump. Double-tap left or right to pounce, and press the opposite direction to stop. Hitting an enemy during a pounce deals damage and briefly makes you invincible.
+		You can also bind Palamute pounce in Controls. When you mount up, your Palico follows on its own Palamute and can work and fight from the saddle.
 		'''
 	HarvestAndBuild:
 		'''

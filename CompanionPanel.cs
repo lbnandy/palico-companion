@@ -480,11 +480,14 @@ public sealed class CompanionPanel : ModSystem
                 if(new Rectangle(x+16,footer,width-32,43).Contains(mouse))Main.instance.MouseText(status);
                 footer+=52;
             }
-            int footerWidth=(width-62)/4;
-            Button("Pet",L("Pet"),x+16,footer,footerWidth,s.Pet,false,!s.Stowed&&!s.Vitals.Downed);
-            Button("RecallAction",L("RecallAction"),x+26+footerWidth,footer,footerWidth,s.Recall,false,!s.Vitals.Downed&&!s.Stowed);
-            Button("Station",Language.GetTextValue("Mods.PalicoCompanion.Station."+(s.Stationed?"Follow":"Stay")),x+36+footerWidth*2,footer,footerWidth,()=>CompanionControl.Request(s,CompanionControlOp.Station,s.Stationed?0:1),s.Stationed,!s.Stowed&&!s.Vitals.Downed);
-            Button("Stow",L(s.Stowed?"CallOut":"Stow"),x+46+footerWidth*3,footer,footerWidth,()=>CompanionLife.Toggle(s));
+            bool aiChat=ModContent.GetInstance<CompanionDialogueConfig>().Enabled;
+            int count=aiChat?5:4,footerWidth=(width-32-10*(count-1))/count;
+            int FooterX(int slot)=>x+16+(footerWidth+10)*slot;
+            Button("Pet",L("Pet"),FooterX(0),footer,footerWidth,s.Pet,false,!s.Stowed&&!s.Vitals.Downed);
+            Button("RecallAction",L("RecallAction"),FooterX(1),footer,footerWidth,s.Recall,false,!s.Vitals.Downed&&!s.Stowed);
+            Button("Station",Language.GetTextValue("Mods.PalicoCompanion.Station."+(s.Stationed?"Follow":"Stay")),FooterX(2),footer,footerWidth,()=>CompanionControl.Request(s,CompanionControlOp.Station,s.Stationed?0:1),s.Stationed,!s.Stowed&&!s.Vitals.Downed);
+            Button("Stow",L(s.Stowed?"CallOut":"Stow"),FooterX(3),footer,footerWidth,()=>CompanionLife.Toggle(s));
+            if(aiChat)Button("Dialogue",CompanionLlmDialogue.Text("ChatButton"),FooterX(4),footer,footerWidth,CompanionDialogueInput.Open);
         } else {
             Button("MineTarget",L("MineTarget"),x+12,y+183,154,()=>{targeting=1;s.PanelOpen=false;});
             Button("Left",L("Left"),x+12,y+223,100,()=>direction=-1,direction==-1);

@@ -6,6 +6,7 @@ public sealed class PalicoCompanion : Mod
     public override void HandlePacket(System.IO.BinaryReader reader,int whoAmI){
         long start=reader.BaseStream.Position;byte kind=reader.ReadByte();
         if(kind==1){reader.BaseStream.Position=start;Systems.CompanionProfileNet.Receive(reader,whoAmI);}
+        else if(kind==Systems.CompanionDialogueExperience.PacketKind){if(Systems.CompanionNetwork.Client)Systems.CompanionDialogueExperience.Read(reader);}
         else Systems.CompanionNetwork.Receive(kind,reader,whoAmI);
     }
     public override void Load() {

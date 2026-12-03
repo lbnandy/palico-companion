@@ -43,15 +43,14 @@ internal sealed class CompanionActionVisual {
     }
     internal bool Visible(CompanionCat cat,CompanionPlayer s)=>Active&&!s.Vitals.Downed&&!s.Paused&&!cat.Fishing.Active&&cat.Weapons.Actor.itemAnimation<=0&&cat.Animation.Motion is not (CatMotion.Attack or CatMotion.Mine or CatMotion.Thrust);
     internal int Frame=>Eating?CompanionSpriteLayout.WorkRecover:Age*Duration/duration<8?CompanionSpriteLayout.WorkRecover:Age*Duration/duration<27?(Kind==CompanionGesture.Drink?CompanionSpriteLayout.WorkWindup:CompanionSpriteLayout.WorkStrike):CompanionSpriteLayout.WorkRecover;
-    internal void Draw(SpriteBatch sb,Vector2 feet,int direction,Color light,Player actor){
+    internal void Draw(SpriteBatch sb,Vector2 feet,int direction,Color light,Player actor,Vector2 hand){
         // Delivery already shows the real world drop until native pickup.
         // Keep the hand gesture, but never draw a second prop after handing it off.
         if(!Active||ItemType<=0||Kind==CompanionGesture.RecoveryDeliver)return;
         Main.instance.LoadItem(ItemType);var texture=TextureAssets.Item[ItemType].Value;
         var source=Main.itemAnimations[ItemType]?.GetFrame(texture)??texture.Frame();
-        if(Kind==CompanionGesture.Eat){DrawFood(sb,texture,actor.GetItemDrawFrame(ItemType),feet,direction,light,actor);return;}
+        if(Kind==CompanionGesture.Eat){DrawFood(sb,texture,actor.GetItemDrawFrame(ItemType),feet,direction,light,actor,hand);return;}
         float pulse=MathF.Sin(MathHelper.Pi*Age/(duration-1f));
-        var hand=CompanionSpriteLayout.MainHand[Frame];hand.X*=direction;
         // Bottle neck tilts inward toward the mouth. Planting reaches down;
         // depth follows the same near/far-paw rule as weapons and tools.
         float tilt=Kind==CompanionGesture.Drink?-1.05f*pulse*direction:Kind==CompanionGesture.Plant?.30f*pulse*direction:0;
@@ -60,11 +59,10 @@ internal sealed class CompanionActionVisual {
         sb.Draw(texture,at.Floor(),source,light,tilt,source.Size()*.5f,scale,direction<0?SpriteEffects.FlipHorizontally:SpriteEffects.None,0);
         CompanionItemVisual.DrawHeldItemForeground(sb,feet,Frame,direction,light);
     }
-    void DrawFood(SpriteBatch sb,Texture2D texture,Rectangle source,Vector2 feet,int direction,Color light,Player actor){
+    void DrawFood(SpriteBatch sb,Texture2D texture,Rectangle source,Vector2 feet,int direction,Color light,Player actor,Vector2 hand){
         // Use the native held frame and scale, just like PlayerDrawLayers.
         // Hold the complete food in one pose for the entire gesture.
         if(foodItem?.type!=ItemType)foodItem=new Item(ItemType);
-        var hand=CompanionSpriteLayout.MainHand[Frame];hand.X*=direction;
         var at=feet+hand+new Vector2(direction,-3);
         float scale=actor.GetAdjustedItemScale(foodItem);
         sb.Draw(texture,at.Floor(),source,light,-.12f*direction,source.Size()*.5f,scale,direction<0?SpriteEffects.FlipHorizontally:SpriteEffects.None,0);

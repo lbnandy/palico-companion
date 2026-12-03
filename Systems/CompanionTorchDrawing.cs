@@ -14,15 +14,12 @@ public static class CompanionTorchDrawing {
     public const int ForwardReach=2;
     public static Vector2 Offset(int direction)=>new(direction<0?-ForwardReach:ForwardReach,0);
     public static Vector2 Origin(Texture2D torch,int direction) => new(direction<0?torch.Width-1:1,torch.Height-2);
-    public static void Draw(SpriteBatch batch,Vector2 feet,int pose,int direction,Color bodyLight,Color torchLight,Player proxy,Item item) {
+    public static void Draw(SpriteBatch batch,Vector2 feet,Vector2 hand,int pose,int direction,Color bodyLight,Color torchLight,Player proxy,Item item) {
         Item held=item;
         if(!CompanionLighting.Torch(held)||!CompanionActorSlots.Initialized(proxy))return;
         Main.instance.LoadItem(held.type);
         var torch=TextureAssets.Item[held.type].Value;
-        var off=CompanionSpriteLayout.OffHand[pose];
         int facing=direction<0?-1:1;
-        Vector2 oldHand=feet+new Vector2(off.X*facing,off.Y);
-        Vector2 hand=oldHand+new Vector2(facing*ForwardReach,0);
         var flip=facing<0?SpriteEffects.FlipHorizontally:SpriteEffects.None;
         // The native 14x16 torch is diagonal. Grip the solid butt at (1,14),
         // inside the EXISTING paw, instead of the transparent old anchor (7,12).

@@ -38,6 +38,20 @@ public sealed class CompanionCat : ModProjectile
     internal bool PendingPresentation;
     bool retreated;
     bool networkFlying;int networkFrame;
+    bool groundRider;
+    int ridingFrame;
+    internal int RiderFrame => groundRider ? ridingFrame : -1;
+    internal int RiderPose(int pose)
+    {
+        if (!groundRider) return pose;
+        if (pose == CompanionSpriteLayout.Idle && Animation.Motion == CatMotion.Idle && Animation.IdleTicks == 0)
+            pose = CompanionAnimation.IdleFrame(Animation.StateTicks);
+        return pose switch {
+            CompanionSpriteLayout.RestEnter or CompanionSpriteLayout.Rest or CompanionSpriteLayout.RestExit => CompanionSpriteLayout.Breathe,
+            _ => pose
+        };
+    }
+    readonly PalamuteGait ridingGait = new();
     internal int NetworkReceives;
     internal int PresentationEpoch;
     internal ulong NetworkInstance;
@@ -49,7 +63,7 @@ public sealed class CompanionCat : ModProjectile
     public override void SendExtraAI(System.IO.BinaryWriter w){
         w.Write(NetworkInstance);
         w.Write(Projectile.direction);w.Write(Animation.SpriteFrame);w.Write(Navigation.Riding||Kite.Active);
-        w.Write(Weapons.Actor.direction);w.Write(Weapons.Actor.itemAnimation);w.Write(Weapons.Actor.itemAnimationMax);w.Write(Weapons.Actor.itemRotation);w.Write((byte)((Weapons.Actor.channel?1:0)|(Weapons.Actor.controlUseItem?2:0)));w.Write((byte)Weapons.HeldGearSlot);
+        w.Write(Weapons.Actor.direction);w.Write(Weapons.Actor.itemAnimation);w.Write(Weapons.Actor.itemAnimationMax);w.Write(Weapons.Actor.itemRotation);w.Write((byte)((Weapons.Actor.channel?1:0)|(Weapons.Actor.controlUseItem?2:0)|(groundRider?4:0)));w.Write((byte)Weapons.HeldGearSlot);
         ushort count=0;for(int i=0;i<Weapons.Actor.buffType.Length;i++)if(Weapons.Actor.buffType[i]>0&&Weapons.Actor.buffTime[i]>0)count++;
         w.Write(count);for(int i=0;i<Weapons.Actor.buffType.Length;i++)if(Weapons.Actor.buffType[i]>0&&Weapons.Actor.buffTime[i]>0){w.Write(Weapons.Actor.buffType[i]);w.Write(Weapons.Actor.buffTime[i]);}
         Vector2 offset=Weapons.Actor.itemLocation-Weapons.Actor.Center;w.Write(offset.X);w.Write(offset.Y);
@@ -70,7 +84,7 @@ public sealed class CompanionCat : ModProjectile
         int buffs=r.ReadUInt16();Array.Clear(Weapons.Actor.buffType);Array.Clear(Weapons.Actor.buffTime);for(int i=0;i<buffs;i++){int type=r.ReadInt32(),time=r.ReadInt32();if(i<Weapons.Actor.buffType.Length){Weapons.Actor.buffType[i]=type;Weapons.Actor.buffTime[i]=time;}}
         var itemOffset=new Vector2(r.ReadSingle(),r.ReadSingle());var weaponAim=new Vector2(r.ReadSingle(),r.ReadSingle());networkTool=r.ReadInt32();networkToolProgress=r.ReadSingle();networkToolAim=new Vector2(r.ReadSingle(),r.ReadSingle());
         var pose=new CompanionPose{Time=r.ReadUInt64(),Epoch=r.ReadInt32(),Motion=(CatMotion)r.ReadByte(),IdleTicks=r.ReadInt32(),StateTicks=r.ReadInt32(),WalkPhase=r.ReadDouble(),ToolDuration=r.ReadInt32(),
-            Position=Projectile.position,Velocity=Projectile.velocity,Direction=Projectile.direction,Frame=networkFrame,Flying=networkFlying,
+            Position=Projectile.position,Velocity=Projectile.velocity,Direction=Projectile.direction,Frame=networkFrame,Flying=networkFlying,GroundRider=(input&4)!=0,
             HeldGearSlot=heldGearSlot,ItemDirection=itemDirection,ItemAnimation=itemAnimation,ItemMax=itemMax,ItemRotation=itemRotation,Channel=channel,UseItem=useItem,ItemOffset=itemOffset,
             Tool=networkTool,ToolProgress=networkToolProgress,ToolAim=networkToolAim,WeaponAim=weaponAim};
         ActionVisual.Read(r,previousInstance!=instance);Barrel.Read(r,previousInstance!=instance);Kite.Read(r);
@@ -130,7 +144,7 @@ public sealed class CompanionCat : ModProjectile
         if(CompanionNetwork.Client){
             tick++;Projectile.timeLeft=60;Projectile.tileCollide=false;Projectile.netUpdate=false;
             if(replica.Ready){var pose=replica.Advance(Main.GameUpdateCount);Projectile.position=pose.Position;Projectile.velocity=pose.Velocity;Projectile.direction=pose.Direction;
-                networkFlying=pose.Flying;networkTool=pose.Tool;networkToolProgress=pose.ToolProgress;networkToolAim=pose.ToolAim;
+                groundRider=pose.GroundRider;networkFlying=pose.Flying;networkTool=pose.Tool;networkToolProgress=pose.ToolProgress;networkToolAim=pose.ToolAim;
                 Weapons.ReceivePose(pose);
                 Weapons.PlacementAim(pose.WeaponAim);
                 Animation.PlayReplica(pose,replica.Elapsed);
@@ -375,6 +389,7 @@ public sealed class CompanionCat : ModProjectile
         Diving.Update(Projectile,s.Paused,s.Vitals.Downed);
         face.Update(s.Vitals.Health,s.Vitals.Downed,(int)Projectile.ai[1]);
         if(CompanionNetwork.Client){
+            if (groundRider) ridingFrame = ridingGait.Step(Projectile.velocity, Animation.Motion is CatMotion.Rise or CatMotion.Fall, s.Petting.Touching);
             Flight.Update(networkFlying&&!Diving.InWater,s.Paused,s.Vitals.Downed,Projectile.velocity.X);
             Light.Update(owner,s,Projectile,true);
             if(!Barrel.Active&&!ActionVisual.Eating&&Light.Holding&&!Light.HoldingGlowstick)Light.Glow.Emit(Projectile,Light.HeldItem,Light.Flame(Projectile)-new Vector2(2,2));
@@ -403,10 +418,14 @@ public sealed class CompanionCat : ModProjectile
         if(Animation.Motion==CatMotion.Rest)s.Status="Resting";
         s.Expression.Tick(s,Projectile);
         s.Discovery.Tick(s,Projectile);
+        bool riding = owner.mount.Active && !s.Paused && !s.Stationed && !s.Vitals.Downed &&
+            !Navigation.Riding && !Diving.Submerged && !Kite.Active && !Barrel.Active;
+        bool sendMotion = tick%6 == 0 || riding != groundRider;
+        groundRider = riding;
+        if (riding) ridingFrame = ridingGait.Step(Projectile.velocity, !grounded, s.Petting.Touching);
         Supplies.UpdateCarried(Projectile);
         // Native chance, scale, velocity, gravity and TorchID light colour.
         if(!Barrel.Active&&!ActionVisual.Eating&&Light.Holding&&!Light.HoldingGlowstick)Light.Glow.Emit(Projectile,Light.HeldItem,Light.Flame(Projectile)-new Vector2(2,2));
-        bool sendMotion=tick%6==0;
         // Preserve the actual start/end of held-item visibility. A one-tick
         // native pause must not become a whole six-tick snapshot interval.
         bool weaponActive=Weapons.Busy;
@@ -429,6 +448,7 @@ public sealed class CompanionCat : ModProjectile
     internal bool HoldingThreat=>targeting.Holding;
     internal NPC EngagedTarget=>animationThreat?targeting.VisibleTarget:null;
     internal int CombatTargetIndex=>targeting.VisibleTarget?.whoAmI??-1;
+    internal void Focus(NPC npc){targeting.Focus(npc);PendingPresentation=true;}
     internal void Engage(NPC npc){targeting.Engage(npc);PendingPresentation=true;}
     internal bool PermitsCombatTarget(NPC npc)=>targeting.VisibleTarget is {} target&&
         (target==npc||target.realLife>=0&&target.realLife==(npc.realLife>=0?npc.realLife:npc.whoAmI)||npc.realLife==target.whoAmI);
@@ -450,8 +470,11 @@ public sealed class CompanionCat : ModProjectile
     }
     void Move(Vector2 goal,Player owner,CompanionPlayer s,bool combat=false) {
         bool working=s.Directive.Active||s.Construction.Active||Supplies.Active||Catching.Active||s.Mining.Active||s.Order.Active||s.Storage.Active||s.Garden.Active||s.Trees.Active||targetItem>=0;
+        bool mountedFollow = owner.mount.Active && !working && !combat && !animationThreat &&
+            !s.Paused && !s.Stationed && !s.Vitals.Downed && !s.Travel.Active && !Fishing.Active &&
+            !Barrel.Active && !Kite.Active && !Weapons.Busy && !ActionVisual.Active;
         if(Navigation.UpdateWorkFlight(Projectile,owner,goal,working&&!combat))return;
-        if(Navigation.Update(Projectile,goal,owner,working||s.Travel.Active,combat)) {
+        if(Navigation.Update(Projectile,goal,owner,working||s.Travel.Active,combat,mountedFollow)) {
             if(s.Mining.Active)s.Report(s.Mining.FailRoute());
             s.Construction.Cancel();s.Order.Cancel();s.Storage.Cancel();s.Garden.Cancel();if(s.Trees.Active){s.Trees.FailRoute();s.Report(s.Trees.Status);}
             targetItem=-1;workCooldown=180;s.Status=CompanionText.Message("CompanionCat.RouteBlocked");
@@ -487,29 +510,30 @@ public sealed class CompanionCat : ModProjectile
         var carried=CompanionCarriedItem.Find(this);
         bool gesture=!Barrel.Active&&carried==null&&ActionVisual.Visible(this,state);
         int pose=state.Vitals.Downed?CompanionRestVisual.Frame(state.Vitals):carried!=null?CompanionCarriedItem.Frame:gesture?ActionVisual.Frame:Animation.SpriteFrame;
-        var texture=CompanionSprite.Atlas;
-        if(texture is null)return false;
-        var source=new Rectangle(0,pose*CompanionSprite.Height,CompanionSprite.Width,CompanionSprite.Height);
+        if(CompanionSprite.Atlas is null)return false;
+        pose=RiderPose(pose);
         // Terraria supplies the world light here; do not draw the body with Color.White.
         var position=Projectile.Bottom+new Vector2(0,Projectile.gfxOffY)-Main.screenPosition;
         position=new Vector2((int)position.X,(int)position.Y);
         if(!Diving.InWater)Flight.Draw(Main.spriteBatch,position,Projectile.direction,lightColor,
             Lighting.GetColor((Projectile.Bottom+new Vector2(-8*Projectile.direction,-42)).ToTileCoordinates()));
         if(state.Vitals.Downed)position.Y+=CompanionRestVisual.BreathOffset(state.Vitals);
-        // Back-to-front: deployed kite, stowed main weapon, body, held items.
         CompanionBackWeapon.Draw(this,state,position,pose,lightColor);
+        if (groundRider) Palamute.DrawDog(Main.spriteBatch,position,ridingFrame,Projectile.direction,lightColor);
         if(Barrel.Presenting&&!state.Vitals.Downed)Barrel.Draw(Main.spriteBatch,position,this,lightColor);
+        else if (groundRider)
+            Palamute.DrawRider(Main.spriteBatch,position,ridingFrame,Projectile.direction,lightColor,pose,face.Closed);
         else CompanionSprite.DrawBody(Main.spriteBatch,position,pose,Projectile.direction,lightColor);
-        if(!Barrel.Active&&face.Closed)CompanionFace.Draw(Main.spriteBatch,position,pose,Projectile.direction,lightColor);
+        if(!groundRider&&!Barrel.Active&&face.Closed)CompanionFace.Draw(Main.spriteBatch,position,pose,Projectile.direction,lightColor);
         if(Diving.Submerged)CompanionDivingVisual.DrawGoggles(Main.spriteBatch,position,pose,Projectile.direction,lightColor);
-        using(new CompanionItemVisual.HeldItemScope(Main.spriteBatch,position,pose,Projectile.direction,lightColor)) {
+        using(new CompanionItemVisual.HeldItemScope(Main.spriteBatch,position,pose,Projectile.direction,lightColor,RiderFrame)) {
             if(!Barrel.Active){DrawTools(state,lightColor);Weapons.Draw(lightColor);Fishing.Draw(lightColor);}
-            if(gesture)ActionVisual.Draw(Main.spriteBatch,position,Projectile.direction,lightColor,Weapons.Actor);
+            if(gesture)ActionVisual.Draw(Main.spriteBatch,position,Projectile.direction,lightColor,Weapons.Actor,CompanionSprite.HandOffset(Projectile,ActionVisual.Frame));
             if(carried!=null)CompanionCarriedItem.Draw(carried,Projectile,position,lightColor);
             // The light belongs to the near hand, in front of far-hand props.
             if(!Barrel.Active&&!ActionVisual.Eating&&Light.HoldingGlowstick)Light.Glow.Draw(Projectile,Light.HeldItem,pose,lightColor);
             else if(!Barrel.Active&&!ActionVisual.Eating&&Light.Holding)
-                CompanionTorchDrawing.Draw(Main.spriteBatch,position,pose,Projectile.direction,lightColor,Lighting.GetColor(Light.Hand(Projectile).ToTileCoordinates()),Light.Glow.Actor,item:Light.HeldItem);
+                CompanionTorchDrawing.Draw(Main.spriteBatch,position,position+CompanionLighting.Grip(Projectile,pose),pose,Projectile.direction,lightColor,Lighting.GetColor(Light.Hand(Projectile).ToTileCoordinates()),Light.Glow.Actor,item:Light.HeldItem);
         }
         if(state.Vitals.Downed) {
             Main.instance.DrawHealthBar(Projectile.Center.X,Projectile.Bottom.Y+10+Projectile.gfxOffY,Math.Max(1,state.Vitals.RecoveryProgress),state.Vitals.RecoveryTotal,1f,1f);

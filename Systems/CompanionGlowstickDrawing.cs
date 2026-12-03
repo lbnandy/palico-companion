@@ -41,8 +41,7 @@ public sealed class CompanionGlowstickDrawing {
     public void Draw(Projectile cat,Item item,int pose,Color light) {
         if(!CompanionActorSlots.Initialized(proxy))return;
         Prepare(cat,item);cache.Clear();
-        var offset=CompanionSpriteLayout.OffHand[pose];
-        var hand=cat.Bottom+new Vector2(offset.X*(cat.direction<0?-1:1),offset.Y+cat.gfxOffY)+CompanionLighting.GripOffset(cat);
+        var hand=cat.Bottom+new Vector2(0,cat.gfxOffY)+CompanionLighting.Grip(cat,pose);
         proxy.itemLocation=hand;
         var info=new PlayerDrawSet{drawPlayer=proxy,heldItem=item,DrawDataCache=cache,Position=proxy.position,ItemLocation=hand,
             itemColor=light,itemEffect=cat.direction<0?SpriteEffects.FlipHorizontally:SpriteEffects.None};

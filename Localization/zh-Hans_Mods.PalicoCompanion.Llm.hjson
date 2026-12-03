@@ -1,0 +1,45 @@
+ChatButton: 聊天
+TargetPalico: 呆猫
+TargetPlayers: 玩家
+TargetPalicoHint: 正在对呆猫说话，仅自己可见。多人时点击可切换对象，Esc 退出。
+TargetPlayersHint: 正在使用普通聊天；点击切换到呆猫。
+YouToPalico: 你 → 呆猫：
+Muted: 请先开启“显示呆猫台词”，再和我聊天。
+Usage: /palicochat 聊天内容；/palicochat /memory 查看摘要；/palicochat /clear 清空当前世界的聊天记忆
+Description: 和自己的呆猫聊天（需配置 AI 对话）。
+Disabled: 先在「呆猫 AI 对话」设置里开启对话。
+NoCat: 需要呆猫在场且没有倒地，才能聊天。
+Configuration: 请在 AI 对话设置中填写模型名和完整的 Chat Completions 地址，使用 HTTPS 或本机 HTTP。
+TooLong: 这句话有点长，请控制在 600 字以内。
+Busy: 稍等一下再说下一句。
+Thinking: 呆猫正在想怎么回答……
+Cleared: 已清空当前角色在这个世界的聊天记忆；冒险经历仍保留。
+Authentication: 对话服务认证失败，请检查本机的 PALICO_LLM_API_KEY。
+RateLimited: 对话服务暂时忙不过来，稍后再试。
+Unavailable: 暂时连不上对话服务，呆猫仍可使用原有台词。
+EmptyResponse: 对话服务返回了空内容，请稍后再试。
+FormatResponse: 对话回复格式有误，暂时无法读取。
+IncompleteResponse: 对话回复未完整返回，请稍后再试。
+LookupIncomplete: 查询已结束，但模型没有生成最终回答，请稍后再试。
+InvalidResponse: 对话服务没有返回可用的回复。
+Timeout: 这次回复等得太久了，稍后再试。
+Cancelled: 已取消对话。
+Memory: 长期聊天摘要：
+NoSummary: 还没有长期摘要；近期对话仍可被记住。
+AddressSaveFailed: 这次称呼没能保存，请检查本地设置文件是否可写，再试一次。
+GiveNear: 离我近一点，我就能递给你了喵。
+GiveMissing: 我包里没有能递给你的那件东西喵。
+GiveAmbiguous: 我带了好几种，你想要哪一种？
+GiveCount: 想让我递多少呀？
+GiveFull: 你包里放不下了喵。
+Given: 给，{0} ×{1}！
+PlaceUnknown: 这个地方我还没记下来喵。
+PlaceHere: "{0}在{1}。"
+PlaceLastSeen: 我上次见到{0}是在{1}，现在那里还有没有，我说不准。
+WorkStopped: 已停下手头的工作。
+OrderClarify: 你是想让我再做一次，还是想问刚才怎么了喵？
+OrderUnconfirmed: 这次指令没能确认。
+NoWikiSources: 这次还没有引用 Wiki 资料。
+StaleWiki: （旧资料）
+WebSources: 来源：
+WebUnsupported: 当前连接不支持

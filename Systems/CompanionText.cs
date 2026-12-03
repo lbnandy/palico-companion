@@ -27,7 +27,7 @@ internal static class CompanionText {
     }
     static NetworkText Decode(string data){using var stream=new MemoryStream(Convert.FromBase64String(data));using var reader=new BinaryReader(stream);return NetworkText.Deserialize(reader);}
     internal static string Resolve(string text)=>Embedded.Replace(text??"",match=>{
-        try{return Decode(match.Groups[1].Value).ToString();}
+        try{return CompanionAddress.Resolve(Decode(match.Groups[1].Value).ToString());}
         catch(Exception e) when(e is FormatException or IOException or ArgumentException){return "";}
     });
 }

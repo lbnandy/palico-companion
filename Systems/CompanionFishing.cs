@@ -47,6 +47,10 @@ public sealed class CompanionFishing {
         try {RequestedWater=cell;State=s;Cat=s.Cat;Rod=BestRod(s.Player);bait=s.Bag.Where(SafeBait).OrderByDescending(i=>i.bait).FirstOrDefault();return bait!=null&&(FindPond(CompanionSprite.Hand(Cat),s.Player,out _)||FindShore(Cat,s.Player));}
         finally {RequestedWater=old;State=oldState;Cat=oldCat;Rod=oldRod;bait=oldBait;MoveTarget=oldGoal;Approaching=approaching;}
     }
+    Vector2? interruptedVisit;
+    internal void InterruptVisit(CompanionPlayer s){
+        if(Active||Approaching||RequestedWater.HasValue)interruptedVisit=s.WorkAnchor;
+    }
     int idle,age,recast,biteDelay,gesture,gestureMax;ulong ownerFishingAt;bool sawOwnerFishing;Vector2 visitAnchor;
     public bool Approaching {get;private set;}
     public Vector2 MoveTarget {get;private set;}
@@ -97,6 +101,10 @@ public sealed class CompanionFishing {
         if(!CompanionActorSlots.Initialized(Actor)){
             Actor.Center=cat.Center;
             if(!CompanionActorSlots.Initialize(Actor)){Cancel();return false;}
+        }
+        if(interruptedVisit is {} site){
+            if(RequestedWater.HasValue||OwnerFishing(p)||Vector2.DistanceSquared(site,s.WorkAnchor)>128*128)interruptedVisit=null;
+            else return false;
         }
         if(!Active){
             // The short owner recast grace only preserves an existing cast.

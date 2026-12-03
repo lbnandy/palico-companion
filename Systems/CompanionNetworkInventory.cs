@@ -16,10 +16,10 @@ internal static partial class CompanionNetwork {
         if(receipt.Kind==SlotResult)packet.Write(receipt.Accepted);
         WriteState(s,packet);
         if(receipt.Kind is SlotResult or QuickTrashResult or FeedResult)ItemIO.Send(receipt.Returned[0],packet,true,true);
-        else if(receipt.Kind==BulkResult)Items(packet,receipt.Returned);
+        else if(receipt.Kind is BulkResult or GiveResult)Items(packet,receipt.Returned);
         if(receipt.Kind!=QuickTrashResult)receipt.Outcome.Write(packet);
         if(receipt.Kind==SortResult)s.SortGlow.Write(packet);
-        if(receipt.Kind is ControlResult or FeedResult)packet.Write(receipt.Message);
+        if(receipt.Kind is ControlResult or FeedResult or GiveResult)packet.Write(receipt.Message);
         return packet;
     }
     static void CommitInventoryReply(CompanionPlayer s,byte kind,int id,InventoryOutcome outcome=default,bool accepted=true,params Item[] returned){

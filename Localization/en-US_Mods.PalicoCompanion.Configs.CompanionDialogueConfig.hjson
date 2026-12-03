@@ -1,0 +1,59 @@
+DisplayName: Palico AI dialogue (Beta)
+
+Enabled: {
+	Label: Enable AI dialogue
+	Tooltip: Optional and local to you. Use ordinary chat in single-player; click Chat or press J in multiplayer. Sends your message, a small snapshot, relevant recorded adventures and conversation memories to your configured service. Does not read other players’ chat. Configure your service under Model connection below. Ask about item uses, recipes, missing materials, drops or progression. Use an exact item name, an item chat link, or hold an item and ask about it. Reads your backpack and your Palico’s bag separately, equipment, nearby threats and recorded events as needed.
+}
+
+SituationalLines: {
+	Label: Generate occasional dialogue
+	Tooltip: Reuse existing speech events for brief greetings, petting, feeding, rest, boss victories, loot and selected work reactions. At most one request per minute, with no extra announcements. Failures use the authored line; obsolete replies are discarded. Off by default.
+}
+
+Endpoint: {
+	Label: Model connection
+	Tooltip: Choose a service, paste a key, select a model and test. The short test request may incur a small charge. Keys are encrypted locally and never sent to multiplayer servers. Use this page’s Save/Back buttons.
+}
+
+Model: {
+	Label: Model name
+	Tooltip: The model ID provided by your service. No model is selected automatically.
+}
+
+Thinking: {
+	Label: Thinking effort
+	Tooltip: Auto selects a default for this service and model. Only supported levels are listed. Higher effort may take longer and use more tokens. Manual conversations only; automatic lines and memory summaries favor speed.
+}
+
+SinglePlayerChat: {
+	Label: Direct chat in single-player
+	Tooltip: When AI dialogue is enabled and your Palico is present, send ordinary single-player chat to your Palico. Commands are unchanged. Select your Palico as the recipient in multiplayer.
+}
+
+ChatActions: {
+	Label: Follow chat instructions
+	Tooltip: Let your Palico take orders in conversation, including field work, combat stance, support skills and loadouts.
+}
+
+RememberConversations: {
+	Label: Remember conversations
+	Tooltip: On by default. Saves recent chat and spoken lines with this character, separately per world; chat and ambient dialogue share them. After at least 6 successful chat turns, one extra idle request condenses preferences, at most once per minute. When off, uses temporary memory and preserves existing saves. /palicochat /clear erases conversation memory for this world, keeping recorded adventures.
+}
+
+WikiLookup: {
+	Label: Consult official wikis
+	Tooltip: Use the Terraria, Calamity, Thorium and Fargo official wikis for relevant game questions. Only public content names and guide stages are sent to wikis, never chat or API keys. Ask "wiki sources" to see recent references. Cache survives restarts; failures can use saved evidence up to 30 days old. Turning this off also disables cached Wiki lookup.
+}
+
+WebSearch: {
+	Label: Web search
+	Tooltip: Search the web through your current service when external information is needed. May add cost and waiting time. Off by default; official Wiki lookup is separate. Uses your existing key and only the search query, not the full conversation. Click sources after the reply to view them. Availability depends on the service and model.
+}
+
+ClearConversations: {
+	Label: Clear conversation memory
+	Tooltip: Clears only this character’s conversations in this world. Adventures are kept. Click again to confirm; takes effect immediately, independently of Save or Discard.
+	EnterWorld: Enter a world to clear conversations
+	Confirm: Click again to confirm
+	Done: Conversation memory cleared
+}

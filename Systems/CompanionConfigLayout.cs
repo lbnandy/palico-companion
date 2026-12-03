@@ -26,7 +26,7 @@ public sealed class CompanionConfigLayout : ModSystem {
         ["AutoLogistics"]="Chest",["StockTorches"]="Torch",["StockGlowsticks"]="Glowstick",["StockPlatforms"]="WoodPlatform",["StockRopes"]="Rope",
         ["StockHealing"]="HealingPotion",["StockMana"]="ManaPotion",["StockAmmo"]="WoodenArrow",["StockAcorns"]="Acorn",["StockBait"]="Worm",
         ["CompanionHud"]="head",["ShowActivityStatus"]="Stopwatch",["CompanionMarker"]="Compass",["Discoveries"]="MetalDetector",
-        ["Chatter"]="Sign",["SpeechDisplay"]="Sign",["Emotes"]="WhoopieCushion",["CatSounds"]="Bell",["TeleportSounds"]="MagicMirror",["CatCart"]="Minecart",["TrainingHints"]="Book",
+        ["PlayerAddress"]="Sign",["Chatter"]="Sign",["SpeechDisplay"]="Sign",["Emotes"]="WhoopieCushion",["CatSounds"]="Bell",["TeleportSounds"]="MagicMirror",["CatCart"]="Minecart",["TrainingHints"]="Book",
         ["DyeClothesOnly"]="BlueDye",["DyeKite"]="KiteBlue",
         ["RunInBackground"]="Stopwatch",["AdvancedOrders"]="Ruler",
         ["SharePotionBuffs"]="WrathPotion",["AttributeMode"]="IronChainmail",["Preset"]="head",["CombatInheritancePercent"]="AvengerEmblem",["DamagePercent"]="GoldBroadsword",["HealthPercent"]="LifeCrystal",["DefensePercent"]="IronChainmail",["DamageReductionInheritancePercent"]="EndurancePotion",["RegenInheritancePercent"]="BandofRegeneration",["TargetingRangePercent"]="Binoculars",
@@ -56,6 +56,8 @@ public sealed class CompanionConfigLayout : ModSystem {
         Restore();
         orig(self);
         var config=Get<ModConfig>(self,"modConfig");
+        if(config is CompanionConfig or CompanionBalanceConfig or CompanionDialogueConfig) WrapTooltips(self);
+        if(config is CompanionDialogueConfig){Get<UITextPanel<string>>(self,"headerTextPanel").SetText(config.DisplayName.Value);return;}
         if (config is not CompanionConfig && config is not CompanionBalanceConfig) return;
         Get<UITextPanel<string>>(self, "headerTextPanel").SetText(config.DisplayName.Value);
         // Native buttons own their LocalizedText and refresh with the language.
@@ -88,6 +90,22 @@ public sealed class CompanionConfigLayout : ModSystem {
         }
         if(config is CompanionBalanceConfig) BindInheritanceVisibility(self,member);
         if(config is CompanionConfig) BindPickupVisibility(self,member);
+    }
+
+    void WrapTooltips(UIState editor){
+        var tooltip=typeof(ConfigElement).GetProperty("TooltipFunction",BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic);
+        foreach(var pair in Get<List<Tuple<UIElement,UIElement>>>(editor,"mainConfigItems")){
+            if(pair.Item2 is not ConfigElement control)continue;
+            var original=(Func<string>)tooltip.GetValue(control);
+            if(original==null)continue;
+            string previous=null,wrapped=null;int previousWidth=0;
+            tooltip.SetValue(control,(Func<string>)(()=>{
+                string text=original();if(string.IsNullOrEmpty(text))return text;
+                int width=Math.Max(160,Math.Min(520,(int)(Main.screenWidth/Main.UIScale)-32));
+                if(text!=previous||width!=previousWidth){previous=text;previousWidth=width;wrapped=string.Join("\n",CompanionCopy.Wrap(text,width));}
+                return wrapped;
+            }));
+        }
     }
 
     void BindPickupVisibility(UIState editor,PropertyInfo member){

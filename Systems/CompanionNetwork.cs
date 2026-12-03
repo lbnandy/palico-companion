@@ -14,6 +14,14 @@ internal static partial class CompanionNetwork {
     internal static void TrainingSpent(byte kind){var p=Packet(TrainingUse);p.Write(kind);p.Send();}
     internal static void BuiltAt(int x,int y,int type){var p=Packet(BuildStroke);p.Write(x);p.Write(y);p.Write(type);p.Send();}
     internal static void ChopAt(int x,int y){var p=Packet(Chop);p.Write(x);p.Write(y);p.Send();}
+    const byte PounceEffect = 52;
+    internal static void SendPounce(int player, int direction)
+    {
+        var packet = Packet(PounceEffect);
+        packet.Write((byte)player);
+        packet.Write((sbyte)direction);
+        packet.Send(ignoreClient: Server ? player : -1);
+    }
     const byte ExcavatedOre=203;
     internal static void NotifyExcavatedOre(Player owner,Point cell,int type,int style){
         var packet=Packet(ExcavatedOre);
@@ -96,6 +104,15 @@ internal static partial class CompanionNetwork {
             s.Stats=stats;s.Training=training;s.Loadouts=loadouts;s.ArmLayout=armLayout;s.SupplySlots=supplies;s.Bag=bag;s.Gear=gear;s.Dyes=dyes;s.Chests=permissions;s.NetReady=true;
         }
     internal static void Receive(byte kind,BinaryReader r,int sender) {
+        if (kind == PounceEffect) {
+            int index = r.ReadByte(), direction = r.ReadSByte();
+            if (index >= Main.maxPlayers || (direction < -1 || direction > 1) || (Server && index != sender)) return;
+            var player = Main.player[index];
+            if (!player.active || (direction != 0 && (!player.mount.Active || player.mount.Type != ModContent.MountType<Palamute>()))) return;
+            if (Server) SendPounce(index, direction);
+            else if (index != Main.myPlayer) player.GetModPlayer<PalamutePounce>().SetEffectDirection(direction);
+            return;
+        }
         if(kind==ExcavatedOre){
             if(Client)CompanionCrossMod.ExcavateOre?.Invoke(Main.LocalPlayer,new Point(r.ReadInt16(),r.ReadInt16()),r.ReadUInt16(),r.ReadInt32());
             return;
@@ -107,6 +124,7 @@ internal static partial class CompanionNetwork {
         if(kind==ChestDiscoveryState){if(Client)DiscoveryChests.Apply(new Point(r.ReadInt16(),r.ReadInt16()),r.ReadBoolean());return;}
         if(kind==KiteResult&&Client){CompanionKiteInput.Result(r.ReadString());return;}
         if(kind==FeedResult&&Client){ReadFeedResult(r);return;}
+        if(kind==GiveResult&&Client){ReadHandoffResult(r);return;}
         if(kind==ControlResult&&Client){ReadControlResult(r);return;}
         if(kind==Pulse&&Client){ReadPulse(r);return;}
         if(kind==MaterialRequest&&Client){SupplyMaterial(r.ReadInt32());return;}
@@ -151,6 +169,7 @@ return;}
         if(kind==CombatContactRequest){ReadCombatContact(state,r);return;}
         if(kind==KiteControl){ReadKite(state,r);return;}
         if(kind==StopDigging){state.Digging.Clear(state);return;}
+        if(kind==GiveRequest){ReadHandoff(state,r);return;}
         if(kind==ControlRequest){ReadControl(state,r);return;}
         if(kind==QuickTrash){ReadTrash(state,r);return;}
         if(kind==TrainingUse){byte skill=r.ReadByte();if(skill is 1 or 6 && state.Training.Use(state,skill,state.Player.Center))state.Expression.GearUsed(state,skill);Send(state);return;}

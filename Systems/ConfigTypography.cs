@@ -45,9 +45,10 @@ public sealed class ConfigTypography : ModSystem {
             dropdownHook=new Hook(show,(BindDetour)ShowDropdown);
     }
     public override void Unload(){bindHook?.Dispose();optionsHook?.Dispose();dropdownHook?.Dispose();boundItem=chooserPanel=optionChoice=null;}
-    bool IsOurs(ConfigElement element)=>boundItem.GetValue(element) is CompanionConfig or CompanionBalanceConfig;
+    bool IsOurs(ConfigElement element)=>boundItem.GetValue(element) is CompanionConfig or CompanionBalanceConfig or CompanionDialogueConfig;
     void OnBind(Bind original,ConfigElement self) {
         original(self);
+        if(boundItem.GetValue(self) is CompanionDialogueConfig dialogue)CompanionThinkingOptions.Bind(self,dialogue);
         if(IsOurs(self))foreach(var panel in self.Children.OfType<UIAutoScaleTextTextPanel<string>>())Apply(panel);
     }
     List<UIAutoScaleTextTextPanel<string>> CreateOptions(Options original,ConfigElement self) {
@@ -77,18 +78,19 @@ public sealed class ConfigTypography : ModSystem {
             popup.Recalculate();
         }
     }
-    internal static void Apply(UIAutoScaleTextTextPanel<string> panel) {
+    internal static void Apply(UIAutoScaleTextTextPanel<string> panel,Func<Color> color=null) {
         panel.TextColor=Color.Transparent;
-        panel.Append(new ConfigChoiceLabel(panel));
+        panel.Append(new ConfigChoiceLabel(panel,color));
     }
 }
 
 // A noninteractive label; native parent receives all clicks, including popup dismissal.
 internal sealed class ConfigChoiceLabel : UIElement {
     readonly UIAutoScaleTextTextPanel<string> choice;
+    readonly Func<Color> color;
     internal const float Scale=.8f;
-    internal ConfigChoiceLabel(UIAutoScaleTextTextPanel<string> choice) {
-        this.choice=choice;IgnoresMouseInteraction=true;
+    internal ConfigChoiceLabel(UIAutoScaleTextTextPanel<string> choice,Func<Color> color) {
+        this.choice=choice;this.color=color;IgnoresMouseInteraction=true;
         Width.Set(0,1);Height.Set(0,1);
     }
     protected override void DrawSelf(SpriteBatch batch) {
@@ -98,6 +100,6 @@ internal sealed class ConfigChoiceLabel : UIElement {
         // Match the native 30-high config row, centering that same text area
         // in taller controls such as the preset buttons.
         var at=new Vector2(rect.X+(rect.Width-width)/2,rect.Y+(rect.Height-30)/2+8);
-        ChatManager.DrawColorCodedStringWithShadow(batch,font,choice.Text,at,Color.White,0,Vector2.Zero,new Vector2(Scale));
+        ChatManager.DrawColorCodedStringWithShadow(batch,font,choice.Text,at,color?.Invoke()??Color.White,0,Vector2.Zero,new Vector2(Scale));
     }
 }

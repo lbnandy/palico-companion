@@ -1,6 +1,4 @@
-{
-    "Stay": "Stay here",
-    "Follow": "Follow me",
-    "Guarding": "Staying nearby",
-    "Following": "Following you"
-}
+Stay: Stay here
+Follow: Follow me
+Guarding: Staying nearby
+Following: Following you

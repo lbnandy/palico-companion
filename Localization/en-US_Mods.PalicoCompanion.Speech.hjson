@@ -9,7 +9,7 @@ BossVictoryCalamityDesertScourge: {
 }
 
 BossCalamityCrabulon: {
-	Line1: Is that a crab or a mushroom, Meowster?
+	Line1: Is that a crab or a mushroom, <palico-address>?
 	Line2: It can run with all those mushrooms on it?! Here it comes!
 }
 
@@ -30,11 +30,11 @@ BossVictoryCalamityHiveMind: {
 
 BossCalamityPerforators: {
 	Line1: More worms inside it?! How many are we fighting?
-	Line2: Don't burrow this way! Meowster, worms incoming!
+	Line2: Don't burrow this way! <palico-address>, worms incoming!
 }
 
 BossVictoryCalamityPerforators: {
-	Line1: Ugh... I think I'll skip dinner, Meowster.
+	Line1: Ugh... I think I'll skip dinner, <palico-address>.
 	Line2: Done! Please don't let those worms turn up in my dreams.
 }
 
@@ -50,7 +50,7 @@ BossVictoryCalamitySlimeGod: {
 
 BossCalamityCryogen: {
 	Line1: Now the ice wants a fight?!
-	Line2: Is there something frozen inside that, Meowster?
+	Line2: Is there something frozen inside that, <palico-address>?
 }
 
 BossVictoryCalamityCryogen: {
@@ -119,7 +119,7 @@ BossVictoryCalamityPlaguebringer: {
 }
 
 BossCalamityRavager: {
-	Line1: Is that stone or flesh, Meowster?!
+	Line1: Is that stone or flesh, <palico-address>?!
 	Line2: Something that big shouldn't bounce! It'll break the ground!
 }
 
@@ -135,11 +135,11 @@ BossCalamityAstrumDeus: {
 
 BossVictoryCalamityAstrumDeus: {
 	Line1: That's the last of it, right? No more worms behind that one?
-	Line2: We beat that huge shining thing too, Meowster!
+	Line2: We beat that huge shining thing too, <palico-address>!
 }
 
 BossCalamityGuardians: {
-	Line1: All three at once?! I'm coming, Meowster!
+	Line1: All three at once?! I'm coming, <palico-address>!
 	Line2: Flying around together... Are they keeping us out?
 }
 
@@ -169,12 +169,12 @@ BossVictoryCalamityProvidence: {
 }
 
 BossCalamityCeaselessVoid: {
-	Line1: Grab my paw, Meowster! It's pulling me in!
+	Line1: Grab my paw, <palico-address>! It's pulling me in!
 	Line2: How am I supposed to hit a hole?!
 }
 
 BossVictoryCalamityCeaselessVoid: {
-	Line1: Still here, Meowster! Didn't get sucked away!
+	Line1: Still here, <palico-address>! Didn't get sucked away!
 	Line2: I've decided I don't want to know what's in there.
 }
 
@@ -204,7 +204,7 @@ BossCalamityPolterghast: {
 }
 
 BossVictoryCalamityPolterghast: {
-	Line1: Whew... Can we get out of here, Meowster?
+	Line1: Whew... Can we get out of here, <palico-address>?
 	Line2: Not sleeping in the Dungeon tonight. You don't want to either, right?
 }
 
@@ -225,7 +225,7 @@ BossCalamityDevourer: {
 
 BossVictoryCalamityDevourer: {
 	Line1: Eats gods, couldn't eat us! Didn't expect that, did it?
-	Line2: I thought we weren't going to make it home, Meowster...
+	Line2: I thought we weren't going to make it home, <palico-address>...
 }
 
 BossCalamityYharon: {
@@ -245,16 +245,16 @@ BossCalamityExoMechs: {
 
 BossVictoryCalamityExoMechs: {
 	Line1: All scrap! That'll teach him to underestimate us!
-	Line2: All those machines, and none could beat my Meowster!
+	Line2: All those machines, and none could beat my <palico-address>!
 }
 
 BossCalamityCalamitas: {
-	Line1: That's a lot of fire... I'm right behind you, Meowster.
+	Line1: That's a lot of fire... I'm right behind you, <palico-address>.
 	Line2: I'm a little scared... But if you're going, so am I.
 }
 
 BossVictoryCalamityCalamitas: {
-	Line1: She's stopped fighting, Meowster. Let's stop too.
+	Line1: She's stopped fighting, <palico-address>. Let's stop too.
 	Line2: It's over. She looks so tired...
 }
 
@@ -269,7 +269,7 @@ BossVictoryCalamityPrimordialWyrm: {
 }
 
 BossRematchCalamityLeviathan: {
-	Line1: Back to fight those two in the sea, Meowster?
+	Line1: Back to fight those two in the sea, <palico-address>?
 	Line2: I know that song! The big one's bound to be here too.
 }
 
@@ -295,7 +295,7 @@ BossRematchCalamityExoMechs: {
 
 BossRematchCalamityCalamitas: {
 	Line1: Fighting her again? I'll stay with you.
-	Line2: I'm not missing this fight, Meowster!
+	Line2: I'm not missing this fight, <palico-address>!
 }
 
 RestCalamitySulphur: {
@@ -319,13 +319,13 @@ RestCalamityAstral: {
 }
 
 RestCalamityAbyss: {
-	Line1: Still no bottom... Slow down a little, Meowster.
+	Line1: Still no bottom... Slow down a little, <palico-address>.
 	Line2: So dark down here. I'm right beside you.
 }
 
 RestCalamityDeepAbyss: {
 	Line1: Did you hear something...? Or was that just me?
-	Line2: Say something, Meowster. It's too dark to see you.
+	Line2: Say something, <palico-address>. It's too dark to see you.
 }
 
 BossEventCalamityAcidRain: {
@@ -339,15 +339,15 @@ BossEventCalamityBossRush: {
 }
 
 WorkingGearHoney: {
-	Line1: Vigorwasp delivery, Meowster!
-	Line2: Here, Meowster. A little healing for you.
-	Line3: Come on, little wasp! Meowster needs you!
+	Line1: Vigorwasp delivery, <palico-address>!
+	Line2: Here, <palico-address>. A little healing for you.
+	Line3: Come on, little wasp! <palico-address> needs you!
 }
 
 WorkingGearGuard: {
-	Line1: I took some of that hit for you, Meowster!
+	Line1: I took some of that hit for you, <palico-address>!
 	Line2: Oof! Good thing I brought my shield!
-	Line3: My shield caught some of that, Meowster!
+	Line3: My shield caught some of that, <palico-address>!
 }
 
 WorkingGearGuardSelf: {
@@ -357,20 +357,20 @@ WorkingGearGuardSelf: {
 }
 
 WorkingGearCleanse: {
-	Line1: Cleaned that up for you, Meowster!
-	Line2: Feeling a little better, Meowster?
-	Line3: Does it still hurt, Meowster?
+	Line1: Cleaned that up for you, <palico-address>!
+	Line2: Feeling a little better, <palico-address>?
+	Line3: Does it still hurt, <palico-address>?
 }
 
 WorkingGearBell: {
-	Line1: A little more mana for you, Meowster!
+	Line1: A little more mana for you, <palico-address>!
 	Line2: Ding, ding! Keep those spells coming!
-	Line3: Not out of magic yet, Meowster!
+	Line3: Not out of magic yet, <palico-address>!
 }
 
 WorkingGearBellSelf: {
 	Line1: Ding, ding... My mana is back!
-	Line2: Ready to cast again, Meowster!
+	Line2: Ready to cast again, <palico-address>!
 	Line3: Good thing I brought my bell!
 }
 
@@ -382,206 +382,206 @@ WorkingGearDrum: {
 
 WorkingGearDart: {
 	Line1: Catch this!
-	Line2: Watch my aim, Meowster!
+	Line2: Watch my aim, <palico-address>!
 	Line3: Hup! Hold still!
 }
 
 WorkingGearLift: {
-	Line1: A little higher, Meowster!
+	Line1: A little higher, <palico-address>!
 	Line2: Hup! Let me give you a boost!
-	Line3: Up you go, Meowster!
+	Line3: Up you go, <palico-address>!
 }
 
 WorkingGearBomb: {
-	Line1: Watch this bomb, Meowster!
+	Line1: Watch this bomb, <palico-address>!
 	Line2: Hup! Bomb away!
 	Line3: A present for you! The exploding kind!
 }
 
 WorkingGearEquippedWeapon: {
 	Line1: For me? Let me try it out!
-	Line2: This one today, Meowster? All right!
-	Line3: Got it, Meowster! Shall we go?
+	Line2: This one today, <palico-address>? All right!
+	Line3: Got it, <palico-address>! Shall we go?
 }
 
 WorkingGearEquippedSupport: {
-	Line1: All packed, Meowster!
+	Line1: All packed, <palico-address>!
 	Line2: This is for me too? Got it!
 	Line3: All set! Let's try it out!
 }
 
 WorkingGearBarrel: {
-	Line1: Make way, Meowster!
+	Line1: Make way, <palico-address>!
 	Line2: Hup! Here comes the big one!
 	Line3: Oh, fur-get it! We're going out with a bang!
 }
 
 BossThoriumThunderBird: {
-	Line1: "Meowster, that bird comes with lightning!"
-	Line2: "That is a little bigger than the birds I usually chase."
+	Line1: <palico-address>, that bird comes with lightning!
+	Line2: That is a little bigger than the birds I usually chase.
 }
 
 BossVictoryThoriumThunderBird: {
-	Line1: "Finally, some peace for my ears."
-	Line2: "Bird hunting is usually less... electrical."
+	Line1: Finally, some peace for my ears.
+	Line2: Bird hunting is usually less... electrical.
 }
 
 BossThoriumJellyfish: {
-	Line1: "That jellyfish is huge. Keep your tail clear!"
-	Line2: "Meowster, it has the whole beach to itself!"
+	Line1: That jellyfish is huge. Keep your tail clear!
+	Line2: <palico-address>, it has the whole beach to itself!
 }
 
 BossVictoryThoriumJellyfish: {
-	Line1: "Now we can enjoy the sea."
-	Line2: "Whew. Tail still unstung."
+	Line1: Now we can enjoy the sea.
+	Line2: Whew. Tail still unstung.
 }
 
 BossThoriumViscount: {
-	Line1: "Meowster, someone has been feeding that bat very well."
-	Line2: "My ears were not ready for that screech."
+	Line1: <palico-address>, someone has been feeding that bat very well.
+	Line2: My ears were not ready for that screech.
 }
 
 BossVictoryThoriumViscount: {
-	Line1: "At last. No more screeching."
-	Line2: "I prefer my caves quiet."
+	Line1: At last. No more screeching.
+	Line2: I prefer my caves quiet.
 }
 
 BossThoriumGraniteStorm: {
-	Line1: "Even the rocks have a temper here?"
-	Line2: "Careful of the things circling it, Meowster."
+	Line1: Even the rocks have a temper here?
+	Line2: Careful of the things circling it, <palico-address>.
 }
 
 BossVictoryThoriumGraniteStorm: {
-	Line1: "Back to being an ordinary rock."
-	Line2: "Rock on the outside. Trouble on the inside."
+	Line1: Back to being an ordinary rock.
+	Line2: Rock on the outside. Trouble on the inside.
 }
 
 BossThoriumChampion: {
-	Line1: "Meowster, he packed more weapons than I packed supplies."
-	Line2: "Wings AND all those weapons? That seems unfair."
+	Line1: <palico-address>, he packed more weapons than I packed supplies.
+	Line2: Wings AND all those weapons? That seems unfair.
 }
 
 BossVictoryThoriumChampion: {
-	Line1: "Does that make us the champions, Meowster?"
-	Line2: "Whew. Finally caught up with him."
+	Line1: Does that make us the champions, <palico-address>?
+	Line2: Whew. Finally caught up with him.
 }
 
 BossThoriumStarScouter: {
-	Line1: "Meowster, that flying plate is coming this way!"
-	Line2: "Eyes off the sky, Meowster! Lasers!"
+	Line1: <palico-address>, that flying plate is coming this way!
+	Line2: Eyes off the sky, <palico-address>! Lasers!
 }
 
 BossVictoryThoriumStarScouter: {
-	Line1: "That was one noisy landing."
-	Line2: "Came all that way and never even said hello."
+	Line1: That was one noisy landing.
+	Line2: Came all that way and never even said hello.
 }
 
 BossThoriumStrider: {
-	Line1: "Big spider in the snow, Meowster!"
-	Line2: "All that hopping in this cold? I am tired just watching."
+	Line1: Big spider in the snow, <palico-address>!
+	Line2: All that hopping in this cold? I am tired just watching.
 }
 
 BossVictoryThoriumStrider: {
-	Line1: "Somewhere warm next, Meowster?"
-	Line2: "All those legs, and we still caught it."
+	Line1: Somewhere warm next, <palico-address>?
+	Line2: All those legs, and we still caught it.
 }
 
 BossThoriumBeholder: {
-	Line1: "Meowster, that eye will not stop staring."
-	Line2: "Watch your feet too, Meowster!"
+	Line1: <palico-address>, that eye will not stop staring.
+	Line2: Watch your feet too, <palico-address>!
 }
 
 BossVictoryThoriumBeholder: {
-	Line1: "Finally stopped staring."
-	Line2: "Whew. Almost toasted my paws."
+	Line1: Finally stopped staring.
+	Line2: Whew. Almost toasted my paws.
 }
 
 BossThoriumLich: {
-	Line1: "Meowster, that scythe is not for harvesting pumpkins."
-	Line2: "I really do not want to get caught by that."
+	Line1: <palico-address>, that scythe is not for harvesting pumpkins.
+	Line2: I really do not want to get caught by that.
 }
 
 BossVictoryThoriumLich: {
-	Line1: "Put the scythe down. Time to rest."
-	Line2: "Let us keep clear of that scythe, Meowster."
+	Line1: Put the scythe down. Time to rest.
+	Line2: Let us keep clear of that scythe, <palico-address>.
 }
 
 BossThoriumForgotten: {
-	Line1: "Meowster, that is not the kind of crab we eat."
-	Line2: "How much can it fit inside that shell?"
+	Line1: <palico-address>, that is not the kind of crab we eat.
+	Line2: How much can it fit inside that shell?
 }
 
 BossVictoryThoriumForgotten: {
-	Line1: "Nothing else coming out of that shell... right?"
-	Line2: "I could use some sunshine on my fur, Meowster."
+	Line1: Nothing else coming out of that shell... right?
+	Line2: I could use some sunshine on my fur, <palico-address>.
 }
 
 BossThoriumPrimordials: {
-	Line1: "Meowster... this is a big one."
-	Line2: "Right here with you, Meowster. Let us do this!"
+	Line1: <palico-address>... this is a big one.
+	Line2: Right here with you, <palico-address>. Let us do this!
 }
 
 BossVictoryThoriumPrimordials: {
-	Line1: "Is it over? Really, truly over?"
-	Line2: "Meowster, I need a very, very long nap."
+	Line1: Is it over? Really, truly over?
+	Line2: <palico-address>, I need a very, very long nap.
 }
 
 RestThoriumDepths: {
-	Line1: "The fish down here look rather unfriendly."
-	Line2: "Meowster, what are those shiny things underwater?"
+	Line1: The fish down here look rather unfriendly.
+	Line2: <palico-address>, what are those shiny things underwater?
 }
 
 RestThoriumGranite: {
-	Line1: "Why are these rocks buzzing...?"
-	Line2: "These will not shock my paws, will they?"
+	Line1: Why are these rocks buzzing...?
+	Line2: These will not shock my paws, will they?
 }
 
 RestThoriumMarble: {
-	Line1: "Meowster, this floor is fancier than ours."
-	Line2: "Awfully quiet here. Soft paws, then."
+	Line1: <palico-address>, this floor is fancier than ours.
+	Line2: Awfully quiet here. Soft paws, then.
 }
 
 WorkingGearThoriumHeal: {
-	Line1: "A little healing, coming right up!"
-	Line2: "Hang in there. I have got you."
+	Line1: A little healing, coming right up!
+	Line2: Hang in there. I have got you.
 }
 
 WorkingGearThoriumBard: {
-	Line1: "A tune for you, Meowster!"
-	Line2: "Keep the beat. Let us go!"
+	Line1: A tune for you, <palico-address>!
+	Line2: Keep the beat. Let us go!
 }
 
 WorkingGearThoriumRest: {
-	Line1: "Give me a moment to find my tune..."
-	Line2: "A quick breather, then back to the music."
+	Line1: Give me a moment to find my tune...
+	Line2: A quick breather, then back to the music.
 }
 
 OwnerHurtTrap: {
-	Line1: "Boss, watch your step, meow!"
-	Line2: "Which one of us stepped on that switch...?"
-	Line3: "Boss, I think the thing hitting us is part of the floor."
+	Line1: <palico-address>, watch your step, meow!
+	Line2: Which one of us stepped on that switch...?
+	Line3: <palico-address>, I think the thing hitting us is part of the floor.
 }
 
 OwnerHurtTrapSeed: {
-	Line1: "Boss, even the floor wants a fight here!"
-	Line2: "These traps work harder than the monsters, meow..."
-	Line3: "Boss, can we check the floor before the next step?"
+	Line1: <palico-address>, even the floor wants a fight here!
+	Line2: These traps work harder than the monsters, meow...
+	Line3: <palico-address>, can we check the floor before the next step?
 }
 
 WelcomeRepeatedDeath: {
-	Line1: "Back already, boss...? Maybe take a breather, meow."
-	Line2: "Boss, I know the way home by heart now."
-	Line3: "I will stay close this time. You be careful too, boss."
+	Line1: Back already, <palico-address>...? Maybe take a breather, meow.
+	Line2: <palico-address>, I know the way home by heart now.
+	Line3: I will stay close this time. You be careful too, <palico-address>.
 }
 
 WorkingLava: {
-	Line1: "I will get the ore, boss. Just leave us a path out of the lava!"
-	Line2: "Boss, this ore is hot on the paws!"
-	Line3: "A little longer down here and I will be well done, meow..."
+	Line1: I will get the ore, <palico-address>. Just leave us a path out of the lava!
+	Line2: <palico-address>, this ore is hot on the paws!
+	Line3: A little longer down here and I will be well done, meow...
 }
 
 BossRetry: {
-	Line1: "That one again, boss! Let us be careful this time."
-	Line2: "I remember that last attack, meow... Do you, boss?"
-	Line3: "One more try, boss. I am still with you."
+	Line1: That one again, <palico-address>! Let us be careful this time.
+	Line2: I remember that last attack, meow... Do you, <palico-address>?
+	Line3: One more try, <palico-address>. I am still with you.
 }

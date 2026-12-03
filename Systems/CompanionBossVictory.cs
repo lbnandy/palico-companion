@@ -27,6 +27,7 @@ public sealed class CompanionBossVictory:GlobalNPC {
             // World downed flags and a boss despawning are not shared memories.
             string family=CompanionSpeechContext.BossFamily(npc);
             bool learned=s.Dialogue.Memories.Victory(family);
+            CompanionDialogueExperience.Victory(s,npc);
             s.Expression.TrySay(s,cat,"BossVictory",EmoteID.EmoteHappiness,context:CompanionText.MessageFull(Lang.GetNPCName(npc.type).Key),variant:family);
             if(learned)CompanionNetwork.Send(s,s.Player.whoAmI);
         }

@@ -292,7 +292,7 @@ public sealed class CompanionNavigation
         !Collision.LavaCollision(center-new Vector2(width/2f,height/2f),width,height) &&
         !Collision.WetCollision(center-new Vector2(width/2f,height/2f),width,height);
 
-    public bool Update(Projectile cat,Vector2 goal,Player owner,bool working,bool combat=false)
+    public bool Update(Projectile cat,Vector2 goal,Player owner,bool working,bool combat=false,bool mountedFollow=false)
     {
         goal=CompanionStation.Limit(owner.GetModPlayer<CompanionPlayer>(),goal);
         if(jumpCooldown>0)jumpCooldown--;
@@ -314,7 +314,9 @@ public sealed class CompanionNavigation
         bool needsTravel=distance>(combat?8:working?8:48)||blocked;
         if(needsTravel)noProgress++;else {noProgress=0;bestDistance=distance;}
         float dx=goal.X-cat.Center.X;
-        float desired=Math.Abs(dx)> (working?6:20)?Math.Sign(dx)*(working?3.8f:FollowSpeed(CompanionStation.Velocity(owner).X)):0;
+        float ownerSpeed=Math.Abs(CompanionStation.Velocity(owner).X);
+        float followSpeed=mountedFollow?Math.Clamp(ownerSpeed+1.5f,3.8f,16f):FollowSpeed(ownerSpeed);
+        float desired=Math.Abs(dx)> (working?6:20)?Math.Sign(dx)*(working?3.8f:followSpeed):0;
         if(combat)desired=Math.Clamp(dx*.25f,-FollowSpeed(CompanionStation.Velocity(owner).X),FollowSpeed(CompanionStation.Velocity(owner).X));
         // Keeping up with the owner uses ordinary travel speed even while a
         // ranged weapon is firing; closing on an enemy retains combat pacing.

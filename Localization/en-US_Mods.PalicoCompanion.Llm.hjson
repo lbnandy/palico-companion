@@ -1,0 +1,45 @@
+ChatButton: Chat
+TargetPalico: Palico
+TargetPlayers: Players
+TargetPalicoHint: Talking to your Palico, visible only to you. Click to switch in multiplayer; Esc to leave.
+TargetPlayersHint: Normal player chat. Click to talk to your Palico.
+YouToPalico: "You → Palico: "
+Muted: Enable companion dialogue before chatting with me.
+Usage: /palicochat message; /palicochat /memory shows notes; /palicochat /clear forgets this world’s conversations
+Description: Talk privately with your Palico (requires AI dialogue configuration).
+Disabled: Enable AI dialogue in its settings first.
+NoCat: Your Palico needs to be present and awake to chat.
+Configuration: Set a model and a full Chat Completions URL in AI dialogue settings. Use HTTPS, or HTTP on localhost.
+TooLong: Please keep your message under 600 characters.
+Busy: Give me a moment before the next message.
+Thinking: Your Palico is thinking…
+Cleared: Forgot this character’s conversations in this world. Recorded adventures are unchanged.
+Authentication: Could not authenticate. Check PALICO_LLM_API_KEY on this computer.
+RateLimited: The dialogue service is busy. Please try again later.
+Unavailable: The dialogue service is unavailable. Your Palico can still use normal lines.
+EmptyResponse: The dialogue service returned empty content. Try again shortly.
+FormatResponse: The dialogue reply could not be read because its format was invalid.
+IncompleteResponse: The dialogue reply was cut off. Try again shortly.
+LookupIncomplete: The lookup finished, but the model did not produce a final answer. Please try again.
+InvalidResponse: The dialogue service returned no usable reply.
+Timeout: The reply took too long. Please try again later.
+Cancelled: Conversation cancelled.
+Memory: Conversation notes:
+NoSummary: No long-term notes yet; recent dialogue can still be remembered.
+AddressSaveFailed: Could not save your new address. Check that the local settings file is writable and try again.
+GiveNear: Come a little closer and I can pass it over.
+GiveMissing: I haven't got one I can hand over.
+GiveAmbiguous: I've got a few kinds. Which one would you like?
+GiveCount: How many would you like?
+GiveFull: There's no room in your pack.
+Given: Here you go! {0} ×{1}.
+PlaceUnknown: I don't remember finding that here.
+PlaceHere: "{0} is {1}."
+PlaceLastSeen: I last saw {0} {1}. I'm not sure it's still there.
+WorkStopped: Current job interrupted.
+OrderClarify: Do you want me to do that again, or are you asking what happened?
+OrderUnconfirmed: I couldn’t confirm that order.
+NoWikiSources: No Wiki references in this world yet.
+StaleWiki: (Older source)
+WebSources: Sources:
+WebUnsupported: Unavailable for this connection

@@ -17,6 +17,7 @@ public sealed class CompanionLighting {
     int clock,cooldown;
     // Torch grip stays inside the original offhand; never move the paw itself.
     public Vector2 Hand(Projectile cat)=>CompanionSprite.Hand(cat,true)+GripOffset(cat);
+    internal static Vector2 Grip(Projectile cat,int pose)=>CompanionSprite.HandOffset(cat,pose,true)+GripOffset(cat);
     public static Vector2 GripOffset(Projectile cat)=>CompanionTorchDrawing.Offset(cat.direction);
     public Vector2 Flame(Projectile cat)=>Hand(cat)+new Vector2(cat.direction<0?-10:10,-12);
     public static bool Torch(Item i)=>i!=null&&!i.IsAir&&ItemID.Sets.Torches[i.type]&&i.createTile>=TileID.Dirt&&TileID.Sets.Torch[i.createTile];

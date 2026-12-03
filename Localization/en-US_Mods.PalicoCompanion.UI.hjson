@@ -1,0 +1,4 @@
+DefaultAddress: boss
+AppearanceAddress: Calls you
+AddressHint: Used by authored lines and AI. Blank means “boss”. Shared by all your characters.
+AddressSaveFailed: Could not save the address. Check that the settings file is writable.

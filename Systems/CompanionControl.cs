@@ -4,13 +4,42 @@ using Terraria;
 
 namespace PalicoCompanion.Systems;
 
-internal enum CompanionControlOp:byte { Direct, Skill, SwitchLoadout, Environment, CombatMode, AccessoryVisibility, Station, WorkMode, FishingMode }
+internal enum CompanionControlOp:byte { Direct, Skill, SwitchLoadout, Environment, CombatMode, AccessoryVisibility, Station, WorkMode, FishingMode, Interrupt, Regroup, FocusEnemy }
 
 internal static class CompanionControl {
     internal static bool Execute(CompanionPlayer s,CompanionControlOp op,int index,Point cell,string name,out string message) {
         message=CompanionText.Message("CompanionControl.Unavailable");
         if(CompanionNetwork.Client||s.Player.dead||s.NetLeaving)return false;
+        int targetType=-1;
+        if(!string.IsNullOrEmpty(name)){
+            var binding=name.Split('/');
+            if(binding.Length!=2||!int.TryParse(binding[0],out int identity)||!int.TryParse(binding[1],out targetType)||
+                !s.Enabled||s.Stowed||s.Vitals.Downed||s.Cat?.identity!=identity)return false;
+            if(op==CompanionControlOp.Direct&&!CompanionDialogueActions.StillMatches((DirectiveKind)index,cell,targetType)){
+                message=CompanionText.Message("CompanionDirective.NoTarget");return false;
+            }
+        }
         switch(op) {
+            case CompanionControlOp.FocusEnemy:
+                message=CompanionText.Message("CompanionSkillActivation.NoTarget");
+                if(!s.Enabled||s.Stowed||s.Paused||s.Vitals.Downed||!s.AttacksEnabled||
+                    s.Cat?.ModProjectile is not CompanionCat fighter||index<0||index>=Main.maxNPCs)return false;
+                var enemy=Main.npc[index];
+                if(enemy.type!=targetType||!CompanionTargeting.Attackable(s.Player,fighter.Projectile.Center,enemy,CompanionCombatReach.TrackingRange)||
+                    CompanionTargeting.Marked(s.Player,fighter.Projectile.Center) is {} marked&&enemy!=marked)return false;
+                fighter.Focus(enemy);message=enemy.FullName;return true;
+            case CompanionControlOp.Regroup:
+            case CompanionControlOp.Interrupt:
+                if(!s.Enabled||s.Stowed||s.Vitals.Downed||s.Cat?.ModProjectile is not CompanionCat worker)return false;
+                worker.Fishing.InterruptVisit(s);
+                if(op==CompanionControlOp.Regroup){
+                    CompanionLife.Follow(s);
+                    message=s.Status;
+                }else{
+                    CompanionLife.Stop(s);
+                    message=CompanionText.MessageFull("Mods.PalicoCompanion.Llm.WorkStopped");
+                }
+                return true;
             case CompanionControlOp.Station:
                 if(index is not (0 or 1)||!CompanionStation.Set(s,index==1))return false;
                 message=s.Status;return true;
@@ -43,6 +72,7 @@ internal static class CompanionControl {
             case CompanionControlOp.FishingMode:
                 if(index is <0 or >2)return false;
                 s.FishingMode=(CompanionWorkMode)index;
+                if(s.FishingMode==CompanionWorkMode.Off&&!string.IsNullOrEmpty(name)&&s.Directive.Kind==DirectiveKind.Fish)s.Directive.Clear(s);
                 if(s.Cat?.ModProjectile is CompanionCat fishingCat&&!fishingCat.Fishing.RequestedWater.HasValue)
                     fishingCat.Fishing.Cancel();
                 message=CompanionWorkModes.Label("Fishing",s.FishingMode);return true;
@@ -51,7 +81,7 @@ internal static class CompanionControl {
                 CompanionEnvironment.SetPaused(s,index==1);
                 message=CompanionText.MessageFull("Mods.PalicoCompanion.UI."+(s.EnvironmentPaused?"EnvironmentPaused":"EnvironmentResumed"));
                 return true;
-            case CompanionControlOp.Direct:return s.Directive.Request(s,(DirectiveKind)index,cell,out message);
+            case CompanionControlOp.Direct:return s.Directive.Request(s,(DirectiveKind)index,cell,out message,targetType);
             case CompanionControlOp.Skill:return s.Training.Activate(s,index,true,out message);
             case CompanionControlOp.SwitchLoadout:return s.Loadouts.Switch(s,index,out message);
         }
@@ -67,10 +97,10 @@ internal static class CompanionControl {
 
 internal static partial class CompanionNetwork {
     const byte ControlRequest=33,ControlResult=34;
-    internal static void Control(CompanionControlOp op,int index,Point cell,string name) {
-        if(!Client||Pending||CompanionSession.Closing||!Main.LocalPlayer.GetModPlayer<CompanionPlayer>().NetReady)return;
+    internal static int Control(CompanionControlOp op,int index,Point cell,string name) {
+        if(!Client||Pending||CompanionSession.Closing||!Main.LocalPlayer.GetModPlayer<CompanionPlayer>().NetReady)return 0;
         var p=Packet(ControlRequest);pending=++sequence;p.Write(pending);p.Write((byte)op);p.Write(index);p.Write(cell.X);p.Write(cell.Y);p.Write(name??"");
-        RememberRequest(p);p.Send();
+        RememberRequest(p);p.Send();return pending;
     }
     static void ReadControl(CompanionPlayer s,BinaryReader r) {
         int id=r.ReadInt32();var op=(CompanionControlOp)r.ReadByte();int index=r.ReadInt32();var cell=new Point(r.ReadInt32(),r.ReadInt32());string name=r.ReadString();
@@ -86,5 +116,6 @@ internal static partial class CompanionNetwork {
         ReadState(r,true,apply:apply);var outcome=InventoryOutcome.Read(r);string message=r.ReadString();
         if(!apply)return;
         FinishInventoryReply();var s=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();s.Report(message);CompanionControlUI.Notify(message);outcome.Present(s);
+        CompanionLlmDialogue.ControlResult(id,outcome.Cue==InventoryCue.Tick,message);
     }
 }

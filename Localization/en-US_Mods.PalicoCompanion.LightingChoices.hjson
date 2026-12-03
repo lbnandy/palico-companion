@@ -1,5 +1,3 @@
-{
-    "Off": "Off",
-    "Held": "Held light only",
-    "Automatic": "Held light + automatic placement"
-}
+Off: Off
+Held: Held light only
+Automatic: Held light + automatic placement

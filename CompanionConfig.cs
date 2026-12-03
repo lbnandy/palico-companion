@@ -115,6 +115,14 @@ public sealed class CompanionConfig : ModConfig {
     [DefaultValue(false)] public bool ShowActivityStatus;
     [DefaultValue(true)] public bool CompanionMarker = true;
     [DefaultValue(true)] public bool Discoveries = true;
+    string playerAddress="";
+    [JsonIgnore] internal bool HasPlayerAddress;
+    // Persist an explicit empty value so an old AI setting cannot revive it.
+    [JsonProperty(DefaultValueHandling=DefaultValueHandling.Include),DefaultValue("")]
+    public string PlayerAddress {
+        get=>playerAddress;
+        set{playerAddress=Systems.CompanionAddress.Normalize(value);HasPlayerAddress=true;}
+    }
     [DefaultValue(true)] public bool Chatter = true;
     [DefaultValue(CompanionSpeechMode.Automatic),Dropdown] public CompanionSpeechMode SpeechDisplay=CompanionSpeechMode.Automatic;
     [DefaultValue(true)] public bool Emotes = true;
@@ -145,6 +153,7 @@ public sealed class CompanionConfig : ModConfig {
         finally { savingDisplay=false; }
     }
     public override void OnChanged() {
+        if(!savingDisplay)Systems.CompanionLlmDialogue.Reset();
         if(!savingDisplay && !Main.gameMenu && Main.LocalPlayer is { active:true } p) Apply(p.GetModPlayer<CompanionPlayer>());
     }
 }

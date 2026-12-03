@@ -10,7 +10,7 @@ namespace PalicoCompanion.Systems;
 
 public sealed class CompanionPresetElement : ConfigElement<CompanionStrengthPreset> {
     readonly List<(CompanionStrengthPreset preset,UIAutoScaleTextTextPanel<string> button)> choices=new();
-    static string Text(CompanionStrengthPreset preset,string part) => Language.GetTextValue($"Mods.PalicoCompanion.StrengthPresets.{preset}.{part}");
+    static string Text(CompanionStrengthPreset preset,string part) => CompanionAddress.Text($"Mods.PalicoCompanion.StrengthPresets.{preset}.{part}");
 
     public override void OnBind() {
         base.OnBind();

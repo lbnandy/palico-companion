@@ -1,0 +1,40 @@
+Title: Model connection
+Local: Local server
+Custom: Custom
+Address: API address
+ModelLabel: Model
+Model: Model ID (type or select below)
+PasteKey: Paste API key
+ReplaceKey: Key configured · replace
+ClearKey: Clear saved key
+FetchModels: Load models
+Test: Test connection
+Working: Connecting…
+PendingKey: Key entered. Save this settings page to apply.
+KeyFailed: Cannot store key. Check clipboard; use environment variable outside Windows.
+CustomHint: Enter the service base URL or full API endpoint.
+ChooseModel: Select a model, or type above to filter.
+NoModels: No models returned. Enter a model ID manually.
+ModelsFailed: Could not load models. Enter a model ID, then test.
+Success: Connected. Save settings to chat.
+Authentication: Invalid key or access denied.
+Configuration: Check the address, model ID and supported response format.
+RateLimited: Rate limited. Check quota or try again later.
+Timeout: The request timed out. Please try again later.
+Failed: Request failed. Try again or check the service status.
+OpenAI: OpenAI
+DeepSeek: DeepSeek
+Gemini: Gemini
+Claude: Claude
+OpenRouter: OpenRouter
+Provider: Service
+Qwen: Qwen
+Doubao: Doubao
+SiliconFlow: SiliconFlow
+QwenHint: Defaults to mainland China. For other regions, use your console address.
+NoMatchingModels: No match. Change the filter or enter a model ID.
+EmptyResponse: Service responded, but returned no text. Retry or try another model.
+FormatResponse: Service responded, but the reply format was invalid. Retry or try another model.
+IncompleteResponse: Service responded, but the reply was cut off. Retry or try another model.
+InvalidResponse: Service responded, but not in the expected chat API format.
+Cancelled: Test cancelled.
