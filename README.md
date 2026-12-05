@@ -4,7 +4,7 @@
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-<p align="center"><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3824240391"><img src="docs/images/badges/readme-steam-zh.png" alt="Steam 创意工坊"></a> <a href="https://github.com/lbnandy/palico-companion/releases"><img src="https://img.shields.io/github/v/release/lbnandy/palico-companion?logo=github&amp;label=%E4%B8%8B%E8%BD%BD" alt="下载最新版本"></a> <a href="https://space.bilibili.com/12097145/lists/9723713?type=season"><img src="docs/images/badges/shield-bilibili.png" alt="哔哩哔哩 · 泰拉瑞亚·呆猫伙伴视频合集"></a> <a href="https://qm.qq.com/q/Pqneg095Sw"><img src="docs/images/badges/shield-qq.png" alt="QQ 交流群 974761337"></a></p>
+<p align="center"><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3824240391"><img src="https://img.shields.io/badge/Steam%20%E5%88%9B%E6%84%8F%E5%B7%A5%E5%9D%8A-1b2838.svg?logo=steam&amp;logoColor=white" alt="Steam 创意工坊"></a> <a href="https://github.com/lbnandy/palico-companion/releases"><img src="https://img.shields.io/github/v/release/lbnandy/palico-companion?logo=github&amp;label=%E4%B8%8B%E8%BD%BD" alt="下载最新版本"></a> <a href="https://space.bilibili.com/12097145/lists/9723713?type=season"><img src="https://img.shields.io/badge/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9-fb7299.svg?logo=bilibili&amp;logoColor=white" alt="哔哩哔哩 · 泰拉瑞亚·呆猫伙伴视频合集"></a> <a href="https://qm.qq.com/q/Pqneg095Sw"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-1296db.svg?logo=qq&amp;logoColor=white" alt="QQ 交流群 974761337"></a></p>
 
 一个受《怪物猎人》艾露猫启发的 Terraria 伙伴模组。呆猫可以跟你一起打怪、挖矿、钓鱼和整理物品，也有自己的背包和配装。它可以继承你的属性，也可以穿自己的护甲、戴自己的饰品。支持单人和联机。
 
