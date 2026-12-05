@@ -14,16 +14,18 @@ body:
       label: 游戏方式 / Game mode
       options:
         - 单人 / Single-player
-        - 开服并游玩 / Host & Play
-        - 加入别人的服务器 / Joining a server
-        - 专用服务器 / Dedicated server
+        - 联机房主 / Multiplayer host
+        - 联机玩家 / Multiplayer client
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
       label: 问题与复现步骤 / Problem and steps to reproduce
-      description: 原本期望什么、实际发生什么？涉及武器时写出名称。 / What did you expect, and what happened? Include weapon names if relevant.
+      description: |
+        发生了什么？出问题前做了什么？如果和某件装备有关，请写出名字。如果是专用服务器控制台报错，也请注明。
+
+        What happened, and what were you doing just before it happened? If a particular item was involved, include its name. If you saw an error in the dedicated server console, mention that too.
     validations:
       required: true
   - type: textarea
@@ -33,5 +35,8 @@ body:
   - type: textarea
     id: attachments
     attributes:
-      label: 截图或日志 / Screenshots or logs
-      description: 可选；公开日志前检查是否含个人信息。 / Optional; check logs for personal information before posting.
+      label: 日志、截图或录像 / Logs, screenshots or video
+      description: |
+        请尽量附上出问题那次的 `client.log`。在 Steam 库中右键 tModLoader → 管理 → 浏览本地文件，打开 `tModLoader-Logs` 文件夹即可找到。也可以附上截图或录像。上传前请检查日志里是否有个人信息。
+
+        If possible, attach the `client.log` from the session when the problem occurred. In your Steam library, right-click tModLoader → Manage → Browse local files, then open the `tModLoader-Logs` folder. Screenshots or video are welcome too. Check logs for personal information before uploading.
