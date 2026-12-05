@@ -1,4 +1,7 @@
-1.3 Update
-- Added the Palamute mount and the Lance Gunn vanity set. The Palamute can double jump and pounce, and your palico can ride alongside you.
-- Added optional AI chat (beta). Your palico can remember conversations, suggest gear for your stage of the game, look things up on the official Wiki, follow orders and hand you items.
-- Fixed palicos disappearing on dedicated servers with Vacuum Bags when sharing buffs or drinking a healing potion.
+1.3.1 Update
+- Added a Mounts and Vanity tab to the Palico Guide with unlock details for the Palamute Saddle and Lance Gunn set. You can also ask your palico about them in AI chat.
+- When you ask for an item in AI chat, your palico turns to hand it to you and a pickup notification shows what you received.
+- Adjusted overhead dialogue and emote positions while your palico is riding.
+- Added compatibility with Fervent Arms to prevent repeated recall effects and a loss of actions when your palico wears armor.
+- Added compatibility with Overhauled Item Animations so your palico stays visible on dedicated servers.
+- Reduced temporary memory allocations when your palico uses weapons or fishes.

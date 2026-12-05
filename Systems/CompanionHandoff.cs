@@ -46,12 +46,10 @@ internal static class CompanionHandoff {
             hasItem=true;
             int amount=InventoryTransfer.Move(source.Clone(),capacity,count-moved);
             if(amount==0)continue;
-            var split=ItemLoader.TransferWithLimit(source,amount);
-            if(source.stack<=0)source.TurnToAir();
-            PickupCredit.Clear(split);result.Add(split);moved+=amount;
+            CompanionDelivery.Take(source,amount,result);moved+=amount;
             if(moved==count)break;
         }
-        items=result.ToArray();
+        items=CompanionDelivery.Offer(s,result);
         message=moved>0?Message("Given",Lang.GetItemName(type),moved):Message(hasItem?"GiveFull":"GiveMissing");
         return InventoryOutcome.Transfer(moved);
     }
@@ -76,8 +74,7 @@ internal static partial class CompanionNetwork {
         var items=Items(r,256);var outcome=InventoryOutcome.Read(r);string message=r.ReadString();
         if(!apply)return;
         FinishInventoryReply();
-        if(items.Length>0)CompanionInventoryOperations.GiveConfirmed(items);
-        outcome.Present(Main.LocalPlayer.GetModPlayer<CompanionPlayer>());
+        CompanionDelivery.Receive(Main.LocalPlayer.GetModPlayer<CompanionPlayer>(),items,DeliveryDestination.RequestedInventory);
         CompanionLlmDialogue.ControlResult(id,outcome.Moved>0,message);
     }
 }

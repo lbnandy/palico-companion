@@ -25,9 +25,11 @@ internal static class CompanionDialogueManual {
             scope="Work and support are dedicated Palico panel slots accepting only their listed equipment, distinct from weapons, armor and accessories. These are catalog choices, not owned items or proof of availability. Detailed effects and recipes can be queried. Ordinary picks/axes are not work-slot equipment."
         };
     }
+    static bool MentionsMount(string q)=>CompanionGameKnowledge.Has(q,"呆狗","palamute","pup r.");
+    static bool MentionsVanity(string q)=>CompanionGameKnowledge.Has(q,"猎仁","lance gunn");
     internal static bool Requested(string q){
         bool Has(params string[] words)=>CompanionGameKnowledge.Has(q,words);
-        if(Has("继承模式","独立配装","地形按钮","镐子按钮","剑按钮","钓鱼按钮","协同模式","呆猫面板","inheritance mode","independent equipment","assist mode","palico panel"))return true;
+        if(MentionsMount(q)||MentionsVanity(q)||Has("继承模式","独立配装","地形按钮","镐子按钮","剑按钮","钓鱼按钮","协同模式","呆猫面板","inheritance mode","independent equipment","assist mode","palico panel"))return true;
         bool self=Has("呆猫","猫猫","你","伙伴","palico","your","you","companion");
         return self&&(Has("功能","能做什么","会做什么","怎么用","怎么设置","按钮","模式","指令","称呼","喂食","摸摸","训练","驻守","收起","不工作","不钓鱼","不砍树","不攻击","abilities","can you do","settings","button","mode","feed","petting","training","station","stow","how to use")||
             Has("怎么","如何","能不能","会不会","帮我","how","can you")&&Has("钓鱼","砍树","挖矿","种植","建造","照明","火把","收纳","拾取","fishing","fish","mine","chop","plant","build","light","torch","storage","pickup"));
@@ -36,6 +38,8 @@ internal static class CompanionDialogueManual {
         bool Has(params string[] words)=>CompanionGameKnowledge.Has(q,words);
         var pages=new List<int>();
         void Page(int id,bool when){if(when&&!pages.Contains(id))pages.Add(id);}
+        Page(TrainingGuideCopy.SaddlePage,MentionsMount(q));
+        Page(TrainingGuideCopy.VanityPage,MentionsVanity(q));
         Page(7,Has("装备","继承","独立","训练","能力","equipment","inherit","training","ability","abilities"));
         Page(2,Has("战斗","攻击","剑","召唤","combat","attack","sword","summon"));
         Page(5,Has("钓鱼","鱼竿","fishing","fish"));

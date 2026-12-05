@@ -1,101 +1,29 @@
 <p align="center"><img src="docs/images/palico-companion.gif" alt="呆猫伙伴" width="240"></p>
 
-<h1 align="center">呆猫伙伴 · Palico Companion</h1>
+# 呆猫伙伴 · Palico Companion
 
-<p align="center">一个以《怪物猎人》艾露猫为灵感的 tModLoader 伙伴模组。</p>
+一个受《怪物猎人》艾露猫启发的 Terraria 伙伴模组。呆猫可以跟你一起打怪、挖矿、钓鱼和整理物品，也有自己的背包和配装。它可以继承你的属性，也可以穿自己的护甲、戴自己的饰品。支持单人和联机。
 
-<p align="center"><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3824240391">Steam 创意工坊</a> · <a href="https://www.bilibili.com/video/BV141np6YECi/">演示视频（B站）</a> · <a href="README.en.md">English</a> · <a href="https://github.com/lbnandy/palico-companion/issues">反馈问题</a></p>
+[Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3824240391) · [GitHub 下载](https://github.com/lbnandy/palico-companion/releases) · [更新记录](CHANGELOG.md) · [English](README.en.md)
 
-## 一起冒险
+## 开始游玩
 
-- **战斗与支援**：给呆猫一把武器，它就会跟你一起战斗。搭配模组新增的支援装备，还能帮你回血、抵挡伤害、解除异常状态，投掷壶爆弹或扛起特大桶爆弹冲向怪群。你受伤时，它也会把附近的红心送过来。
-- **采集与探索**：挖矿、砍树补种、照料药草、钓鱼、抓小动物、捡东西，它都能搭把手。还会在暗处帮你照明，发现附近的宝箱、生命水晶也会提醒你。
-- **你的呆猫**：给它起名字、换衣服颜色、搭配染料。它会跟你搭话，头顶也会冒出表情。台词默认显示在头顶，离屏时补到聊天栏；也可选择仅头顶、仅聊天栏或两处显示。闲下来可以摸摸它、喂点吃的，还能把它当风筝放。
+在 tModLoader 里启用模组后，默认按 `P` 打开呆猫面板，按 `K` 召回。配装、支援装备、呆狗坐骑和猎仁时装的获取方式都可以在游戏内指南里查看。
 
-**时装与坐骑**：新增猎仁时装和呆狗坐骑。你骑上坐骑，呆猫也会骑着自己的呆狗跟上来。呆狗能二段跳，也能向前扑撞敌人。
+**AI 对话（Beta）** 可以记住你们聊过的事，根据装备和世界进度查 Wiki、给建议，也能让呆猫递东西或切换行动。要使用这个功能，需要向 AI 服务商获取 API 密钥，在模组设置里启用对话并选择模型。Windows 可以直接在设置里填密钥，macOS 和 Linux 使用环境变量 `PALICO_LLM_API_KEY`。
 
-![骑着呆狗出发](docs/images/palamute-ride.gif)
+## 从源码构建
 
-击败世界吞噬怪或克苏鲁之脑后，动物学家会出售呆狗鞍。击败骷髅王后，裁缝会出售猎仁时装。
+使用 tModLoader 1.4.4 和 .NET 8。在 tModLoader 的模组源码目录运行以下命令，然后按[开发说明](docs/DEVELOPMENT.md)准备编译依赖，在游戏里选择「构建并重新加载」。
 
-## 装备与背包
+```sh
+git clone https://github.com/lbnandy/palico-companion.git PalicoCompanion
+```
 
-呆猫有两种属性模式：
+[开发说明](docs/DEVELOPMENT.md)也包含命令行构建步骤。[兼容说明](docs/COMPATIBILITY.md)记录了武器与其他模组的联动方式和已知限制。提交改动前请看[贡献指南](CONTRIBUTING.md)。
 
-- **继承玩家属性**：根据主人属性获得加成，不用另外准备护甲和饰品。
-- **独立配装**：为呆猫搭配护甲和饰品，获得对应的属性与装备效果。
+## 反馈与许可
 
-两种模式可在「呆猫能力」设置中切换，已装备的物品会保留。
+遇到问题可以[提交 Issue](https://github.com/lbnandy/palico-companion/issues)。请附上模组版本、单人或联机、复现步骤和当次游戏日志。如果只在特定装备或模组组合下出现，也请写出名称。
 
-可以保存多套配装，随时切换。呆猫可以同时装备主武器、仆从杖和哨兵杖。召出仆从、放好哨兵后，它会换回主武器继续打。收藏的装备可以跨配装共用。
-
-未使用的主武器会背在身后或挂在腰间，随动作移动；可在外观设置中关闭。
-
-在呆猫工作台制作扩容背包，可以把普通背包从 24 格扩到 36 格；进入困难模式后，再用加固背包扩到 48 格。
-
-呆猫有自己的背包，能携带补给和战利品。收藏的物品可以照常使用，一键取回时会留在呆猫背包里。你还可以允许它使用指定箱子，帮你存放同类物品、补充消耗品。
-
-![基础 24 格背包及独立弹药、药水栏](docs/images/04-equipment-independent-zh.png)
-
-## 安装与上手
-
-在 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3824240391)订阅并启用，进入世界即可遇到呆猫。适用于 **tModLoader 1.4.4**，支持简体中文、英文、单人和多人；已有角色与世界也能直接使用。
-
-默认 `P` 打开面板、`K` 召回，按住 `V` 并左键指定工作目标。按键可在游戏控件设置中修改。
-
-收回／叫出呆猫可单独绑定快捷键；面板支持手柄操作。连续点击面板里的剑形按钮，可依次切换主动进攻、协同进攻和不攻击。不攻击时仍可工作、拾取和治疗。
-
-点面板底部的「驻守此处」，呆猫会留在附近战斗、拾取或钓鱼。点「恢复跟随」或召回，它就会跟上来。
-
-收集材料，制作和强化呆猫的工作与支援装备。具体配方、用途和升级方式，都能在游戏内的「呆猫指南」里查到。
-
-![呆猫指南](docs/images/05-guide-zh-compact.png)
-
-## 按你的喜好调整呆猫能力
-
-两种属性模式下，都可以在「呆猫能力」设置中选择三档强度预设：想自己当主力，可以选**辅助**；想和呆猫并肩作战，可以选**标准**；想轻松些、让呆猫带飞，可以选**强力**。默认使用标准档。
-
-可以调整呆猫的伤害、攻速、生命、索敌范围、主动闪避、战斗移速、跟随与工作移速、工作速度和钓鱼速度。索敌范围不改变武器本身的射程。
-
-**继承玩家属性**：按呆猫武器对应的职业继承主人加成，可调为 0%～100%；不复制护甲、饰品的特殊触发效果。回血默认继承主人通用附加回血的 50%，设为 0 时只保留呆猫自身回血；受伤后的恢复计时独立计算。
-
-**独立配装**：防御、战斗加成与装备回血来自呆猫自己的护甲和饰品。基础生命和魔力仍随主人的永久提升成长。
-
-面板中的「属性」可查看当前数值，具体继承规则与模组装备支持范围见[兼容说明](docs/COMPATIBILITY.md)。
-
-还可以设置呆猫参战时给 Boss 增加多少生命，默认关闭。
-
-联机时，每位玩家可单独选择呆猫的属性模式；强度倍率等能力设置由房主或服务器管理员统一配置。
-
-## 可选联动
-
-- [灾厄](https://steamcommunity.com/sharedfiles/filedetails/?id=2824688072)：呆猫会用部分灾厄武器的特殊招式，在灾厄环境和 Boss 战中也有专属台词。
-- [魔法存储](https://steamcommunity.com/sharedfiles/filedetails/?id=2563309347)：允许呆猫使用后，它会帮你存东西、补充消耗品。
-- [更好的体验](https://steamcommunity.com/sharedfiles/filedetails/?id=2797518634)：呆猫可以连锁挖矿，也能享受无限弹药。
-- [瑟银](https://steamcommunity.com/sharedfiles/filedetails/?id=2909886416)：呆猫能演奏乐器给队友加增益，也能和你用治疗武器互相回血。
-- [暗影奥秘](https://steamcommunity.com/sharedfiles/filedetails/?id=2843112914)：呆猫使用虚空武器时会消耗自己的虚空值。
-- [旅人归途](https://steamcommunity.com/sharedfiles/filedetails/?id=2930931197)：给独立配装的呆猫装上机械背包和机械爪，它就能带着哨兵边走边打。
-
-武器兼容与已知限制见[兼容说明](docs/COMPATIBILITY.md)。
-
-## AI 对话（Beta）
-
-呆猫有自己的记忆，记得你们聊过的事，也记得一起经历过的冒险。它能帮你看背包里还缺哪些合成材料，按你的装备和世界进度推荐武器，也能查官方 Wiki。
-
-你可以在聊天里指挥呆猫战斗、干活，让它递东西，或带你回之前发现的地方。开启情景台词后，摸摸它或一起打完 Boss 时，它偶尔也会说些应景的话。
-
-使用 AI 对话需要向 AI 服务商获取 API 密钥。在模组设置里启用后，填入密钥并选择模型即可。Windows 可在设置里保存密钥，macOS 和 Linux 可通过环境变量 `PALICO_LLM_API_KEY` 提供密钥。
-
-联机时，在呆猫面板点「聊天」，或按 J 切换聊天对象。聊天时也可以让它换配装、用已装备的支援技能。
-
-## 反馈与开发
-
-遇到问题可以在 [Issues](https://github.com/lbnandy/palico-companion/issues) 说明游戏和模组的版本、装了哪些模组、是否联机，以及复现步骤和当次游戏日志。武器问题请写出武器名称，画面问题可附截图。
-
-[构建与开发](docs/DEVELOPMENT.md) · [参与修改](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [第三方许可](ThirdParty/README.md)
-
-作者：[LBN](https://github.com/lbnandy)。代码及文字文档采用 [MIT 许可证](LICENSE)；美术素材不适用 MIT，见[美术素材许可](ART_LICENSE.txt)。第三方内容遵循各自许可。
-
-## 玩家交流
-
-「呆猫伙伴」QQ 交流群：**974761337**。欢迎交流玩法、提建议，也可以在群里发送日志反馈问题。
+代码和文字文档采用 [MIT 许可证](LICENSE)。美术素材和第三方内容分别遵循[美术素材许可](ART_LICENSE.txt)和[第三方许可](ThirdParty/README.md)。

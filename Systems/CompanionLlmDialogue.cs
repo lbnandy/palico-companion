@@ -123,8 +123,8 @@ public sealed class CompanionLlmDialogue : ModSystem {
                 if(orderId==0)FinishOrder(false,Text("OrderUnconfirmed"));
             }else{
                 var outcome=CompanionHandoff.Prepare(listener,catIdentity,type,count,CompanionHandoff.Capacity(listener),out var items,out string message);
-                if(items.Length>0)CompanionInventoryOperations.GiveConfirmed(items);
-                outcome.Present(listener);FinishOrder(outcome.Moved>0,message);
+                CompanionDelivery.Receive(listener,items,DeliveryDestination.RequestedInventory);
+                FinishOrder(outcome.Moved>0,message);
             }
             return;
         }

@@ -109,7 +109,7 @@ public sealed class CompanionSpeechDisplay : ModSystem {
     Vector2 Position(){
         // The same UI-scale batch and world projection used by player chat.
         // Reserve a stable lane for emotes so text never jumps when one closes.
-        Vector2 head=anchor.Bottom+new Vector2(0,anchor.gfxOffY-CompanionSpriteLayout.StandingHeight);
+        Vector2 head=new(anchor.Bottom.X,CompanionSpriteLayout.HeadY(anchor));
         Vector2 at=head.ToScreenPosition();
         at-=new Vector2(message.messageSize.X/2f,message.messageSize.Y+2f+
             (ModContent.GetInstance<CompanionConfig>().Emotes?36f:0f));

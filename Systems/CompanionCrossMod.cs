@@ -82,7 +82,16 @@ public sealed class CompanionCrossMod:ModSystem {
     internal static Action<Player,Point,int> MinedOre;
     internal static Action<Player,Point,int,int> ExcavateOre;
     internal static bool RecipeCategoryRegistered {get;private set;}
+    internal static void ConfigureItemAnimations(Player actor){
+        // Look 5.2 introduced a per-player opt-out. A dedicated server has no held-item textures.
+        if(Main.dedServ&&ModLoader.TryGetMod("Look",out var look)&&look.Version>=new System.Version(5,2))
+            look.Call("SuppressItemAnimations",actor,true);
+    }
     public override void PostSetupContent(){
+        // Fervent Arms resets its per-player armor bonuses in PreUpdate.
+        // The companion runs equipment hooks outside the full player update.
+        if(ModContent.TryFind<ModPlayer>("ferventarms/MPlayer",out var ferventPlayer))
+            BeforeReset+=use=>use.Actor.GetModPlayer(ferventPlayer).PreUpdate();
         if(Main.dedServ||!ModLoader.TryGetMod("RecipeBrowser",out var recipes))return;
         // Public Recipe Browser API; no reflection into its UI or forced keys.
         var icon=ModContent.Request<Microsoft.Xna.Framework.Graphics.Texture2D>("PalicoCompanion/Assets/Training/HoneyCage");

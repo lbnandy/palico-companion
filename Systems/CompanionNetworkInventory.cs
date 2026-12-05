@@ -85,7 +85,7 @@ internal static partial class CompanionNetwork {
         int id=r.ReadInt32();ReadState(r,true,apply:MatchesPending(id));var returned=Items(r,256);var outcome=InventoryOutcome.Read(r);
         if(!MatchesPending(id))return;FinishInventoryReply();var s=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
         if(outcome.Cue==InventoryCue.DeliveryReturn){s.DeliveryRemainder.AddRange(returned.Where(i=>!i.IsAir));return;}
-        if(outcome.Cue is InventoryCue.Delivery or InventoryCue.BankDelivery){CompanionDelivery.Receive(s,returned,outcome.Cue==InventoryCue.BankDelivery);return;}
+        if(outcome.Cue is InventoryCue.Delivery or InventoryCue.BankDelivery){CompanionDelivery.Receive(s,returned,outcome.Cue==InventoryCue.BankDelivery?DeliveryDestination.Bank:DeliveryDestination.Inventory);return;}
         CompanionInventoryOperations.GiveConfirmed(returned);outcome.Present(s,true);
     }
     static void ReadBulk(CompanionPlayer state,BinaryReader r,int sender){

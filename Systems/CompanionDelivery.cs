@@ -8,6 +8,8 @@ using Terraria.ModLoader;
 using Terraria.Audio;
 namespace PalicoCompanion.Systems;
 
+internal enum DeliveryDestination { Inventory, Bank, RequestedInventory }
+
 // New pickups are shared opportunistically. This never creates a movement job.
 internal static class CompanionDelivery {
     internal static bool Near(CompanionPlayer s)=>s.Enabled&&!s.Paused&&!s.Stowed&&!s.Vitals.Downed&&!s.Player.dead&&s.Cat is {} cat&&Vector2.DistanceSquared(cat.Center,s.Player.Center)<=160*160;
@@ -31,7 +33,7 @@ internal static class CompanionDelivery {
             int need=UpgradeNeed(s.Player,copy,inventory);
             int moved=need>0?MoveUpgrade(copy,inventory,Math.Min(limit,need)):copy.maxStack>1?MoveToStacks(copy,inventory,limit):0;
             if(moved<=0)continue;
-            var given=ItemLoader.TransferWithLimit(item,moved);PickupCredit.Clear(given);result.Add(given);if(item.stack<=0)item.TurnToAir();
+            Take(item,moved,result);
         }
         if(coins!=2&&s.Gear[0].type!=ItemID.CoinGun){
             long fresh=CompanionCoins.Fresh(s.Bag);if(fresh>0){
@@ -46,22 +48,41 @@ internal static class CompanionDelivery {
                 }
             }
         }
+        return Offer(s,result);
+    }
+    internal static void Take(Item source,int count,List<Item> items){
+        var part=ItemLoader.TransferWithLimit(source,count);
+        PickupCredit.Clear(part);items.Add(part);
+        if(source.stack<=0)source.TurnToAir();
+    }
+    internal static Item[] Offer(CompanionPlayer s,List<Item> result){
         if(result.Count>0&&s.Cat?.ModProjectile is CompanionCat cat)cat.ActionVisual.Begin(cat,CompanionGesture.Deliver,result[0].type);
         return result.ToArray();
     }
-    internal static void Receive(CompanionPlayer s,Item[] items,bool bank){
+    static void ShowReceived(Player receiver,Item item,int count){
+        if(count<=0||Main.dedServ)return;
+        item.Center=receiver.Center;
+        PopupText.NewText(PopupTextContext.RegularItemPickup,item,count);
+    }
+    internal static void Receive(CompanionPlayer s,Item[] items,DeliveryDestination destination){
+        if(items.Length==0)return;
+        bool requested=destination==DeliveryDestination.RequestedInventory,bank=destination==DeliveryDestination.Bank;
         int moved=0;bool money=false,upgrade=false;var inventory=s.Player.inventory.Take(58).ToArray();
         foreach(var item in items){if(item.IsAir)continue;var display=item.Clone();PickupCredit.Clear(item);int before=item.stack;
-            if(item.IsACoin){long value=item.stack*PickupCredit.Unit(item);if(bank?CompanionCoins.Add(s.Player.bank.item,value):CompanionCoins.AddOwner(inventory,value))item.TurnToAir();}
+            if(requested)InventoryTransfer.Move(item,inventory.AsSpan(0,50));
+            else if(item.IsACoin){long value=item.stack*PickupCredit.Unit(item);if(bank?CompanionCoins.Add(s.Player.bank.item,value):CompanionCoins.AddOwner(inventory,value))item.TurnToAir();}
             else if(UpgradeNeed(s.Player,item,inventory)>0)MoveUpgrade(item,inventory,UpgradeNeed(s.Player,item,inventory));
             else MoveToStacks(item,inventory);
             int n=before-(item.IsAir?0:item.stack);moved+=n;money|=n>0&&display.IsACoin;upgrade|=n>0&&display.type is ItemID.LifeCrystal or ItemID.LifeFruit or ItemID.ManaCrystal;
-            if(n>0&&!Main.dedServ){display.Center=s.Player.Center;PopupText.NewText(PopupTextContext.RegularItemPickup,display,n);}
-            if(!item.IsAir){PickupCredit.Set(item,item.stack*PickupCredit.Unit(item));s.DeliveryRemainder.Add(item);}
+            ShowReceived(s.Player,display,n);
+            if(!item.IsAir){
+                if(requested)s.Player.QuickSpawnItem(s.Player.GetSource_Misc("PalicoTransferRemainder"),item,item.stack);
+                else{PickupCredit.Set(item,item.stack*PickupCredit.Unit(item));s.DeliveryRemainder.Add(item);}
+            }
         }
         Array.Copy(inventory,s.Player.inventory,58);
         if(moved>0){SoundEngine.PlaySound(money?SoundID.CoinPickup:SoundID.Grab,s.Player.Center);Recipe.FindRecipes();s.Report(bank&&money?CompanionText.Message("CompanionDelivery.CoinsBanked"):CompanionText.Message("CompanionDelivery.ItemsDelivered"));
-            if(upgrade&&s.Cat is {} cat)s.Expression.TrySay(s,cat,"Delivered",Terraria.GameContent.UI.EmoteID.ItemLifePotion,variant:"Upgrade");
+            if(!requested&&upgrade&&s.Cat is {} cat)s.Expression.TrySay(s,cat,"Delivered",Terraria.GameContent.UI.EmoteID.ItemLifePotion,variant:"Upgrade");
         }
         if(CompanionNetwork.Client)for(int i=0;i<58;i++)NetMessage.SendData(MessageID.SyncEquipment,-1,-1,null,s.Player.whoAmI,i);
     }
@@ -76,7 +97,7 @@ internal static class CompanionDelivery {
         foreach(var item in s.DeliveryRemainder)InventoryTransfer.Move(item,s.Bag);s.DeliveryRemainder.RemoveAll(i=>i.IsAir);
         if(s.DeliveryRemainder.Count>0)return;
         var inventory=s.Player.inventory.Take(58).Select(i=>i.Clone()).ToArray();var bank=s.Player.bank.item.Select(i=>i.Clone()).ToArray();
-        Receive(s,Plan(s,inventory,bank,ModContent.GetInstance<CompanionConfig>().ShareNewPickups,Preference),Preference==1);
+        Receive(s,Plan(s,inventory,bank,ModContent.GetInstance<CompanionConfig>().ShareNewPickups,Preference),Preference==1?DeliveryDestination.Bank:DeliveryDestination.Inventory);
         foreach(var item in s.DeliveryRemainder)InventoryTransfer.Move(item,s.Bag);s.DeliveryRemainder.RemoveAll(i=>i.IsAir);
     }
 }

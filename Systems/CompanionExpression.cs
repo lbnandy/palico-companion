@@ -8,13 +8,12 @@ using Terraria.GameContent.UI;
 namespace PalicoCompanion.Systems;
 
 public sealed partial class CompanionExpression {
-    int tick,flavorAt,bubbleAt,bubbleUntil;
+    int tick,flavorAt,bubbleAt;
     bool wasDown;
     int ownedBubble=-1;
     int bubblePriority;
     bool ownerReturning;
     int lastOwnerDeath=-36000,recentOwnerDeaths;
-    Projectile visualAnchor;
     int previousOwnerHealth=-1;
     bool bossNearby,workingLast,greeted;
     bool memoryRest=true;
@@ -81,11 +80,7 @@ public sealed partial class CompanionExpression {
         if(CompanionRestVisual.Hidden(s.Vitals)&&ownedBubble>=0){
             var bubble=EmoteBubble.GetExistingEmoteBubble(ownedBubble);
             if(bubble!=null)bubble.lifeTime=0;
-            ownedBubble=-1;visualAnchor=null;
-        }
-        if(visualAnchor!=null) {
-            UpdateAnchor(cat);
-            if(tick>=bubbleUntil)visualAnchor=null;
+            ownedBubble=-1;
         }
         if(s.Vitals.Downed||s.Player.dead||s.Paused){ClearPendingWork();}
         if(s.Vitals.Downed&&!wasDown)Say(s,cat,"Downed",EmoteID.EmoteSadness);
@@ -156,17 +151,8 @@ public sealed partial class CompanionExpression {
             old.lifeTime=6;
             if(CompanionNetwork.Server){var anchor=EmoteBubble.SerializeNetAnchor(old.anchor);NetMessage.SendData(MessageID.SyncEmoteBubble,-1,-1,null,ownedBubble,anchor.Item1,anchor.Item2,6,old.emote,old.metadata);}
         }
-        if(!CompanionNetwork.Server){visualAnchor=new Projectile();UpdateAnchor(cat);}else visualAnchor=null;
-        ownedBubble=EmoteBubble.NewBubble(emote,new WorldUIAnchor(CompanionNetwork.Server?cat:visualAnchor),120);
-        bubbleAt=tick+180;bubbleUntil=tick+120;bubblePriority=priority;
-    }
-    void UpdateAnchor(Projectile cat) {
-        // Use the native Entity anchor formula and flip, but measure the drawn hood
-        // rather than the deliberately smaller 24x28 collision box. This proxy is
-        // never spawned and is only used by a single-player EmoteBubble.
-        visualAnchor.width=cat.width;visualAnchor.height=CompanionSpriteLayout.StandingHeight;
-        visualAnchor.Bottom=cat.Bottom+new Vector2(0,cat.gfxOffY);
-        visualAnchor.direction=cat.direction;
+        ownedBubble=EmoteBubble.NewBubble(emote,new WorldUIAnchor(cat),120);
+        bubbleAt=tick+180;bubblePriority=priority;
     }
     public void Say(CompanionPlayer s,Projectile cat,string key,int emote,bool chat=true)=>TrySay(s,cat,key,emote,chat);
     public bool TrySay(CompanionPlayer s,Projectile cat,string key,int emote,bool chat=true,bool requireChat=false,string context=null,string variant=null) {

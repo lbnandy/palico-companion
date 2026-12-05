@@ -4,6 +4,9 @@ namespace PalicoCompanion.Systems;
 public static class CompanionSpriteLayout {
     public const int Width=31,Height=28,Frames=43;
     public const int StandingWidth=42,StandingHeight=42;
+    // The 64-pixel rider frame includes the hood at the top of the running cycle.
+    internal static float HeadY(Terraria.Projectile cat) => cat.Bottom.Y + cat.gfxOffY -
+        (cat.ModProjectile is CompanionCat { RiderFrame: >= 0 } ? 64 : StandingHeight);
     public const float Scale=2f;
     public static readonly Vector2 Origin=new(15.5f,26f);
     public const int Idle=0;

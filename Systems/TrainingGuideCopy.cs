@@ -5,6 +5,7 @@ using Terraria.ModLoader;
 namespace PalicoCompanion.Systems;
 
 internal static class TrainingGuideCopy {
+    internal const int SaddlePage=9, VanityPage=10;
     internal static string Detail(int kind,int tier,bool compare=false)=>WithNotes(
         CooldownText(CompanionText.Get("Catalog."+TrainingCatalog.Entries[kind].Key,compare?TrainingTiers.CompareValues(kind):TrainingTiers.Values(kind,tier)),kind,tier,compare),kind,tier,compare);
     internal static string Tooltip(int kind,int tier,bool compare=false)=>WithNotes(
@@ -42,6 +43,8 @@ internal static class TrainingGuideCopy {
         8=>CompanionText.Get("Guide.Multiplayer")+
             (ModContent.GetInstance<CompanionConfig>().AdvancedOrders?CompanionText.Get("Guide.AdvancedOrders"):"")+
             CompanionText.Get("Guide.Saves"),
+        SaddlePage=>CompanionText.Get("Guide.PalamuteSaddle"),
+        VanityPage=>CompanionText.Get("Guide.HunterVanity"),
         _=>""
     };
 }

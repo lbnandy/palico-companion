@@ -412,7 +412,9 @@ public sealed class CompanionCat : ModProjectile
             if(attackVisualTicks>0)Projectile.direction=Facing(Projectile.Center,attackFacing,Projectile.direction);
             else if(!animationThreat) {
                 if(toolSwing)FaceWork(Fishing.Gesture?Fishing.Aim:Catching.SwingTicks>0?Catching.Target:s.Mining.SwingTicks>0?s.Mining.SwingTarget:s.Trees.Target);
-                if(workFacingTicks>0)Projectile.direction=Facing(Projectile.Center,workFacing,Projectile.direction);
+                if(!toolSwing&&ActionVisual.Kind is (CompanionGesture.Deliver or CompanionGesture.RecoveryDeliver)&&ActionVisual.Visible(this,s))
+                    Projectile.direction=Facing(Projectile.Center,owner.Center,Projectile.direction);
+                else if(workFacingTicks>0)Projectile.direction=Facing(Projectile.Center,workFacing,Projectile.direction);
             }
         }
         if(Animation.Motion==CatMotion.Rest)s.Status="Resting";

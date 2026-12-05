@@ -27,7 +27,9 @@ internal sealed class CompanionActorSlots : ModSystem {
             initializing[slot]=true;
             try{
                 actor.whoAmI=slot;Main.player[slot]=actor;
-                actor.ResetEffects();initialized.Add(actor,new object());return true;
+                actor.ResetEffects();
+                CompanionCrossMod.ConfigureItemAnimations(actor);
+                initialized.Add(actor,new object());return true;
             }finally{
                 Main.player[slot]=previous;actor.whoAmI=identity;initializing[slot]=false;
             }

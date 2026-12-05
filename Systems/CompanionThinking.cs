@@ -13,7 +13,7 @@ namespace PalicoCompanion.Systems;
 // and drawing instead of changing netMode or synchronizing private chat state.
 public sealed class CompanionThinking : ModSystem {
     static EmoteBubble bubble;
-    static Projectile cat,anchor;
+    static Projectile cat;
     static Action<EmoteBubble> update;
     static Action<EmoteBubble,SpriteBatch> draw;
     static bool occupied;
@@ -29,13 +29,14 @@ public sealed class CompanionThinking : ModSystem {
         draw=typeof(EmoteBubble).GetMethod("Draw",flags).CreateDelegate<Action<EmoteBubble,SpriteBatch>>();
         On_EmoteBubble.DrawAll+=DrawAll;
         On_EmoteBubble.Draw+=ObserveNativeBubble;
+        On_EmoteBubble.GetPosition+=PositionAtHead;
     }
     public override void Unload(){
-        if(!Main.dedServ){On_EmoteBubble.DrawAll-=DrawAll;On_EmoteBubble.Draw-=ObserveNativeBubble;}
+        if(!Main.dedServ){On_EmoteBubble.DrawAll-=DrawAll;On_EmoteBubble.Draw-=ObserveNativeBubble;On_EmoteBubble.GetPosition-=PositionAtHead;}
         Clear();update=null;draw=null;
     }
     public override void OnWorldUnload()=>Clear();
-    static void ClearVisual(){bubble=null;cat=null;anchor=null;reacting=null;remaining=0;}
+    static void ClearVisual(){bubble=null;cat=null;reacting=null;remaining=0;}
     internal static void Clear(){ClearVisual();lastOwner=null;lastReactionAt=0;}
     internal static void React(CompanionPlayer owner,string emotion){
         int id=emotion switch {"happy"=>EmoteID.EmoteHappiness,"sad"=>EmoteID.EmoteSadness,"confused"=>EmoteID.EmoteConfused,
@@ -56,17 +57,21 @@ public sealed class CompanionThinking : ModSystem {
         if(owner==null||!CompanionExpression.EmotesEnabled(owner)||CompanionRestVisual.Hidden(owner.Vitals)){ClearVisual();return;}
         int emotion=thinking!=null?EmoteID.DebuffSilence:reaction;
         if(bubble==null||cat!=owner.Cat||bubble.emote!=emotion){
-            cat=owner.Cat;anchor=new Projectile();
-            bubble=new EmoteBubble(emotion,new WorldUIAnchor(anchor),180);
+            cat=owner.Cat;
+            bubble=new EmoteBubble(emotion,new WorldUIAnchor(cat),180);
             EmoteBubbleLoader.OnSpawn(bubble);
         }
-        anchor.width=cat.width;anchor.height=CompanionSpriteLayout.StandingHeight;
-        anchor.Bottom=cat.Bottom+new Vector2(0,cat.gfxOffY);anchor.direction=cat.direction;
         update(bubble);bubble.lifeTime=thinking!=null?Math.Max(120,bubble.lifeTime):Math.Min(bubble.lifeTime,--remaining);
+    }
+    static Vector2 PositionAtHead(On_EmoteBubble.orig_GetPosition orig,EmoteBubble self,out SpriteEffects effect){
+        Vector2 position=orig(self,out effect);
+        if(self.anchor.entity is Projectile { ModProjectile: CompanionCat } entity)
+            position.Y+=CompanionSpriteLayout.HeadY(entity)-entity.VisualPosition.Y;
+        return position;
     }
     static void ObserveNativeBubble(On_EmoteBubble.orig_Draw orig,EmoteBubble self,SpriteBatch sb){
         if(bubble!=null&&self!=bubble&&self.lifeTime>6&&self.anchor.entity is Projectile entity&&
-            (entity==cat||Vector2.DistanceSquared(entity.Bottom,anchor.Bottom)<16*16))occupied=true;
+            (entity==cat||Vector2.DistanceSquared(entity.Bottom,cat.Bottom)<16*16))occupied=true;
         orig(self,sb);
     }
     static void DrawAll(On_EmoteBubble.orig_DrawAll orig,SpriteBatch sb){

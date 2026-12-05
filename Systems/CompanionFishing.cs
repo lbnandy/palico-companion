@@ -243,7 +243,9 @@ public sealed class CompanionFishing {
     public sealed class Scope:IDisposable{
         readonly CompanionFishing c,previous;readonly Player backup;readonly int mine;readonly CompanionProjectileScope projectiles;
         public Scope(CompanionFishing context){
-            c=context;previous=Current;backup=Main.player[c.Slot];mine=Main.myPlayer;projectiles=new CompanionProjectileScope(c.Slot,p=>CompanionFishingBobber.Of(p)==c);c.Prepare();Main.player[c.Slot]=c.Actor;c.Actor.active=true;Main.myPlayer=CompanionNetwork.Client?mine:c.Slot;Current=c;
+            c=context;previous=Current;backup=Main.player[c.Slot];mine=Main.myPlayer;
+            projectiles=CompanionProjectileScope.Enter(c.Slot,c,static (p,fishing)=>CompanionFishingBobber.Of(p)==fishing);
+            c.Prepare();Main.player[c.Slot]=c.Actor;c.Actor.active=true;Main.myPlayer=CompanionNetwork.Client?mine:c.Slot;Current=c;
         }
         public void Dispose(){
             projectiles.Dispose();Main.player[c.Slot]=backup;Main.myPlayer=mine;c.Actor.active=false;Current=previous;

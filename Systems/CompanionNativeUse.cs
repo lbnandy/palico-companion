@@ -133,6 +133,10 @@ public sealed partial class CompanionNativeUse {
     }
     internal void ReleaseActorSlot(){Cancel(preserveSkills:false);CompanionActorSlots.Release(this,slot);slot=-1;}
     bool initialized;
+    void InitializeInventory(){
+        Actor.inventory=InventoryTransfer.Empty(59);
+        CompanionCrossMod.ConfigureItemAnimations(Actor);
+    }
     internal bool AttributesReady=>initialized&&State!=null;
     bool ResetEffects(){
         // Native ResetEffects starts from the permanent maxima, then lets
@@ -213,7 +217,7 @@ public sealed partial class CompanionNativeUse {
         Cat=cat;State=state;EnsureActorSlot();
         LocateActor(cat);
         Actor.MinionAttackTargetNPC=cat.ModProjectile is CompanionCat companion?companion.CombatTargetIndex:-1;
-        if(!initialized){Actor.inventory=InventoryTransfer.Empty(59);initialized=true;}
+        if(!initialized){InitializeInventory();initialized=true;}
         HeldGearSlot=replicaPose.HeldGearSlot;var item=CompanionWeapons.InSlot(state.Gear,HeldGearSlot);if(Actor.inventory[0].type!=item.type||Actor.inventory[0].prefix!=item.prefix)Actor.inventory[0]=item.Clone();
         // ResetEffects clears the projectile caches too. Match Player.Update's
         // order: reset, rebuild caches, then update buffs which maintain minions.
@@ -236,7 +240,11 @@ public sealed partial class CompanionNativeUse {
     public void Tick(Player owner,CompanionPlayer state,Projectile cat,NPC target,bool allowAttack,bool allowSupport=false,bool allowSummons=false) {
         Cat=cat;State=state;
         if(!EnsureActorSlot()){Cancel();return;}
-        if(!initialized){Actor.inventory=InventoryTransfer.Empty(59);Actor.whoAmI=slot;if(!ResetEffects())return;initialized=true;}
+        if(!initialized){
+            InitializeInventory();Actor.whoAmI=slot;
+            if(!ResetEffects())return;
+            initialized=true;
+        }
         if(!Present){Cancel();return;}
         Item weapon=SelectWeapon(owner,target,allowSummons);
         CompanionRestock.Maintain(state);
@@ -497,7 +505,8 @@ public sealed partial class CompanionNativeUse {
             // Optional adapters run before swapping global state, so an adapter
             // failure cannot leave the human player replaced by an actor.
             CompanionCrossMod.PrepareActor?.Invoke(use.Actor,use.Aim);
-            actorSlot=use.slot;actorActive=use.Actor.active;projectiles=new CompanionProjectileScope(actorSlot,p=>CompanionOwnedShot.Of(p)==use);
+            actorSlot=use.slot;actorActive=use.Actor.active;
+            projectiles=CompanionProjectileScope.Enter(actorSlot,use,static (p,actor)=>CompanionOwnedShot.Of(p)==actor);
             if(Current!=use){
                 if(Main.netMode!=Terraria.ID.NetmodeID.SinglePlayer)hitCooldowns=use.HitCooldowns.Enter(actorSlot);
                 healthScope=trackHealing;

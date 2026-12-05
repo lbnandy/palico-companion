@@ -22,9 +22,13 @@ public sealed class TrainingPanel:ModSystem {
     internal void DrawBackdrop(SpriteBatch batch,Rectangle bounds)=>backdrop.Draw(batch,bounds);
     static readonly int[] UpgradeEntries=[13,21,14,15,22,TrainingCatalog.Backpack,TrainingCatalog.ReinforcedBackpack,19];
     internal static int UpgradeEntry(int kind)=>13+Array.IndexOf(UpgradeEntries,kind);
-    static readonly string[] CategoryKeys=["TrainingPanel.Basics", "TrainingPanel.Support", "TrainingPanel.Work", "TrainingPanel.Upgrades"];
-    static string CategoryLabel(int index)=>CompanionText.Get(CategoryKeys[index]);
-    readonly UITextPanel<string>[] categoryTabs=new UITextPanel<string>[4];
+    const int MountAndVanityTab=4;
+    static readonly (string label,int first,int end)[] Categories=[
+        ("TrainingPanel.Basics",0,9), ("TrainingPanel.Support",0,9), ("TrainingPanel.Work",8,11),
+        ("TrainingPanel.Upgrades",13,13+UpgradeEntries.Length),
+        ("TrainingPanel.MountAndVanity",TrainingGuideCopy.SaddlePage,TrainingGuideCopy.VanityPage+1)];
+    static string CategoryLabel(int index)=>CompanionText.Get(Categories[index].label);
+    readonly UITextPanel<string>[] categoryTabs=new UITextPanel<string>[Categories.Length];
     internal static Rectangle CategoryBounds(int index) {
         int left=Bounds.X+22;
         for(int i=0;i<index;i++)left+=CompanionButtonLayout.ContentWidth(CategoryLabel(i))+CompanionButtonLayout.Gap;
@@ -78,7 +82,7 @@ public sealed class TrainingPanel:ModSystem {
         if(CenteredButtonText.Close(sb,CompanionPanelHeader.CloseBounds(b),mouse,click)){Open=false;dragging=false;}
         // Magic Storage's UIPanelTab is a thin UITextPanel wrapper: use the
         // actual native control, compact label-sized widths, and yellow selection.
-        for(int i=0;i<CategoryKeys.Length;i++) {
+        for(int i=0;i<Categories.Length;i++) {
             var tab=categoryTabs[i]??=new UITextPanel<string>(CategoryLabel(i),.8f);
             tab.SetText(CategoryLabel(i),.8f,false);
             var r=CategoryBounds(i);CompanionGamepad.Add("category-"+i,r);bool hover=r.Contains(mouse);
@@ -91,14 +95,19 @@ public sealed class TrainingPanel:ModSystem {
             var background=tab.BackgroundColor;background.A=255;tab.BackgroundColor=background;
             tab.TextColor=Category==i?Color.Yellow:hover?Main.OurFavoriteColor:Color.White;
             tab.Recalculate();tab.Draw(sb);
-            if(click&&hover&&Category!=i){Category=i;Entry=new[]{0,0,8,13}[i];recipeVariant=0;scrollDragging=false;Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);}
+            if(click&&hover&&Category!=i){Category=i;Entry=Categories[i].first;recipeVariant=0;scrollDragging=false;Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);}
         }
-        int start=new[]{0,0,8,13}[Category],end=new[]{9,9,11,13+UpgradeEntries.Length}[Category];Entry=Math.Clamp(Entry,start,end-1);
+        var (_,start,end)=Categories[Category];Entry=Math.Clamp(Entry,start,end-1);
         int Actual(int index)=>Category==1&&index==8?TrainingCatalog.Barrel:Category==3?UpgradeEntries[index-13]:index;
+        string EntryLabel(int index)=>Category switch {
+            0=>Topic(index),
+            MountAndVanityTab=>index==TrainingGuideCopy.SaddlePage?ModContent.GetInstance<PalamuteSaddle>().DisplayName.Value:CompanionText.Get("TrainingPanel.HunterVanity"),
+            _=>TrainingCatalog.Entries[Actual(index)].Name
+        };
         for(int i=start;i<end;i++) {
             var r=new Rectangle(x+28,y+103+(i-start)*40,156,32);bool selected=Entry==i,hover=r.Contains(mouse);CompanionGamepad.Add("topic-"+i,r);
             if(selected||hover)Box(r,selected?new Color(70,90,150):new Color(49,65,111));
-            CenteredButtonText.Draw(sb,Category==0?Topic(i):TrainingCatalog.Entries[Actual(i)].Name,r,selected?Color.White:hover?Main.OurFavoriteColor:new Color(195,207,231),.8f);
+            CenteredButtonText.Draw(sb,EntryLabel(i),r,selected?Color.White:hover?Main.OurFavoriteColor:new Color(195,207,231),.8f);
             if(click&&hover&&Entry!=i){Entry=i;recipeVariant=0;scrollDragging=false;Terraria.Audio.SoundEngine.PlaySound(SoundID.MenuTick);}
         }
         if(lastEntry!=Entry||lastCategory!=Category){scrollLine=0;compareTiers=false;lastEntry=Entry;lastCategory=Category;}
@@ -119,9 +128,21 @@ public sealed class TrainingPanel:ModSystem {
             foreach(var row in CompanionCopy.Wrap(paragraph,(int)(476/.78f)))rows.Add((row,ink,null));
         }}
         int titleX=x+204;
-        if(Category!=0){var item=new Item(TrainingCatalog.Type(Actual(Entry)));Terraria.UI.ItemSlot.DrawItemIcon(item,Terraria.UI.ItemSlot.Context.InventoryItem,sb,new Vector2(x+219,y+119),1f,30f,Color.White);titleX+=40;}
-        string heading=Category==0?Topic(Entry):TrainingCatalog.Entries[Actual(Entry)].Name;
-        var headingLayout=CenteredButtonText.Layout(heading,new Rectangle(titleX,y+103,480,32),1);
+        void TitleIcon(Item item){
+            ItemSlot.DrawItemIcon(item,ItemSlot.Context.InventoryItem,sb,new Vector2(titleX+15,y+119),1f,30f,Color.White);
+            titleX+=40;
+        }
+        if(Category==MountAndVanityTab){
+            if(Entry==TrainingGuideCopy.SaddlePage)TitleIcon(ModContent.GetInstance<PalamuteSaddle>().Item);
+            else {
+                TitleIcon(ModContent.GetInstance<HunterMask>().Item);
+                TitleIcon(ModContent.GetInstance<HunterGarb>().Item);
+                TitleIcon(ModContent.GetInstance<HunterBoots>().Item);
+            }
+        }
+        else if(Category!=0)TitleIcon(new Item(TrainingCatalog.Type(Actual(Entry))));
+        string heading=EntryLabel(Entry);
+        var headingLayout=CenteredButtonText.Layout(heading,new Rectangle(titleX,y+103,x+708-titleX,32),1);
         Utils.DrawBorderString(sb,heading,new Vector2(titleX,headingLayout.Position.Y),Color.Gold,headingLayout.Scale);
         if(legend)TrainingHud.DrawLegend(sb,s,new Vector2(x+204,y+143));
         if(Category==0&&Entry==0){
@@ -140,7 +161,7 @@ public sealed class TrainingPanel:ModSystem {
             }
             if(suggestions.Length==0)Text(CompanionText.Get("TrainingPanel.AllReady"),x+204,row,Color.LightGray,.75f);
         }
-        else if(Category==0)Wrapped(TrainingGuideCopy.Page(Entry));
+        else if(Category==0||Category==MountAndVanityTab)Wrapped(TrainingGuideCopy.Page(Entry));
         else {
             int id=Actual(Entry);
             if(TrainingCatalog.Equipment(id)){

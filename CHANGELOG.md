@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3.1 — 2026-12-05
+
+### 简体中文
+
+- 新增独立的「坐骑与时装」指南页签，可查看呆狗鞍和猎仁时装的获取方式，也可以在 AI 对话里问呆猫。
+- 通过 AI 对话索要物品时，呆猫会面向你递出物品，收到时会显示拾取提示。
+- 调整呆猫骑乘时头顶台词和表情的位置。
+- 适配 Fervent Arms，解决给呆猫穿上防具后反复出现召回特效、无法行动的问题。
+- 适配 Overhauled Item Animations，解决专用服务器上看不见呆猫的问题。
+- 减少呆猫使用武器和钓鱼时的临时内存分配。
+
+### English
+
+- Added a Mounts and Vanity tab to the Palico Guide with unlock details for the Palamute Saddle and Lance Gunn set. You can also ask your palico about them in AI chat.
+- When you ask for an item in AI chat, your palico turns to hand it to you and a pickup notification shows what you received.
+- Adjusted overhead dialogue and emote positions while your palico is riding.
+- Added compatibility with Fervent Arms to prevent repeated recall effects and a loss of actions when your palico wears armor.
+- Added compatibility with Overhauled Item Animations so your palico stays visible on dedicated servers.
+- Reduced temporary memory allocations when your palico uses weapons or fishes.
+
 ## 1.3
 
 ### 简体中文
