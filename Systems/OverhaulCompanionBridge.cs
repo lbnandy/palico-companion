@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Reflection;
 using Microsoft.Xna.Framework.Graphics;
+using Mono.Cecil.Cil;
 using MonoMod.Cil;
 using MonoMod.RuntimeDetour;
 using Terraria;
@@ -17,7 +18,8 @@ public sealed class OverhaulCompanionBridge:ModSystem {
     readonly List<ILHook> draws=new();
     public override void PostSetupContent(){
         if(!ModLoader.TryGetMod("CalamityOverhaul",out var mod))return;
-        if(!Main.dedServ)ScopeDraws(mod);
+        if(Main.dedServ)EnableServerBeamEffects(mod);
+        else ScopeDraws(mod);
         javelin=mod.Code.GetType("CalamityOverhaul.Content.LegendWeapon.ErlanglaiveLegend.ErlangJavelins.ErlangJavelinHeld");
         var phase=javelin?.GetField("phase",Instance);
         var charge=javelin?.GetField("charge",Instance);
@@ -34,6 +36,41 @@ public sealed class OverhaulCompanionBridge:ModSystem {
     // must stay held. Older workshop versions do not have this controller.
     bool? Charged(Item item,Projectile shot,CompanionNativeUse use)=>
         shot.ModProjectile?.GetType()==javelin&&charging(shot.ModProjectile)?complete(shot.ModProjectile):null;
+    // Overhaul returns before both the visual burst and the module callbacks on a
+    // server. A companion is server-controlled. Enter only the native gameplay
+    // tail for its shots, after closure setup and after the particle loop.
+    static void EnableServerBeamEffects(Mod mod){
+        const string root="CalamityOverhaul.Content.LegendWeapon.SHPCLegend.Cyberspaces.";
+        if(mod.Code.GetType(root+"CyberTraceBeamProj") is {} beam){
+            Register(beam,nameof(ModProjectile.OnHitNPC),false);
+            Register(beam,nameof(ModProjectile.OnKill),false);
+        }
+        if(mod.Code.GetType(root+"CyberPrismLaserProj") is {} laser)
+            Register(laser,nameof(ModProjectile.OnHitNPC),true);
+
+        static void Register(Type type,string name,bool laser){
+            var method=type.GetMethod(name,Instance|BindingFlags.DeclaredOnly);
+            if(method==null)return;
+            MonoModHooks.Modify(method,il=>{
+                var c=new ILCursor(il);
+                if(!c.TryGotoNext(MoveType.After,i=>i.MatchLdsfld<Main>(nameof(Main.netMode)),
+                    i=>i.MatchLdcI4(Terraria.ID.NetmodeID.Server),i=>i.OpCode==OpCodes.Bne_Un_S||i.OpCode==OpCodes.Bne_Un)
+                    || c.Next==null || !c.Next.MatchRet())return;
+                int exit=c.Index;
+                bool found=laser
+                    ? c.TryGotoNext(i=>i.MatchLdarg(0),i=>i.MatchLdfld(type.FullName,"ScorchOnHit"))
+                    : c.TryGotoNext(i=>i.MatchLdarg(0),i=>i.MatchCall<ModProjectile>("get_Projectile"),
+                        i=>i.MatchLdfld<Projectile>(nameof(Projectile.owner)),i=>i.MatchLdsfld<Main>(nameof(Main.myPlayer)));
+                if(!found)return;
+                var gameplay=c.MarkLabel();
+                if(!c.TryGotoNext(i=>i.MatchCall("CalamityOverhaul.Content.LegendWeapon.SHPCLegend.Modules.SHPCModificationSystem","ForEachModule")))return;
+                c.Index=exit;
+                c.Emit(OpCodes.Ldarg_0);
+                c.EmitDelegate<Func<ModProjectile,bool>>(shot=>CompanionNativeUse.Current is {} use && CompanionOwnedShot.Of(shot.Projectile)==use);
+                c.Emit(OpCodes.Brtrue,gameplay);
+            });
+        }
+    }
     void ScopeDraws(Mod mod){
         const string root="CalamityOverhaul.Content.LegendWeapon.KikasaLegend.KikasaRains.";
         var renderer=mod.Code.GetType(root+"KikasaRainRender");

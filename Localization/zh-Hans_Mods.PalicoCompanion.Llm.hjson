@@ -3,7 +3,7 @@ TargetPalico: 呆猫
 TargetPlayers: 玩家
 TargetPalicoHint: 正在对呆猫说话，仅自己可见。多人时点击可切换对象，Esc 退出。
 TargetPlayersHint: 正在使用普通聊天；点击切换到呆猫。
-YouToPalico: 你 → 呆猫：
+YouToPalico: "你 → {0}：{1}"
 Muted: 请先开启“显示呆猫台词”，再和我聊天。
 Usage: /palicochat 聊天内容；/palicochat /memory 查看摘要；/palicochat /clear 清空当前世界的聊天记忆
 Description: 和自己的呆猫聊天（需配置 AI 对话）。

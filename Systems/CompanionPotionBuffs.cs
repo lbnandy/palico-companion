@@ -6,15 +6,16 @@ using Terraria.ModLoader;
 
 namespace PalicoCompanion.Systems;
 
-// Potion sources come from item metadata. The native click-to-activate stations
-// are explicit sources too; equipment procs, pets and class meters are not.
+// Potion sources come from item metadata. Stations and recovery auras
+// follow the owner's active buffs, including portable sources.
 public sealed class CompanionPotionBuffs : ModSystem {
     static readonly HashSet<int> potions=new();
     public override void PostSetupContent(){
         potions.Clear();
-        // These are player-activated station buffs, not environmental auras.
-        // Keep their native effects and expiration; no synthetic permanent buffs.
-        potions.UnionWith(new[]{BuffID.Sharpened,BuffID.AmmoBox,BuffID.Clairvoyance,BuffID.Bewitched,BuffID.WarTable});
+        potions.UnionWith(new[]{
+            BuffID.Sharpened,BuffID.AmmoBox,BuffID.Clairvoyance,BuffID.Bewitched,BuffID.WarTable,
+            BuffID.Campfire,BuffID.HeartLamp,BuffID.StarInBottle
+        });
         foreach(var item in ContentSamples.ItemsByType.Values){
             int type=item.buffType;
             // Consumption and buff metadata define the benefit. Modded potion

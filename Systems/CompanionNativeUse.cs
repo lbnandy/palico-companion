@@ -136,6 +136,7 @@ public sealed partial class CompanionNativeUse {
     void InitializeInventory(){
         Actor.inventory=InventoryTransfer.Empty(59);
         CompanionCrossMod.ConfigureItemAnimations(Actor);
+        CompanionCrossMod.InitializeActor?.Invoke(Actor);
     }
     internal bool AttributesReady=>initialized&&State!=null;
     bool ResetEffects(){
@@ -263,6 +264,9 @@ public sealed partial class CompanionNativeUse {
         // does. Additive effects must not accumulate on a persistent actor.
         AdvanceNativeClocks();
         if(!ResetEffects()){Cancel();return;}
+        // Native melee and owned projectile hits already credit this isolated actor.
+        // The owner's information accessory controls visibility on their client.
+        Actor.accDreamCatcher=true;
         // Repeated AI attacks use vanilla's hold-to-repeat policy. ItemCheck
         // owns cadence, reuse delay and CanAutoReuseItem overrides; manually
         // waiting for animation zero introduces a blank frame between casts.
@@ -297,7 +301,7 @@ public sealed partial class CompanionNativeUse {
         // The item declares the cost of the complete summon. A head projectile
         // alone may cost zero or only part of the creature's slots.
         float slots=summon?ItemID.Sets.StaffMinionSlotsRequired[weapon.type]:0;
-        bool wants=(CompanionWeapons.IsSummonSlot(HeldGearSlot)?allowSummons:allowAttack)&&(summon?Actor.slotsMinions+Math.Max(.01f,slots)<=Actor.maxMinions:target!=null||CompanionWeaponPolicy.Sentry(weapon));
+        bool wants=(CompanionWeapons.IsSummonSlot(HeldGearSlot)?allowSummons:allowAttack)&&(summon?Actor.slotsMinions+Math.Max(.01f,slots)<=AvailableMinionLimit(Actor.maxMinions):target!=null||CompanionWeaponPolicy.Sentry(weapon));
         bool attackPath=target==null||CompanionAttackPath.Clear(weapon,this,cat.Center,target);
         ObserveReach(weapon,target,wants&&target!=null&&attackPath);
         Aim=summon?CompanionWeaponAim.SummonPoint(cat,target):target!=null?CompanionWeaponAim.Point(weapon,this,target):cat.Center+new Vector2(cat.direction*80,-24);
@@ -348,7 +352,10 @@ public sealed partial class CompanionNativeUse {
         try {using(new Scope(this)){
             // ItemCheck owns per-target melee cooldowns. Only attackCD normally
             // advances in Player.Update, which this isolated actor does not run.
-            if(Actor.attackCD>0)Actor.attackCD--;Actor.ItemCheck();
+            if(Actor.attackCD>0)Actor.attackCD--;
+            int minionsBefore=Actor.maxMinions;
+            Actor.ItemCheck();
+            ObserveHeldSlots(weapon,minionsBefore);
             // PlayerFrame normally dispatches this after ItemCheck. Some items
             // use it for aim or magazine accounting as well as body animation.
             // Run once on authority; drawing/replicas must never spend ammo.
@@ -386,7 +393,11 @@ public sealed partial class CompanionNativeUse {
         }
         if(!initialized||State==null||!Present)return false;
         MapBag(State,weapon);
-        using(new Scope(this,trackHealing:false))return Actor.PickAmmo(weapon,out projectile,out speed,out _,out _,out _,dontConsume:true);
+        using var scope=new Scope(this,trackHealing:false);
+        if(!Actor.PickAmmo(weapon,out projectile,out speed,out _,out _,out _,dontConsume:true))return false;
+        // Account for conversions made inside Shoot without firing a preview shot.
+        CompanionCrossMod.PreviewAmmo?.Invoke(weapon,Actor,ref projectile,ref speed);
+        return true;
     }
     bool MapBag(CompanionPlayer state,Item weapon){
         // UpdateEquips includes native inventory effects. Give it the current
@@ -493,6 +504,7 @@ public sealed partial class CompanionNativeUse {
         readonly bool actorActive;
         readonly int actorSlot;readonly CompanionProjectileScope projectiles;
         readonly CompanionCombatTargets combatTargets;
+        readonly OverhaulLegendLoadout.FishScope fishSkill;
         readonly IDisposable hitCooldowns;readonly bool healthScope;readonly int healthBefore;
         public Scope(CompanionNativeUse use,bool trackHealing=true,bool equipmentOwner=false) {
             if(!use.EnsureActorSlot())throw new InvalidOperationException("No free native companion actor slot");
@@ -536,11 +548,12 @@ public sealed partial class CompanionNativeUse {
             // actor, so firing never depends on the human player's mouse.
             triggers.MouseLeft=use.Actor.controlUseItem;triggers.MouseRight=use.Actor.controlUseTile;
             combatTargets=use.State.CombatMode!=CompanionCombatMode.Proactive?new CompanionCombatTargets(use.State):null;
+            if(previous!=use)fishSkill=new OverhaulLegendLoadout.FishScope(use);
         }
         public void Dispose() {
             try {if(healthScope)CompanionWeaponRecovery.End(context,healthBefore);}
             finally {try {hitCooldowns?.Dispose();}finally {
-            combatTargets?.Dispose();projectiles.Dispose();Main.player[actorSlot]=backup;Main.myPlayer=myPlayer;Main.mouseX=mouseX;Main.mouseY=mouseY;Current=previous;HumanPlayer=previousHuman;
+            fishSkill.Restore();combatTargets?.Dispose();projectiles.Dispose();Main.player[actorSlot]=backup;Main.myPlayer=myPlayer;Main.mouseX=mouseX;Main.mouseY=mouseY;Current=previous;HumanPlayer=previousHuman;
             Main.blockMouse=blockMouse;Main.playerInventory=playerInventory;
             Main.mouseLeft=mouseLeft;Main.mouseLeftRelease=mouseLeftRelease;Main.mouseRight=mouseRight;Main.mouseRightRelease=mouseRightRelease;
             triggers.MouseLeft=triggerLeft;triggers.MouseRight=triggerRight;

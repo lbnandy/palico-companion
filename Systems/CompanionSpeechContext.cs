@@ -15,7 +15,7 @@ internal static class CompanionSpeechContext {
         var map=new Dictionary<string,string>();
         foreach(string family in BossFamilies){map["Boss"+family]="Boss";map["BossRematch"+family]="Boss";map["BossVictory"+family]="BossVictory";}
         map["RestMemory"]="Rest";
-        map["PetFood"]=map["PetFoodFish"]=map["PetFoodSweet"]="Pet";
+        map["PetFood"]=map["PetFoodFish"]=map["PetFoodSweet"]=map["PetFoodHoney"]="Pet";
         foreach(string name in CompanionWorldEvents.Names)map["BossEvent"+name]="Boss";
         map["RestEventQuiet"]="Rest";
         map["OwnerHurtDeath"]="OwnerHurt";map["WelcomeRevived"]="Welcome";map["WorkingBagFull"]="Working";

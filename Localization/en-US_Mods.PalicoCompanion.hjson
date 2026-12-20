@@ -237,7 +237,8 @@ Configs: {
 			Tooltip:
 				'''
 				Shares the owner's regular potion buffs and buffs from these stations in both modes:
-				Sharpening Station, Ammo Box, Crystal Ball, Bewitching Table and War Table.
+				Sharpening Station, Ammo Box, Crystal Ball, Bewitching Table, War Table,
+				Campfire, Heart Lantern and Star in a Bottle.
 				Shared buffs last until the owner's buff ends. Identical buffs do not stack.
 				Inherited stats use their own percentages even with sharing disabled.
 				Excludes food, pets, mounts, equipment procs and class bursts.
@@ -641,6 +642,12 @@ Speech: {
 		Line1: Fish! Now that's a treat, meow!
 		Line2: Save me some of this next time, <palico-address>!
 		Line3: So that's what smelled so good!
+	}
+
+	PetFoodHoney: {
+		Line1: You remembered I wanted honey, <palico-address>!
+		Line2: Honey on my whiskers? Which side, meow?
+		Line3: Can you make my potions this sweet too, <palico-address>?
 	}
 
 	PetFoodSweet: {
@@ -1591,3 +1598,10 @@ Buffs: {
 }
 
 Mounts.Palamute.DisplayName: Palamute
+
+InfoDisplays: {
+	CompanionDps: {
+		DisplayName: Palico DPS
+		Reading: "{0}: {1}"
+	}
+}

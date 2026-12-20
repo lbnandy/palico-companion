@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Microsoft.Xna.Framework.Graphics;
+using Terraria.DataStructures;
 using Terraria;
 using Terraria.ModLoader;
 using ReLogic.Content;
@@ -16,6 +18,28 @@ public sealed class CompanionSprite : ModSystem {
     internal static Texture2D CartCat { get; private set; }
     internal static Texture2D Cart { get; private set; }
     public const int Width=CompanionSpriteLayout.Width,Height=CompanionSpriteLayout.Height,Frames=CompanionSpriteLayout.Frames;
+    // Retro and Trippy can draw straight to the screen with linear filtering.
+    // Match vanilla's two-texel pixel grid without changing the shared batch.
+    static readonly Dictionary<Texture2D,(Texture2D Texture,int Color)> doubled=new();
+    static Texture2D DoublePixels(Texture2D source,int color=CompanionPalette.Default){
+        if(doubled.TryGetValue(source,out var entry)&&entry.Color==color)return entry.Texture;
+        var pixels=new Color[source.Width*source.Height];source.GetData(pixels);
+        int width=source.Width*2,height=source.Height*2;
+        var result=new Color[width*height];
+        for(int y=0;y<height;y++)for(int x=0;x<width;x++)result[y*width+x]=pixels[(y/2)*source.Width+x/2];
+        var texture=entry.Texture??new Texture2D(source.GraphicsDevice,width,height);
+        texture.SetData(result);
+        doubled[source]=(texture,color);
+        return texture;
+    }
+    internal static DrawData WorldPixels(DrawData data,int color){
+        if(Main.DefaultSamplerState!=SamplerState.LinearClamp||data.scale!=new Vector2(2))return data;
+        data.texture=DoublePixels(data.texture,color);
+        if(data.sourceRect is {} r)data.sourceRect=new Rectangle(r.X*2,r.Y*2,r.Width*2,r.Height*2);
+        data.origin*=2;
+        data.scale=Vector2.One;
+        return data;
+    }
     // Keep every authored pose intact, including flight, swimming and item use.
     // Hands and facial expressions are separate overlays; the body is never spliced.
     internal static void DrawBody(SpriteBatch batch,Vector2 feet,int frame,int direction,Color color){
@@ -44,14 +68,7 @@ public sealed class CompanionSprite : ModSystem {
             Rider=ModContent.Request<Texture2D>(Palamute.Art+"Rider",AssetRequestMode.ImmediateLoad).Value;
             RiderPoses=ModContent.Request<Texture2D>(Palamute.Art+"RiderPoses",AssetRequestMode.ImmediateLoad).Value;
             Head=ModContent.Request<Texture2D>("PalicoCompanion/Assets/Palico-head",AssetRequestMode.ImmediateLoad).Value;
-            // Native UI art commonly stores each visible pixel as a 2x2 block.
-            // Duplicate exactly before linear filtering; do not redraw or blur
-            // the head, and do not allocate textures during drawing.
-            var headPixels=new Color[Head.Width*Head.Height];Head.GetData(headPixels);
-            int uiWidth=Head.Width*2,uiHeight=Head.Height*2;
-            var uiPixels=new Color[uiWidth*uiHeight];
-            for(int y=0;y<uiHeight;y++)for(int x=0;x<uiWidth;x++)uiPixels[y*uiWidth+x]=headPixels[(y/2)*Head.Width+x/2];
-            HeadUi=new Texture2D(Main.graphics.GraphicsDevice,uiWidth,uiHeight);HeadUi.SetData(uiPixels);
+            HeadUi=DoublePixels(Head);
             Kite=ModContent.Request<Texture2D>("PalicoCompanion/Assets/FlightKite",AssetRequestMode.ImmediateLoad).Value;
             CartCat=ModContent.Request<Texture2D>("PalicoCompanion/Assets/Palico-cart-cat",AssetRequestMode.ImmediateLoad).Value;
             Cart=ModContent.Request<Texture2D>("PalicoCompanion/Assets/Palico-cart",AssetRequestMode.ImmediateLoad).Value;
@@ -71,5 +88,10 @@ public sealed class CompanionSprite : ModSystem {
             CompanionBarrelVisual.Load();
         });
     }
-    public override void Unload(){CompanionBarrelVisual.Unload();var owned=HeadUi;HeadUi=null;Atlas=null;Rider=null;RiderPoses=null;Head=null;Kite=null;CartCat=null;Cart=null;if(owned!=null)Main.QueueMainThreadAction(owned.Dispose);}
+    public override void Unload(){
+        CompanionBarrelVisual.Unload();
+        HeadUi=null;Atlas=null;Rider=null;RiderPoses=null;Head=null;Kite=null;CartCat=null;Cart=null;
+        foreach(var entry in doubled.Values)Main.QueueMainThreadAction(entry.Texture.Dispose);
+        doubled.Clear();
+    }
 }

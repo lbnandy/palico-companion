@@ -9,8 +9,18 @@ namespace PalicoCompanion.Systems;
 internal readonly record struct CompanionSentryPlacement(Vector2? Point,int Carried);
 
 public sealed class CompanionCrossMod:ModSystem {
+    internal static void HookProjectilePreAI(string modName,string typeName,
+        Func<Func<GlobalProjectile,Projectile,bool>,GlobalProjectile,Projectile,bool> hook){
+        if(!ModLoader.TryGetMod(modName,out var mod))return;
+        var type=mod.Code.GetType(typeName);
+        if(type==null||!typeof(GlobalProjectile).IsAssignableFrom(type))return;
+        var method=type.GetMethod(nameof(GlobalProjectile.PreAI),new[]{typeof(Projectile)});
+        if(method?.DeclaringType==type&&method.ReturnType==typeof(bool))MonoModHooks.Add(method,hook);
+    }
+
     internal static Func<float> InfernoOpacity;
     internal static Func<float> SupportProgression;
+    internal static Action<Player> InitializeActor;
     internal static Action<Player,Vector2> PrepareActor;
     internal static Action<System.IO.BinaryReader,int> CiveDefaults;
     internal const byte CiveDefaultsPacket=202;
@@ -57,6 +67,8 @@ public sealed class CompanionCrossMod:ModSystem {
     internal static Action<CompanionNativeUse> PlanUse;
     internal static Action<CompanionNativeUse> MaintainHeldWeapon;
     internal static Func<Item,Player,float?> WeaponReach;
+    internal delegate void AmmoPreview(Item weapon,Player actor,ref int projectile,ref float speed);
+    internal static AmmoPreview PreviewAmmo;
     internal static Func<Projectile,Player,CompanionBallisticProfile?> ProjectileFlight;
     internal static CompanionBallisticProfile? Flight(Projectile projectile,Player actor){
         if(ProjectileFlight!=null)foreach(Func<Projectile,Player,CompanionBallisticProfile?> profile in ProjectileFlight.GetInvocationList())
@@ -98,5 +110,5 @@ public sealed class CompanionCrossMod:ModSystem {
         var result=recipes.Call("AddItemCategory",Language.ActiveCulture.Name=="zh-Hans"?"呆猫装备":"Palico equipment","",icon,(Predicate<Item>)(item=>item.ModItem is TrainingItem));
         RecipeCategoryRegistered=result is string status&&status=="Success";
     }
-    public override void Unload(){SupportProgression=null;PeacefulRespawnLimit=null;PrepareActor=null;CaptureResources=null;UsesInspiration=null;SupportTool=null;SafeThrow=null;UpdateResources=null;UpdateEquipment=null;SentryPlacement=null;ArmAccepts=null;ArmLayoutUI=null;ArmLayoutAvailable=null;ArmLayoutBounds=null;ArmLayoutBlocks=null;ArmLayoutOverlay=null;UpdateInheritedStatus=null;InheritStats=null;BeforeReset=null;SupportTarget=null;ResourceReady=null;PlanUse=null;MaintainHeldWeapon=null;WeaponReach=null;ProjectileFlight=null;WeaponEffect=null;Storage=null;UsesPerMaterial=null;ChargeComplete.Clear();InfiniteStack=null;MinedOre=null;ExcavateOre=null;RecipeCategoryRegistered=false;CompanionRecovery.Unload();}
+    public override void Unload(){SupportProgression=null;PeacefulRespawnLimit=null;InitializeActor=null;PrepareActor=null;CaptureResources=null;UsesInspiration=null;SupportTool=null;SafeThrow=null;UpdateResources=null;UpdateEquipment=null;SentryPlacement=null;ArmAccepts=null;ArmLayoutUI=null;ArmLayoutAvailable=null;ArmLayoutBounds=null;ArmLayoutBlocks=null;ArmLayoutOverlay=null;UpdateInheritedStatus=null;InheritStats=null;BeforeReset=null;SupportTarget=null;ResourceReady=null;PlanUse=null;MaintainHeldWeapon=null;WeaponReach=null;ProjectileFlight=null;PreviewAmmo=null;WeaponEffect=null;Storage=null;UsesPerMaterial=null;ChargeComplete.Clear();InfiniteStack=null;MinedOre=null;ExcavateOre=null;RecipeCategoryRegistered=false;CompanionRecovery.Unload();}
 }

@@ -3,7 +3,7 @@ TargetPalico: Palico
 TargetPlayers: Players
 TargetPalicoHint: Talking to your Palico, visible only to you. Click to switch in multiplayer; Esc to leave.
 TargetPlayersHint: Normal player chat. Click to talk to your Palico.
-YouToPalico: "You → Palico: "
+YouToPalico: "You → {0}: {1}"
 Muted: Enable companion dialogue before chatting with me.
 Usage: /palicochat message; /palicochat /memory shows notes; /palicochat /clear forgets this world’s conversations
 Description: Talk privately with your Palico (requires AI dialogue configuration).

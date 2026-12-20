@@ -57,8 +57,8 @@ public sealed class CalamityCompanionHammerLink:GlobalProjectile {
 public sealed class CalamityCompanionBridge:ModSystem {
     Func<ModProjectile,int> viperChargeFrames;
     int sealedSingularityHoldout=-1,supernovaHoldout=-1;
-    public override void Load(){CompanionCrossMod.SupportProgression+=SupportProgression;CompanionCrossMod.PeacefulRespawnLimit+=PeacefulRespawn; CompanionCrossMod.InheritStats+=Stats;CompanionCrossMod.UpdateResources+=Resources;CompanionCrossMod.PrepareActor+=Aim;CompanionCrossMod.SafeThrow+=Throw;CompanionCrossMod.UsesPerMaterial=Material;CompanionCrossMod.ChargeComplete.Add(Charge);CompanionCrossMod.WeaponReach+=Range;CompanionCrossMod.ProjectileFlight+=Flight;}
-    public override void Unload(){CompanionCrossMod.SupportProgression-=SupportProgression;CompanionCrossMod.PeacefulRespawnLimit-=PeacefulRespawn; CompanionCrossMod.InheritStats-=Stats;CompanionCrossMod.UpdateResources-=Resources;CompanionCrossMod.PrepareActor-=Aim;CompanionCrossMod.SafeThrow-=Throw;CompanionCrossMod.UsesPerMaterial=null;CompanionCrossMod.ChargeComplete.Remove(Charge);CompanionCrossMod.WeaponReach-=Range;CompanionCrossMod.ProjectileFlight-=Flight;viperChargeFrames=null;sealedSingularityHoldout=supernovaHoldout=-1;}
+    public override void Load(){CompanionCrossMod.SupportProgression+=SupportProgression;CompanionCrossMod.PeacefulRespawnLimit+=PeacefulRespawn; CompanionCrossMod.InheritStats+=Stats;CompanionCrossMod.UpdateResources+=Resources;CompanionCrossMod.PrepareActor+=Aim;CompanionCrossMod.SafeThrow+=Throw;CompanionCrossMod.UsesPerMaterial=Material;CompanionCrossMod.ChargeComplete.Add(Charge);CompanionCrossMod.WeaponReach+=Range;CompanionCrossMod.ProjectileFlight+=Flight;CompanionCrossMod.PreviewAmmo+=PreviewAmmo;}
+    public override void Unload(){CompanionCrossMod.SupportProgression-=SupportProgression;CompanionCrossMod.PeacefulRespawnLimit-=PeacefulRespawn; CompanionCrossMod.InheritStats-=Stats;CompanionCrossMod.UpdateResources-=Resources;CompanionCrossMod.PrepareActor-=Aim;CompanionCrossMod.SafeThrow-=Throw;CompanionCrossMod.UsesPerMaterial=null;CompanionCrossMod.ChargeComplete.Remove(Charge);CompanionCrossMod.WeaponReach-=Range;CompanionCrossMod.ProjectileFlight-=Flight;CompanionCrossMod.PreviewAmmo-=PreviewAmmo;viperChargeFrames=null;sealedSingularityHoldout=supernovaHoldout=-1;}
     // CalamityPlayer.UpdateDead caps non-boss respawns at 180 ticks.
     static int PeacefulRespawn(int normal)=>Math.Min(normal,180);
     static float SupportProgression()=>CalamityMod.DownedBossSystem.downedExoMechs||CalamityMod.DownedBossSystem.downedCalamitas?6:
@@ -93,8 +93,15 @@ public sealed class CalamityCompanionBridge:ModSystem {
         target.rogueVelocity=CompanionCombatInheritance.Blend(1f,source.rogueVelocity,ratio);
         // Rage, adrenaline, stealth and equipment flags stay actor-owned.
     }
+    static void PreviewAmmo(Item weapon,Player actor,ref int projectile,ref float speed){
+        if(weapon.ModItem is not LunarianBow)return;
+        // LunarianBow.Shoot normalizes both arrows and converts wooden ammo.
+        speed=15f;
+        if(CalamityMod.CalamityUtils.CheckWoodenAmmo(projectile,actor))projectile=ModContent.ProjectileType<LunarBolt>();
+    }
     // Flight metadata only; aiming and release stay in the shared native path.
     static CompanionBallisticProfile? Flight(Projectile shot,Player actor){
+        if(shot.ModProjectile is LunarBolt)return new(0f);
         if(shot.ModProjectile is TriactisHammerProj)return new(.2f,Drag:.99f,MaxFallSpeed:20);
         float speed=actor.GetModPlayer<CalamityPlayer>().rogueVelocity;
         if(shot.ModProjectile is IronFranciscaProj or LeadTomahawkProj)return new(.2f,SpeedScale:speed);

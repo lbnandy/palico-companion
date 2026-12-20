@@ -12,6 +12,21 @@ public sealed partial class CompanionNativeUse {
     readonly int[] summonTypes=new int[2],summonPrefixes=new int[2];
     readonly ulong[] summonRetryAt=new ulong[2];
     bool yieldToSummon,automaticSwitch;
+    Item observedMainWeapon;
+    int observedMainType,observedMainPrefix,heldSlotPenalty;
+
+    // A staff can temporarily free slots lost while holding the main weapon.
+    // Only refill minions that will still fit after switching back.
+    int AvailableMinionLimit(int equipmentLimit){
+        var main=CompanionWeapons.Active(State.Gear);
+        if(!ReferenceEquals(main,observedMainWeapon)||main.type!=observedMainType||main.prefix!=observedMainPrefix)return 0;
+        return Math.Max(0,equipmentLimit-heldSlotPenalty);
+    }
+    void ObserveHeldSlots(Item weapon,int before){
+        if(HeldGearSlot!=0)return;
+        observedMainWeapon=weapon;observedMainType=weapon.type;observedMainPrefix=weapon.prefix;
+        heldSlotPenalty=Math.Max(0,before-Actor.maxMinions);
+    }
     static int SummonIndex(int slot)=>slot==CompanionWeapons.SentrySlot?1:0;
 
     void ReconcileSummonEquipment() {
@@ -38,7 +53,7 @@ public sealed partial class CompanionNativeUse {
         var item=CompanionWeapons.InSlot(State.Gear,slot);
         if(!allowed||item.IsAir||!CompanionVitals.Accepts(item,slot)||Main.GameUpdateCount<summonRetryAt[SummonIndex(slot)])return false;
         if(Summoning(item)){
-            if(SummonSlots+Math.Max(.01f,ItemID.Sets.StaffMinionSlotsRequired[item.type])>MinionLimit(owner))return false;
+            if(SummonSlots+Math.Max(.01f,ItemID.Sets.StaffMinionSlotsRequired[item.type])>AvailableMinionLimit(MinionLimit(owner)))return false;
             return CanEquipSummon(item,owner,slot);
         }
         Actor.maxTurrets=SentryLimit(owner);

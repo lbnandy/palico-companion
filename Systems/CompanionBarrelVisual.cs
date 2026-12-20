@@ -16,9 +16,9 @@ internal static class CompanionBarrelVisual {
     internal static Texture2D RecoilTexture=>recoilPoses;
     internal static Texture2D Icon {get;private set;}
     internal static void Load(){
-        // These pixels are copied once into owned textures. Wait for the native
-        // assets here; asynchronous LoadItem/LoadTiles can return a blank placeholder.
-        var native=Main.Assets.Request<Texture2D>(TextureAssets.Tile[TileID.Containers].Name,AssetRequestMode.ImmediateLoad).Value;
+        // The cutouts use the vanilla sprite grid. TextureAssets may point to
+        // a replacement whose path belongs to a different asset repository.
+        var native=Main.Assets.Request<Texture2D>($"Images/Tiles_{TileID.Containers}",AssetRequestMode.ImmediateLoad).Value;
         var tiles=new Color[native.Width*native.Height];native.GetData(tiles);
         var pixels=new Color[32*34];
         for(int y=0;y<34;y++)for(int x=0;x<32;x++)pixels[y*32+x]=tiles[(y<16?y:y+2)*native.Width+5*36+x%16+x/16*18];
@@ -37,7 +37,7 @@ internal static class CompanionBarrelVisual {
         while(bottom>1&&Array.TrueForAll(pixels[(32*(bottom-1))..(32*bottom)],p=>p.A==0))bottom--;
         barrelTexture=new Texture2D(Main.graphics.GraphicsDevice,32,bottom);barrelTexture.SetData(pixels[..(32*bottom)]);
         // Preserve the native item sprite and its two-pixel source grid.
-        var item=Main.Assets.Request<Texture2D>(TextureAssets.Item[ItemID.Barrel].Name,AssetRequestMode.ImmediateLoad).Value;
+        var item=Main.Assets.Request<Texture2D>($"Images/Item_{ItemID.Barrel}",AssetRequestMode.ImmediateLoad).Value;
         var itemPixels=new Color[item.Width*item.Height];item.GetData(itemPixels);
         const int cell=2,padding=3*cell;
         var icon=new Color[item.Width*(item.Height+padding)];

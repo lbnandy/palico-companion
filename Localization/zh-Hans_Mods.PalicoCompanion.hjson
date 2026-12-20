@@ -238,7 +238,7 @@ Configs: {
 
 		SharePotionBuffs: {
 			Label: 共享药水与增益站效果
-			Tooltip: 两种模式均可共享主人的常规药水，以及利器站、弹药箱、水晶球、施法桌和战争桌增益；随主人的效果结束，同种效果不叠加。继承模式的属性仍按对应比例计算，关闭此项也不会移除已包含在主人属性中的加成。不共享食物、宠物、坐骑、装备触发效果及职业爆发。
+			Tooltip: 两种模式均可共享主人的常规药水，以及利器站、弹药箱、水晶球、施法桌、战争桌、篝火、红心灯笼和星星瓶的增益。共享效果随主人的增益结束，同种效果不叠加。继承模式的属性仍按对应比例计算，关闭此项也不会移除已包含在主人属性中的加成。不共享食物、宠物、坐骑、装备触发效果及职业爆发。
 		}
 
 		DamageReductionInheritancePercent: {
@@ -637,6 +637,12 @@ Speech: {
 		Line1: 有鱼吃喵！
 		Line2: <palico-address>，这个给我留一份喵
 		Line3: 闻到香味了喵，原来是<palico-address>带的
+	}
+
+	PetFoodHoney: {
+		Line1: <palico-address>还记得我想吃蜂蜜喵！
+		Line2: 胡子上还沾着蜂蜜？哪边喵？
+		Line3: <palico-address>，下次药里就照这个甜度来喵！
 	}
 
 	PetFoodSweet: {
@@ -1587,3 +1593,10 @@ Buffs: {
 }
 
 Mounts.Palamute.DisplayName: 呆狗
+
+InfoDisplays: {
+	CompanionDps: {
+		DisplayName: 呆猫每秒伤害
+		Reading: "{0}：{1}"
+	}
+}

@@ -1,7 +1,14 @@
-1.3.1 Update
-- Added a Mounts and Vanity tab to the Palico Guide with unlock details for the Palamute Saddle and Lance Gunn set. You can also ask your palico about them in AI chat.
-- When you ask for an item in AI chat, your palico turns to hand it to you and a pickup notification shows what you received.
-- Adjusted overhead dialogue and emote positions while your palico is riding.
-- Added compatibility with Fervent Arms to prevent repeated recall effects and a loss of actions when your palico wears armor.
-- Added compatibility with Overhauled Item Animations so your palico stays visible on dedicated servers.
-- Reduced temporary memory allocations when your palico uses weapons or fishes.
+1.3.2 Update
+- Your palico's DPS now appears below yours. Its projectiles, minions and sentries count toward its DPS instead of yours.
+- You can now feed your palico Bottled Honey, Honeyfin, Mushrooms and Eggnog. Bottled Honey comes with new dialogue.
+- Buff sharing now includes Campfires, Heart Lanterns and the Star in a Bottle, including portable buffs from Quality of Terraria.
+- Messages you send in AI chat now use your palico's custom name.
+- Added support for Fargo's Souls 2.0 and fixed a loading error when both mods were enabled.
+- Added support for Calamity Overhaul's Halibut skills, SHPC modules and Kikasa talismans.
+- Palico attacks now follow Complete I-Frame Remover's immunity rules.
+- Fixed palicos repeatedly disappearing, respawning and failing to attack properly offscreen with Oxygen enabled.
+- Fixed repeated summoning and mana drain when a palico's main weapon reduces minion capacity.
+- Fixed a multiplayer disconnect that could occur when a palico was knocked out by the World's End Everlasting Falling Whale in Homeward Journey.
+- Improved aim with Calamity's Lunarian Bow.
+- Fixed a loading error with Giga Barrel Bomb textures when other mods replaced vanilla textures.
+- Fixed blurry palico sprites at low resolutions in some lighting modes.

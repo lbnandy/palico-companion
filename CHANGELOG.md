@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.3.2 — 2026-12-21
+
+### 简体中文
+
+- 呆猫的每秒伤害单独显示在玩家下方，弹幕、仆从和哨兵造成的伤害也计入呆猫，不再重复计入玩家。
+- 可以给呆猫投喂蜂蜜瓶、蜂蜜鱼、蘑菇和蛋酒，喂蜂蜜瓶还有专属台词。
+- 开启增益共享后，呆猫也能享受篝火、红心灯笼和星星瓶的效果，包括更好的体验提供的便携增益。
+- 给呆猫改名后，AI 对话中发给它的消息也会显示新名字。
+- 适配法狗之魂 2.0，修复同时启用时的加载报错。
+- 适配灾厄大修的大比目鱼技能、SHPC 模块和鬼伞符咒。
+- 适配 Complete I-Frame Remover，呆猫的攻击也会遵循该模组的无敌帧规则。
+- 修复与 Oxygen 同用时，呆猫在屏幕外反复消失、重召和攻击异常的问题。
+- 修复呆猫使用会减少仆从栏位的主武器时反复召唤、消耗法力的问题。
+- 修复呆猫被旅人归途的永落鲸击倒时可能导致联机掉线的问题。
+- 修正呆猫使用灾厄月光弓时的瞄准偏差。
+- 修复其他模组替换原版贴图时，大桶爆弹贴图可能加载失败的问题。
+- 修复部分光照模式下低分辨率时呆猫显示模糊的问题。
+
+### English
+
+- Your palico's DPS now appears below yours. Its projectiles, minions and sentries count toward its DPS instead of yours.
+- You can now feed your palico Bottled Honey, Honeyfin, Mushrooms and Eggnog. Bottled Honey comes with new dialogue.
+- Buff sharing now includes Campfires, Heart Lanterns and the Star in a Bottle, including portable buffs from Quality of Terraria.
+- Messages you send in AI chat now use your palico's custom name.
+- Added support for Fargo's Souls 2.0 and fixed a loading error when both mods were enabled.
+- Added support for Calamity Overhaul's Halibut skills, SHPC modules and Kikasa talismans.
+- Palico attacks now follow Complete I-Frame Remover's immunity rules.
+- Fixed palicos repeatedly disappearing, respawning and failing to attack properly offscreen with Oxygen enabled.
+- Fixed repeated summoning and mana drain when a palico's main weapon reduces minion capacity.
+- Fixed a multiplayer disconnect that could occur when a palico was knocked out by the World's End Everlasting Falling Whale in Homeward Journey.
+- Improved aim with Calamity's Lunarian Bow.
+- Fixed a loading error with Giga Barrel Bomb textures when other mods replaced vanilla textures.
+- Fixed blurry palico sprites at low resolutions in some lighting modes.
+
 ## 1.3.1 — 2026-12-05
 
 ### 简体中文

@@ -25,17 +25,18 @@ public static class CompanionDye {
         if(kite&&!appearance.DyeKite)dye=0;
         var source=data.texture;
         if(state!=null)data.texture=CompanionPalette.SpriteTexture(source,state);
-        if(dye==0||batch!=Main.spriteBatch){data.Draw(batch);return;}
+        int color=ReferenceEquals(source,data.texture)?CompanionPalette.Default:state.HoodColor;
+        if(dye==0||batch!=Main.spriteBatch){CompanionSprite.WorldPixels(data,color).Draw(batch);return;}
         if(!kite&&appearance.DyeClothesOnly){
-            var layers=CompanionDyeMask.Get(source,data.texture,ReferenceEquals(source,data.texture)?CompanionPalette.Default:state.HoodColor);
-            data.texture=layers.Original;data.Draw(batch);
+            var layers=CompanionDyeMask.Get(source,data.texture,color);
+            data.texture=layers.Original;CompanionSprite.WorldPixels(data,CompanionPalette.Default).Draw(batch);
             data.texture=layers.Cloth;
         }
         var entity=Main.CurrentDrawnEntity;int prior=Math.Max(0,Main.CurrentDrawnEntityShader);
         var matrix=WorldMatrixOverride??Main.GameViewMatrix.TransformationMatrix;
         try{
             Main.instance.PrepareDrawnEntityDrawing(current,dye,matrix);
-            Main.EntitySpriteDraw(data);
+            Main.EntitySpriteDraw(CompanionSprite.WorldPixels(data,color));
         }finally{Main.instance.PrepareDrawnEntityDrawing(entity,prior,matrix);}
     }
     // Caller uses an immediate sprite batch and selects filtering for its UI.

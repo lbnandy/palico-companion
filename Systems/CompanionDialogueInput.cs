@@ -6,6 +6,7 @@ using Terraria;
 using Terraria.Chat;
 using Terraria.GameInput;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.UI;
 using Terraria.GameContent.UI.Elements;
@@ -59,9 +60,10 @@ public sealed class CompanionDialogueInput : ModSystem {
         // Escape may coincide with Enter in a keyboard snapshot. A cancelled
         // private draft must become neither a model request nor public chat.
         if(Main.keyState.IsKeyDown(Keys.Escape))return true;
-        string result=CompanionLlmDialogue.Chat(Owner,text);
+        var owner=Owner;
+        string result=CompanionLlmDialogue.Chat(owner,text);
         bool accepted=result==null;
-        if(accepted)Main.NewText(L("YouToPalico")+text,Color.LightSkyBlue);
+        if(accepted)Main.NewText(Language.GetTextValue("Mods.PalicoCompanion.Llm.YouToPalico",owner.CatName,text),Color.LightSkyBlue);
         else {rejectedDraft=text;Main.NewText(result,Color.SandyBrown);}
         submitted=true;
         return true;

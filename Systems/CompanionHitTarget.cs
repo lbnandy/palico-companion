@@ -59,21 +59,21 @@ public sealed class CompanionHitLifecycle : ModSystem {
         return orig(player,source,damage,direction,out info,pvp,quiet,cooldown,dodgeable,penetration,scalingPenetration,knockback);
     }
     static void Kill(On_Player.orig_KillMe orig,Player player,PlayerDeathReason reason,double damage,int direction,bool pvp){
-        // A native hazard may request death directly. The isolated hit actor is
-        // not a human player: its caller commits the loss to companion Vitals.
-        // Do not create player death messages, dropped items or respawn state.
         var use=CompanionNativeUse.Current;
-        if(use is {ReceivingHit:true}&&ReferenceEquals(player,use.Actor)){
-            player.statLife=0;
-            if(CompanionEquipment.Independent(use.State)){
-                bool sound=false,gore=false;
-                // Let native equipment veto death and consume its own cooldown.
-                // Only the human death/respawn pipeline is replaced by knockdown.
-                if(!PlayerLoader.PreKill(player,damage,direction,pvp,ref sound,ref gore,ref reason))
-                    player.statLife=Math.Max(1,player.statLife);
-            }
-            return;
+        if(use==null||!ReferenceEquals(player,use.Actor)){orig(player,reason,damage,direction,pvp);return;}
+        if(!use.ReceivingHit&&(CompanionNetwork.Client||!use.Present))return;
+        player.statLife=0;
+        if(CompanionEquipment.Independent(use.State)){
+            bool sound=false,gore=false;
+            // Let native equipment veto death and consume its own cooldown.
+            if(!PlayerLoader.PreKill(player,damage,direction,pvp,ref sound,ref gore,ref reason))
+                player.statLife=Math.Max(1,player.statLife);
         }
-        orig(player,reason,damage,direction,pvp);
+        // Hit handlers commit their own damage. A delayed death (e.g. Homeward's
+        // failed death spell) arrives later, outside the hit that triggered it.
+        if(use.ReceivingHit||player.statLife>0)return;
+        var state=use.State;
+        state.Vitals.Immunity=0;
+        use.CommitHitHealth(state.Vitals.Health,CompanionIncomingDamage.BossNear(state.Player),0);
     }
 }

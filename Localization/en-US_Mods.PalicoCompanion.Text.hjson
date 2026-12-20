@@ -510,7 +510,8 @@ Guide: {
 		Click Stay here at the bottom of the panel to keep your Palico nearby for combat, pickup or fishing. Follow me or Recall brings it back; stowing it or entering a world also restores following.
 
 		[Feeding]
-		Hold vanilla food, such as cooked fish or fruit, and right-click your Palico nearby. One serving increases out-of-combat health regeneration by 25% for the food's usual duration. Neither the effect nor its duration stacks.
+		Hold vanilla food like cooked fish or fruit and right-click your Palico nearby. Health regenerates 25% faster out of combat for the food's usual duration. Neither the effect nor its duration stacks.
+		Bottled Honey, Honeyfin, Mushrooms and Eggnog give the same bonus for 5 minutes without triggering potion cooldown.
 		'''
 	Introduction:
 		'''

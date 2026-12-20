@@ -1,6 +1,7 @@
 using System;
 using System.Buffers;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace PalicoCompanion.Systems;
@@ -10,12 +11,32 @@ public sealed class CompanionNpcEpoch : GlobalNPC {
     public override bool InstancePerEntity=>true;
 }
 
+// Complete I-Frame Remover clears only active players in NPC.PostAI.
+// Companion actors are outside the player array during that pass.
+public sealed class CompanionIFrameRemover : ModSystem {
+    public override bool IsLoadingEnabled(Mod mod)=>ModLoader.HasMod("iframesremoved");
+    public override void PostUpdateNPCs(){
+        foreach(var shot in Main.ActiveProjectiles){
+            if(shot.ModProjectile is not CompanionCat cat)continue;
+            var use=cat.Weapons;
+            if(Main.netMode!=NetmodeID.SinglePlayer){
+                use.HitCooldowns.Clear();
+                continue;
+            }
+            int slot=use.Actor.whoAmI;
+            if(!CompanionActorSlots.Owns(use,slot))continue;
+            foreach(var npc in Main.ActiveNPCs)npc.immune[slot]=0;
+        }
+    }
+}
+
 // Network actors share virtual player index 255, not a shared attack cooldown.
 // Borrow only NPC.immune[actor], restore it even on exceptions, and age the
 // companion's own counters by world ticks. Local/static projectile immunity is
 // intentionally untouched. Nested scopes for the same actor are no-ops.
 internal sealed class CompanionHitCooldowns {
     readonly Entry[] entries=new Entry[Main.maxNPCs];
+    internal void Clear()=>Array.Clear(entries);
     struct Entry {internal CompanionNpcEpoch Epoch;internal int Ticks;internal ulong At;}
     internal IDisposable Enter(int actor)=>new Borrow(this,actor);
     sealed class Borrow : IDisposable {

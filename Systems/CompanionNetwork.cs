@@ -117,6 +117,7 @@ internal static partial class CompanionNetwork {
             if(Client)CompanionCrossMod.ExcavateOre?.Invoke(Main.LocalPlayer,new Point(r.ReadInt16(),r.ReadInt16()),r.ReadUInt16(),r.ReadInt32());
             return;
         }
+        if(kind==OverhaulLegendLoadout.FishSelectionPacket){OverhaulLegendLoadout.Receive(r,sender);return;}
         if(kind==CompanionCrossMod.CiveDefaultsPacket){CompanionCrossMod.CiveDefaults?.Invoke(r,sender);return;}
         if(kind==CompanionPaladinShield.TransferPacket){CompanionPaladinShield.Receive(r,sender);return;}
         if(kind==NativeHitSound){if(Client)ReadHitSound(r);return;}

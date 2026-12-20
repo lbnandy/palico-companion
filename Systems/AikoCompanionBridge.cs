@@ -5,14 +5,7 @@ using Terraria.ModLoader;
 namespace PalicoCompanion.Systems;
 
 public sealed class AikoCompanionBridge : ModSystem {
-    public override void Load(){
-        if(!ModLoader.TryGetMod("Ao",out var mod))return;
-        var type=mod.Code.GetType("Ao.ModSystems.TemporaryBodyProj");
-        var method=type?.GetMethod(nameof(GlobalProjectile.PreAI),new[]{typeof(Projectile)});
-        if(method?.DeclaringType!=type||method?.ReturnType!=typeof(bool)||
-            !typeof(GlobalProjectile).IsAssignableFrom(type))return;
-        MonoModHooks.Add(method,(Func<Func<GlobalProjectile,Projectile,bool>,GlobalProjectile,Projectile,bool>)PreAI);
-    }
+    public override void Load()=>CompanionCrossMod.HookProjectilePreAI("Ao","Ao.ModSystems.TemporaryBodyProj",PreAI);
 
     static bool PreAI(Func<GlobalProjectile,Projectile,bool> orig,GlobalProjectile self,Projectile projectile){
         var use=CompanionNativeUse.Current;

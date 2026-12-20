@@ -7,8 +7,13 @@ namespace PalicoCompanion.Systems;
 
 internal static class CompanionFeeding {
     internal const int Duration=84,MaxFoodTime=216000;
-    internal static bool Food(Item item)=>item is {IsAir:false,consumable:true,ModItem:null,stack:>0}&&item.type<ItemID.Count&&
-        item.buffTime>0&&item.buffType is BuffID.WellFed or BuffID.WellFed2 or BuffID.WellFed3;
+    internal static bool Food(Item item)=>FoodDuration(item)>0;
+    static int FoodDuration(Item item){
+        if(item is not {IsAir:false,consumable:true,ModItem:null,stack:>0}||item.type>=ItemID.Count)return 0;
+        // These restore life for players. When offered as food, use a fruit serving.
+        if(item.type is ItemID.BottledHoney or ItemID.Honeyfin or ItemID.Mushroom or ItemID.Eggnog)return 5*60*60;
+        return item.buffType is BuffID.WellFed or BuffID.WellFed2 or BuffID.WellFed3?Math.Clamp(item.buffTime,0,MaxFoodTime):0;
+    }
     internal static string Text(string key,params object[] args)=>Language.GetTextValue("Mods.PalicoCompanion.UI.Feed"+key,args);
     internal static string Message(string key)=>CompanionText.MessageFull("Mods.PalicoCompanion.UI.Feed"+key);
     internal static string Status(CompanionPlayer s)=>s.Vitals.FoodTime>0?Text("Effect",CompanionFoodDisplay.Time(s)):"";
@@ -26,18 +31,22 @@ internal static class CompanionFeeding {
     // copy consumed from the player's inventory on receipt of a snapshot.
     internal static bool Accept(CompanionPlayer s,Item offered,out string message){
         if(CompanionNetwork.Client){message=Message("Unavailable");return false;}
-        string reason=Food(offered)?Unavailable(s):"Invalid";
+        int duration=FoodDuration(offered);
+        string reason=duration>0?Unavailable(s):"Invalid";
         if(reason!=null){message=Message(reason);return false;}
         var cat=(CompanionCat)s.Cat.ModProjectile;int type=offered.type;
-        int duration=Math.Clamp(offered.buffTime,1,MaxFoodTime);
         if(duration>=s.Vitals.FoodTime)s.Vitals.FoodTime=s.Vitals.FoodDuration=duration;
         s.Vitals.FeedCooldown=Duration;
         if(--offered.stack==0)offered.TurnToAir();
         cat.FaceWork(s.Player.Center);cat.Projectile.direction=CompanionCat.Facing(cat.Projectile.Center,s.Player.Center,cat.Projectile.direction);
         cat.ActionVisual.Begin(cat,CompanionGesture.Eat,type);
         CompanionFeedback.Show(4,cat.Projectile.Center,type);
-        string variant=type is ItemID.CookedFish or ItemID.CookedShrimp or ItemID.Sashimi or ItemID.SeafoodDinner?"FoodFish":
-            type is ItemID.IceCream or ItemID.ChocolateChipCookie or ItemID.PumpkinPie?"FoodSweet":"Food";
+        string variant=type switch {
+            ItemID.BottledHoney=>"FoodHoney",
+            ItemID.CookedFish or ItemID.CookedShrimp or ItemID.Sashimi or ItemID.SeafoodDinner or ItemID.Honeyfin=>"FoodFish",
+            ItemID.IceCream or ItemID.ChocolateChipCookie or ItemID.PumpkinPie or ItemID.Eggnog=>"FoodSweet",
+            _=>"Food"
+        };
         s.Expression.TrySay(s,cat.Projectile,"Pet",Terraria.GameContent.UI.EmoteID.EmotionLove,variant:variant);
         message=Message("Accepted");return true;
     }

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 namespace PalicoCompanion.Systems;
 // Independent companion health: no player damage or permanent item loss.
@@ -84,7 +85,12 @@ public sealed class CompanionVitals {
             RecoveryPerSecond=Math.Min(0,manaActor.lifeRegen)/2f;QuietTicks=LifeCounter=0;foodRegenRemainder=ownerRegenRemainder=0;
         }
         else if(Health<MaxHealth){
-            int gain=(int)Math.Round(lifeRate);
+            // Vanilla applies these inside UpdateLifeRegen, after the owner's
+            // bonus sample. Independent equipment already uses that method.
+            bool campfire=manaActor?.HasBuff(BuffID.Campfire)==true;
+            int gain=(int)Math.Round(campfire?lifeRate*1.1f:lifeRate);
+            if(campfire)gain++;
+            if(manaActor?.HasBuff(BuffID.HeartLamp)==true)gain+=2;
             // Apply the server's share after our own recovery delay. Carry
             // fractional units so small bonuses survive percentage scaling.
             int share=independentRegen?100:CompanionBalanceConfig.Current.RegenInheritanceRatio;
