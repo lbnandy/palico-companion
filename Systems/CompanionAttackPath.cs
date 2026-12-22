@@ -10,7 +10,7 @@ namespace PalicoCompanion.Systems;
 // try the native attack, never changes its collision, placement or hit rules.
 internal static class CompanionAttackPath {
     internal static Query For(Player owner){
-        var state=owner.GetModPlayer<CompanionPlayer>();
+        var state=owner.Palico();
         return new(CompanionWeapons.Active(state.Gear),(state.Cat?.ModProjectile as CompanionCat)?.Weapons);
     }
     internal static bool Clear(Item item,CompanionNativeUse use,Vector2 from,NPC target)=>

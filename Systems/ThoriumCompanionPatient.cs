@@ -90,9 +90,9 @@ public sealed class ThoriumCompanionPatient:ModSystem {
                 if(eligible(shot,healer,human,radius,predicate,-1,ignoreHealer))return;
         foreach(var projectile in Main.ActiveProjectiles){
             if(projectile.ModProjectile is not CompanionCat cat)continue;
-            var owner=Main.player[cat.OwnerIndex];var state=owner.GetModPlayer<CompanionPlayer>();var use=cat.Weapons;
+            var owner=Main.player[cat.OwnerIndex];var state=cat.State;var use=cat.Weapons;
             if(use.State!=state||use.Cat!=projectile)continue;
-            if(addressed&&(specific!=ThoriumPatientTargets.FirstPatient+cat.OwnerIndex||
+            if(addressed&&(specific!=ThoriumPatientTargets.FirstPatient+cat.RosterIndex||
                 shot.ModProjectile is ThoriumMod.Projectiles.Healer.Heal&&!shot.GetGlobalProjectile<ThoriumPatientDelivery>().Matches(state)))continue;
             if(!owner.active||owner.dead||!state.Enabled||state.Stowed||state.Vitals.Downed||state.Vitals.Health>=state.Vitals.MaxHealth||
                 healer!=owner&&healer.hostile&&owner.hostile&&(healer.team==0||healer.team!=owner.team))continue;

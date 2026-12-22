@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.3.3 — 2026-12-23
+
+### 简体中文
+
+- 新增呆猫招募券。击败世界吞噬怪或克苏鲁之脑后，可在呆猫工作台制作，使用后永久招募第二只呆猫。
+- 两只呆猫的装备、背包和成长各自独立，可分别设置行为和属性模式。点击头像切换指挥对象，挖矿时两只呆猫会分工。
+- 联机默认每人同时带一只呆猫，房主可在「呆猫能力」中允许每人同时带两只。
+- 修复呆猫使用代达罗斯风暴弓等武器时，连续攻击中出现额外停顿的问题。
+- 改进呆猫使用 Lunar Veil（Stellamod）的盾、钉、法球和蓄力武器时的攻击表现。
+- 修复与法狗之魂 2.0 同用时呆猫挥剑可能导致的崩溃，并修复部分剑、矛和召唤飞剑在联机时的攻击与同步问题。
+- 适配 Inventory Drag，可按住 Shift 拖动取出呆猫背包里的物品，避免拖动时误删物品。
+
+### English
+
+- After defeating the Eater of Worlds or Brain of Cthulhu, craft a Palico Recruitment Voucher at the Palico Workbench to permanently recruit a second palico.
+- Each palico has its own gear, inventory and progress. You can set their behavior and stat modes separately. Click a portrait to switch who you command. Both palicos can split the work when mining.
+- Multiplayer defaults to one active palico per player. The host can allow two per player in the palico settings.
+- Fixed extra pauses between attacks with the Daedalus Stormbow and other weapons.
+- Improved how palicos use shields, nails, orbs and charged weapons from Lunar Veil (Stellamod).
+- Fixed a crash when palicos swung swords with Fargo's Souls 2.0, along with multiplayer issues affecting swords, spears and the sword summoned by the Ancient Hallow Enchantment.
+- Added Inventory Drag support. Hold Shift and drag to take items from your palico's inventory without accidentally trashing them.
+
 ## 1.3.2 — 2026-12-21
 
 ### 简体中文

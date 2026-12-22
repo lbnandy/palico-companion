@@ -6,7 +6,7 @@ namespace PalicoCompanion.Systems;
 internal static class CompanionRespawn {
     internal static bool Safe(Player owner){
         if(!owner.active||owner.dead)return false;
-        var state=owner.GetModPlayer<CompanionPlayer>();
+        var state=owner.Palico();
         Vector2 position=state.Cat?.Center??owner.Center;
         if(CompanionThreat.WorkDanger(owner,position))return false;
         foreach(var npc in Main.ActiveNPCs){

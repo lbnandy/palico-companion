@@ -47,13 +47,13 @@ internal static class CompanionExclusions {
         _=>0
     };
     internal static bool Mine(Player player,Point cell){
-        var blocked=player.GetModPlayer<CompanionPlayer>().ExcludedMining;if(blocked.Count==0)return true;
+        var blocked=player.Palico().ExcludedMining;if(blocked.Count==0)return true;
         var tile=Main.tile[cell];int gem=GemDrop(tile.TileType,tile.TileFrameX);
         if(gem!=0)return !blocked.Contains(gem);
         return !blocked.Any(type=>ContentSamples.ItemsByType.TryGetValue(type,out var sample)&&sample.createTile==tile.TileType);
     }
     // A provider without a per-tile filter must not chain across a shared tile
     // type containing an excluded variant. Normal individual mining still works.
-    internal static bool CanChain(Player player,int tile)=>!player.GetModPlayer<CompanionPlayer>().ExcludedMining.Any(type=>
+    internal static bool CanChain(Player player,int tile)=>!player.Palico().ExcludedMining.Any(type=>
         type==GemDrop(tile,0)||ContentSamples.ItemsByType.TryGetValue(type,out var sample)&&sample.createTile==tile);
 }

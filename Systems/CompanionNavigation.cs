@@ -20,11 +20,11 @@ public sealed class CompanionNavigation
     internal readonly CompanionFlightRoute WorkRoute=new();
     readonly CompanionFlightRoute followRoute=new();
     public static float FollowSpeed(float ownerHorizontalSpeed)=>Math.Clamp(Math.Abs(ownerHorizontalSpeed)+1.5f,3.8f,9f);
-    internal static Vector2 FlightFollowGoal(Player owner) => owner.GetModPlayer<CompanionPlayer>().Stationed
-        ? CompanionStation.Origin(owner) : owner.MountedCenter+new Vector2(owner.GetModPlayer<CompanionPlayer>().TrailingOffset(24f),-30);
+    internal static Vector2 FlightFollowGoal(Player owner) => owner.Palico().Stationed
+        ? CompanionStation.Origin(owner) : owner.MountedCenter+new Vector2(owner.Palico().TrailingOffset(24f),-30);
     public static Vector2 FollowGoal(Player owner,Vector2 catCenter) {
-        if(owner.GetModPlayer<CompanionPlayer>().Stationed)return CompanionStation.Origin(owner);
-        var offset=new Vector2(owner.GetModPlayer<CompanionPlayer>().TrailingOffset(CompanionPlayer.GroundFollowDistance),0);
+        if(owner.Palico().Stationed)return CompanionStation.Origin(owner);
+        var offset=new Vector2(owner.Palico().TrailingOffset(CompanionPlayer.GroundFollowDistance),0);
         Vector2 behind=CompanionStation.Origin(owner)+offset;
         // Reuse landing support when the owner is standing: an empty pocket
         // over a cliff is no more a ground destination than one over lava.
@@ -73,7 +73,7 @@ public sealed class CompanionNavigation
         return true;
     }
     public bool UpdateWorkFlight(Projectile cat,Player owner,Vector2 goal,bool working) {
-        goal=CompanionStation.Limit(owner.GetModPlayer<CompanionPlayer>(),goal);
+        goal=CompanionStation.Limit(owner.Palico(),goal);
         if(!working){WorkFlying=false;WorkRoute.Clear();return false;}
         if(!Riding&&!WorkFlying&&noProgress<45&&goal.Y>=cat.Center.Y-48)return false;
         if(Vector2.DistanceSquared(goal,CompanionStation.Origin(owner))>480*480||!WorkRoute.Next(cat.Center,goal,out var next))return false;
@@ -118,7 +118,7 @@ public sealed class CompanionNavigation
         if(!Riding){ResetFollowRecovery();cat.tileCollide=true;return false;}
         if(recoveryCooldown>0)recoveryCooldown--;
         cat.tileCollide=false;rideTicks++;
-        var state=owner.GetModPlayer<CompanionPlayer>();
+        var state=owner.Palico();
         Vector2 destination=FlightFollowGoal(owner);
         // Vanilla's shoulder offset can sit inside a narrow shaft wall. Return
         // through terrain as usual, but settle in a whole-body empty pocket so
@@ -231,7 +231,7 @@ public sealed class CompanionNavigation
     bool RecoverBlockedFollow(Projectile cat,Player owner,bool engage){
         if(followObservedAt+1!=Main.GameUpdateCount)ResetFollowRecovery();
         followObservedAt=Main.GameUpdateCount;
-        var state=owner.GetModPlayer<CompanionPlayer>();
+        var state=owner.Palico();
         if(CompanionNetwork.Client||!engage||cat.ModProjectile is not CompanionCat companion||
             !companion.tactics.FollowingOwner||state.Stationed||state.Paused||state.Stowed||state.Vitals.Downed||
             !state.Enabled||!owner.active||owner.dead||companion.HasFollowRecoveryWork(state)){
@@ -294,7 +294,7 @@ public sealed class CompanionNavigation
 
     public bool Update(Projectile cat,Vector2 goal,Player owner,bool working,bool combat=false,bool mountedFollow=false)
     {
-        goal=CompanionStation.Limit(owner.GetModPlayer<CompanionPlayer>(),goal);
+        goal=CompanionStation.Limit(owner.Palico(),goal);
         if(jumpCooldown>0)jumpCooldown--;
         if(recoveryCooldown>0)recoveryCooldown--;
         DropThrough=goal.Y>cat.Center.Y+24;

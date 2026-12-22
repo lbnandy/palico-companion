@@ -48,7 +48,7 @@ internal sealed class CompanionKite {
         if(!Active)return;
         Active=false;input=0;
         c.Navigation.ResumeFlight(c.Projectile);c.Projectile.netUpdate=true;
-        Main.player[c.OwnerIndex].GetModPlayer<CompanionPlayer>().Status=CompanionText.MessageFull("Mods.PalicoCompanion.UI.Following");
+        c.State.Status=CompanionText.MessageFull("Mods.PalicoCompanion.UI.Following");
     }
     internal bool Tick(CompanionPlayer s,CompanionCat c){
         if(!Active)return false;

@@ -15,16 +15,33 @@ namespace PalicoCompanion.Systems;
 public sealed class CompanionGrip : ModSystem {
     static readonly Dictionary<(int,int),Vector2> serverOffsets=new();
     static readonly Dictionary<int,Rectangle> serverFrames=new();
+    static readonly Dictionary<int,Rectangle> projectileFrames=new();
+    internal static Rectangle ProjectileFrame(Projectile p)=>projectileFrames.TryGetValue(p.type,out var frame)?frame:p.Hitbox;
+    void LoadFrames(string path,Dictionary<int,Rectangle> frames){
+        if(!Mod.FileExists(path))return;
+        foreach(var line in System.Text.Encoding.UTF8.GetString(Mod.GetFileBytes(path)).Split('\n')){
+            var c=line.Trim().Split(',');
+            if(c.Length!=3)continue;
+            if(!int.TryParse(c[0],out int type)){
+                if(!ModContent.TryFind<ModProjectile>(c[0],out var projectile))continue;
+                type=projectile.Type;
+            }
+            frames[type]=new Rectangle(0,0,int.Parse(c[1]),int.Parse(c[2]));
+        }
+    }
+    public override void PostSetupContent(){
+        if(Main.dedServ)LoadFrames("Assets/ProjectileFrames.csv",projectileFrames);
+    }
     public static Rectangle ItemFrame(int type){if(serverFrames.TryGetValue(type,out var frame))return frame;var item=ContentSamples.ItemsByType[type];return new Rectangle(0,0,Math.Max(1,item.width),Math.Max(1,item.height));}
     public override void Load(){
-        if(Mod.FileExists("Assets/ItemFrames.csv"))foreach(var line in System.Text.Encoding.UTF8.GetString(Mod.GetFileBytes("Assets/ItemFrames.csv")).Split('\n')){var c=line.Trim().Split(',');if(c.Length==3)serverFrames[int.Parse(c[0])]=new Rectangle(0,0,int.Parse(c[1]),int.Parse(c[2]));}
+        LoadFrames("Assets/ItemFrames.csv",serverFrames);
         if(Mod.FileExists("Assets/GripOffsets.csv"))foreach(var line in System.Text.Encoding.UTF8.GetString(Mod.GetFileBytes("Assets/GripOffsets.csv")).Split('\n')){
             var c=line.Trim().Split(',');if(c.Length==4&&int.TryParse(c[0],out int type)&&int.TryParse(c[1],out int dir))serverOffsets[(type,dir)]=new(float.Parse(c[2],System.Globalization.CultureInfo.InvariantCulture),float.Parse(c[3],System.Globalization.CultureInfo.InvariantCulture));
         }
     }
     static Vector2 ServerOffset(Projectile p)=> (serverOffsets.TryGetValue((p.type,p.spriteDirection),out var offset)?offset:new Vector2(0,10))*p.scale;
     static readonly Dictionary<(Texture2D,Rectangle,int,int),Vector2> grips=new();
-    public override void Unload(){grips.Clear();serverFrames.Clear();serverOffsets.Clear();}
+    public override void Unload(){grips.Clear();serverFrames.Clear();projectileFrames.Clear();serverOffsets.Clear();}
     static Vector2 OpaqueGrip(Texture2D texture,Rectangle frame,Vector2 near) {
         var key=(texture,frame,(int)near.X,(int)near.Y);
         if(grips.TryGetValue(key,out var found))return found;

@@ -19,7 +19,7 @@ public static class CompanionDye {
         public void Dispose()=>current=previous;
     }
     public static void Draw(SpriteBatch batch,DrawData data,bool kite=false){
-        var state=current==null?null:Main.player[CompanionCat.OwnerOf(current)].GetModPlayer<CompanionPlayer>();
+        var state=current==null?null:(current.ModProjectile as CompanionCat)?.State;
         int dye=state==null?0:Shader(state);
         var appearance=state==null?default:CompanionProfile.Appearance(state);
         if(kite&&!appearance.DyeKite)dye=0;
@@ -41,7 +41,7 @@ public static class CompanionDye {
     }
     // Caller uses an immediate sprite batch and selects filtering for its UI.
     public static void Portrait(SpriteBatch batch,CompanionPlayer s,Rectangle dest,Rectangle source,Color tint,int? previewColor=null){
-        int owner=previewColor.HasValue?256:s.Player.whoAmI,rgb=previewColor??s.HoodColor;
+        int owner=previewColor.HasValue?CompanionPalette.Preview:s.RosterIndex,rgb=previewColor??s.HoodColor;
         var texture=CompanionPalette.UiHeadTexture(owner,rgb);
         source=new Rectangle(source.X*2,source.Y*2,source.Width*2,source.Height*2);
         if(texture==null)return;

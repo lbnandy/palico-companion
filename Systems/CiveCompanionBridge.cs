@@ -113,7 +113,7 @@ public sealed class CiveCompanionDefaults:ModPlayer {
         var native=Player.GetModPlayer<MeleeModifyPlayer>();string name=native.SwooshActionStyleDefaultGroup?.Name??"";
         bool changed=!Received||Active!=native.IsModifyActiveDefaultGroup||Sequence.Name!=name;
         sampledTextures.Clear();
-        foreach(var item in Player.GetModPlayer<CompanionPlayer>().Gear){
+        foreach(var item in Player.Palico().Gear){
             if(item.IsAir||item.damage<=0)continue;
             Main.instance.LoadItem(item.type);var texture=Terraria.GameContent.TextureAssets.Item[item.type].Value;if(texture==null)continue;
             var size=new Point(texture.Width,texture.Height);sampledTextures[item.type]=size;

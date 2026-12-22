@@ -12,9 +12,14 @@ public static class CompanionWeapons {
     internal static Item InSlot(Item[] gear,int slot)=>slot==SummonSlot?Summon(gear):slot==SentrySlot?Sentry(gear):Active(gear);
     internal static bool MainWeapon(Item item)=>Supports(item)&&!SummonWeapon(item);
     static readonly Item empty=new();
-    internal static void Migrate(Item[] gear){
-        if(gear.Length>SummonSlot&&gear[SummonSlot].IsAir&&SummonWeapon(gear[0])){gear[SummonSlot]=gear[0];gear[0]=new Item();}
-        if(gear.Length>SentrySlot&&gear[SentrySlot].IsAir&&CompanionWeaponPolicy.Sentry(gear[SummonSlot])){gear[SentrySlot]=gear[SummonSlot];gear[SummonSlot]=new Item();}
+    internal static void Migrate(Item[] gear,System.Collections.Generic.List<Item> overflow,int summon=SummonSlot,int sentry=SentrySlot){
+        if(CompanionCrossMod.HeldMinions.Contains(gear[summon].shoot)){
+            if(gear[0].IsAir)gear[0]=gear[summon];
+            else overflow.Add(gear[summon]);
+            gear[summon]=new Item();
+        }
+        if(gear[summon].IsAir&&SummonWeapon(gear[0])){gear[summon]=gear[0];gear[0]=new Item();}
+        if(gear[sentry].IsAir&&CompanionWeaponPolicy.Sentry(gear[summon])){gear[sentry]=gear[summon];gear[summon]=new Item();}
     }
     internal static bool UsesMana(CompanionPlayer s)=>s.Gear[0].mana>0||Summon(s.Gear).mana>0||Sentry(s.Gear).mana>0;
     // Owned fallback only: never inserted into a transferable inventory.

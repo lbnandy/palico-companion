@@ -20,6 +20,7 @@ public sealed class TreeAssist
     public bool Requested => requested && (Active || ReplantPending);
     Item basicAxe;
     public bool Active {get;private set;}
+    internal bool Targets(Point cell)=>Active&&root==cell;
     public Vector2 Target=>root.ToWorldCoordinates();
     public Vector2 MoveTarget {get;private set;}
     public string Status {get;private set;}="";
@@ -37,7 +38,8 @@ public sealed class TreeAssist
         return Mature(at,out _);
     }
     public bool Assist(Player p,Point at,bool manual=false) {
-        var s=p.GetModPlayer<CompanionPlayer>();
+        var s=p.Palico();
+        if(s.Other?.Trees.Targets(at)==true)return false;
         if(!CompanionStation.Contains(s,at.ToWorldCoordinates()))return false;
         if(!manual&&(s.Directive.Active||s.EnvironmentPaused)||Main.netMode==NetmodeID.MultiplayerClient||!s.Enabled||s.Paused||s.Vitals.Downed||
             !manual&&!(CompanionNetwork.Server?s.NetForestry:ModContent.GetInstance<CompanionConfig>().Forestry)||!Mature(at,out _))return false;
@@ -97,9 +99,11 @@ public sealed class TreeAssist
             if(s.WorkMode!=CompanionWorkMode.Automatic)return false;
             if(!CompanionWorkOpportunity.KeepingUp(p,cat)){Status="";return false;}
             cooldown=60;Status="";axe=BestAxe(p);
+            var other=s.Other?.Trees;
             Point center=CompanionStation.Origin(p).ToTileCoordinates();float best=320*320;
             for(int x=center.X-20;x<=center.X+20;x++)for(int y=center.Y-7;y<=center.Y+8;y++) {
                 Point cell=new(x,y);
+                if(other?.Targets(cell)==true)continue;
                 if(!Mature(cell,out int top)||TreeSpecies.Decorative(Main.tile[cell].TileType)||Protected(p,cell,top)||!CompanionWorkOpportunity.RemainsNearby(p,cell.ToWorldCoordinates(),320))continue;
                 float d=Vector2.DistanceSquared(CompanionStation.Origin(p),cell.ToWorldCoordinates());if(d>=best)continue;
                 Point previous=root;root=cell;if(!Stand(cat.Center,out var stand)){root=previous;continue;}best=d;MoveTarget=stand;Active=true;

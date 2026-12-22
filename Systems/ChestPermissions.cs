@@ -39,7 +39,7 @@ public sealed class ChestPermissionLifetime:ModSystem {
         if(removed)DiscoveryChests.Forget(x,y);
         if(removed&&!Main.gameMenu)
             foreach(var player in Main.player)
-                if(player.active){var s=player.GetModPlayer<CompanionPlayer>();s.Chests.Revoke(x,y);if(s.Storage.Active&&s.Storage.Target==new Microsoft.Xna.Framework.Vector2(x*16+16,y*16+16))s.Storage.Cancel();}
+                if(player.active)for(var s=player.GetModPlayer<CompanionPlayer>();s!=null;s=s.Partner){s.Chests.Revoke(x,y);if(s.Storage.Active&&s.Storage.Target==new Microsoft.Xna.Framework.Vector2(x*16+16,y*16+16))s.Storage.Cancel();}
         return removed;
     }
 }

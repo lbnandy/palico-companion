@@ -27,7 +27,7 @@ public sealed class CompanionCartPlayer : ModPlayer {
     public override bool PreKill(double damage,int hitDirection,bool pvp,ref bool playSound,ref bool genDust,ref PlayerDeathReason damageSource){
         if(!Local)return true;
         Cancel();presented=false;
-        var s=Player.GetModPlayer<CompanionPlayer>();var config=ModContent.GetInstance<CompanionConfig>();
+        var s=Player.Palico();if((!s.Enabled||s.Vitals.Downed)&&s.Other is {} other)s=other;var config=ModContent.GetInstance<CompanionConfig>();
         bool ready=config.Enabled&&s.Enabled&&!s.Stowed&&!s.Vitals.Downed&&s.Cat?.ModProjectile is CompanionCat;
         if(!Available(config.CatCart,Cooldown,ready,Player.difficulty))return true;
         // Capture before Mediumcore removes equipment. This independent preview
@@ -55,7 +55,7 @@ public sealed class CompanionCartPlayer : ModPlayer {
             // Fast-respawn mods own their timer. Skip instead of holding it open.
             if(Player.respawnTimer<Duration){Cancel();return;}
             Age=0;Cooldown=Interval;presented=true;LostCoins=Math.Max(0,Player.lostCoins);
-            var s=Player.GetModPlayer<CompanionPlayer>();
+            var s=Player.Palico();if((!s.Enabled||s.Vitals.Downed)&&s.Other is {} other)s=other;
             if(s.Expression.TryCartCaption(s))Caption="Mods.PalicoCompanion.CartSpeech."+Fare(LostCoins);
         }else if(Active){
             if(++Age>=Duration){Cancel();return;}

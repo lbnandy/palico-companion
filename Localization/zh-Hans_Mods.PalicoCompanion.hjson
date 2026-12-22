@@ -54,6 +54,7 @@ UI: {
 	EnvironmentPaused: 已暂停自动改动环境
 	EnvironmentResumed: 已恢复自动改动环境
 	NameEmpty: 请输入名字，再确认
+	PartnerName: 小麦
 	DefaultName: 呆猫
 	DyeSlot: 染料
 	DyeHint: 为呆猫和状态卡头像染色；服装与风筝的染色范围可在设置中调整
@@ -71,6 +72,8 @@ UI: {
 	HudCombat: 战斗中
 	HudDelivering: 送补给
 	HudHint: 点击打开呆猫背包
+	HudSelected: 已选中，快捷键和 AI 对话会作用于这只呆猫
+	HudSwitch: 点击切换到这只呆猫并打开背包
 	Stowed: 呆猫已收起
 	CallOut: 叫出来
 	RecallAction: 召回
@@ -81,14 +84,14 @@ UI: {
 	AppearanceName: 名字
 	AppearanceLater: 稍后设置
 	AppearanceStart: 一起出发
-	AppearanceTitle: 名字与配色
+	AppearanceTitle: 名字、配色与属性模式
 	AppearanceReset: 恢复原色
 	AppearanceCancel: 取消
 	AppearanceConfirm: 确定
 	AppearanceHue: 色相
 	AppearanceSaturation: 饱和度
 	AppearanceLightness: 亮度
-	AppearanceEntry: 名字与配色
+	AppearanceEntry: 名字、配色与属性模式
 	GardenWalking: 去照料开花的药草
 	GardenWorking: 正在收获、补种
 	GardenDone: 药草已采收并补种
@@ -181,6 +184,10 @@ CoinChoices: {
 
 Configs: {
 	CompanionBalanceConfig: {
+		AllowTwoPalicoes: {
+			Label: 联机时每人可同时带两只呆猫
+			Tooltip: 关闭时，联机召出一只呆猫会收起另一只。单人始终可带两只。
+		}
 		DisplayName: 呆猫能力
 
 		Headers: {
@@ -1480,6 +1487,12 @@ TrainingNames: {
 }
 
 Items: {
+	PalicoRecruitmentVoucher: {
+		Unlock: 击败世界吞噬怪或克苏鲁之脑
+		DisplayName: 呆猫招募券
+		Tooltip: "永久招募第二只呆猫\n点击呆猫面板上方的头像切换伙伴"
+	}
+
 	PalamuteSaddle: {
 		DisplayName: 呆狗鞍
 		Tooltip:

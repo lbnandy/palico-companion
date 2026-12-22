@@ -37,7 +37,7 @@ public sealed class GardenAssist {
             var center=s.WorkAnchor.ToTileCoordinates();
             // 29x17 cells once per second; no whole-world scans.
             for(int x=center.X-14;x<=center.X+14;x++)for(int y=center.Y-8;y<=center.Y+8;y++) {
-                var candidate=new Point(x,y);int style=Style(candidate);if(style<0)continue;
+                var candidate=new Point(x,y);int style=Style(candidate);if(style<0||s.Other?.Garden is {Active:true} other&&other.tile==candidate)continue;
                 if(Vector2.DistanceSquared(s.WorkAnchor,candidate.ToWorldCoordinates())>224*224)continue;
                 float distance=Vector2.DistanceSquared(cat.Center,candidate.ToWorldCoordinates());
                 if(distance>=best||!Reachability.Clear(cat.Center,candidate.ToWorldCoordinates()))continue;

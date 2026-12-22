@@ -30,6 +30,16 @@ public sealed partial class CompanionTraining {
     public bool Active(CompanionPlayer s)=>s.Enabled&&!s.Stowed&&!s.Paused&&!s.Player.dead&&!s.Vitals.Downed&&CatFor(s)?.ModProjectile is CompanionCat cat&&!cat.Kite.Active;
     public int Find(CompanionPlayer s,int kind){for(int i=0;i<Math.Min(3,Count(s.Player));i++)if(TrainingCatalog.Id(Slots[i])==kind)return i;return -1;}
     public bool Work(int kind)=>TrainingCatalog.Id(Slots[3])==kind;
+    // A player's action earns one passive bonus. Prefer the highest active tier,
+    // keeping the first cat on ties regardless of which panel is open.
+    internal static CompanionPlayer WorkProvider(Player player,int kind){
+        CompanionPlayer best=null;
+        for(var s=player.GetModPlayer<CompanionPlayer>();s!=null;s=s.Partner){
+            if(CompanionNetwork.Server&&(!s.NetReady||s.NetLeaving))continue;
+            if(s.Training.Work(kind)&&(best==null||s.Training.Tier>best.Training.Tier)&&s.Training.Active(s))best=s;
+        }
+        return best;
+    }
     // Old item flags remain readable for material refunds, but no longer select modes.
     public bool CanUpgrade(int kind,CompanionPlayer state)=>TrainingCatalog.BackpackSize(kind) is >0 and var capacity?state.Bag.Length==capacity-12:kind==13&&!Expanded||TrainingTiers.UpgradeTier(kind)==Tier+1;
     public bool Ready(CompanionPlayer s,int kind)=>Active(s)&&Find(s,kind) is int i&&i>=0&&Cooldowns[kind]<=0&&SlotCooldowns[i]<=0;
@@ -114,17 +124,50 @@ public sealed partial class CompanionTraining {
 }
 
 public sealed class TrainingHooks:ModPlayer {
-    bool guarded;int jumpIntent,airTicks;
-    public override void OnHurt(Player.HurtInfo info){if(guarded){guarded=false;if(State.Training.Use(State,1,Player.Center)){if(CompanionNetwork.Client)CompanionNetwork.TrainingSpent(1);else State.Expression.GearUsed(State,1);}}}
-    CompanionPlayer State=>Player.GetModPlayer<CompanionPlayer>();
-    public override void PostUpdate(){if(ReferenceEquals(Player,CompanionNativeUse.Current?.Actor)||ReferenceEquals(Player,CompanionFishing.Current?.Actor))return;var s=State;if(CompanionNetwork.Server&&(!s.NetReady||s.NetLeaving))return;s.Training.Tick(s);
+    CompanionPlayer guarded;int jumpIntent,airTicks;
+    public override void OnHurt(Player.HurtInfo info){
+        if(guarded is not {} s)return;
+        guarded=null;
+        using var scope=s.Focus();
+        if(!s.Training.Use(s,1,Player.Center))return;
+        if(CompanionNetwork.Client)CompanionNetwork.TrainingSpent(1);
+        else s.Expression.GearUsed(s,1);
+    }
+    public override void PostUpdate(){if(ReferenceEquals(Player,CompanionNativeUse.Current?.Actor)||ReferenceEquals(Player,CompanionFishing.Current?.Actor))return;var lead=Player.GetModPlayer<CompanionPlayer>();
+        for(var member=lead;member!=null;member=member.Partner){
+            using var scope=member.Focus();
+            if(!CompanionNetwork.Server||member.NetReady&&!member.NetLeaving)member.Training.Tick(member);
+        }
+        var s=lead.Training.Ready(lead,6)?lead:lead.Partner??lead;
+        using var chosen=s.Focus();
         bool airborne=Player.velocity.Y!=0;
         airTicks=airborne?airTicks+1:0;jumpIntent=airborne&&Player.controlJump?jumpIntent+1:0;
         bool climbing=Player.wingTimeMax>0?airTicks>=30&&jumpIntent>=18&&Player.wingTime<=2:airTicks>=35&&jumpIntent>=30&&Player.velocity.Y*Player.gravDir>=-1;
         if(Player.whoAmI==Main.myPlayer&&!Main.dedServ&&s.Training.Ready(s,6)&&!Player.mount.Active&&climbing&&Player.jump==0){if(s.Training.Use(s,6,Player.Center)){CompanionTraining.ApplyOwner(s,3,0);if(CompanionNetwork.Client)CompanionNetwork.TrainingSpent(6);else s.Expression.GearUsed(s,6);}}
     }
-    public override void PostUpdateMiscEffects(){var s=State;var t=s.Training;if(!t.Active(s))return;if(t.Find(s,3)>=0&&t.ManaDance>0&&t.ManaTarget==0)Player.manaCost*=1-t.Values.ManaSaving/100f;if(t.Find(s,2)>=0&&t.CleanseTime>0&&t.CleanseType>0&&t.CleanseType<Player.buffImmune.Length)Player.buffImmune[t.CleanseType]=true;}
-    public override void ModifyHurt(ref Player.HurtModifiers modifiers){if(Player.whoAmI!=Main.myPlayer||ReferenceEquals(Player,CompanionNativeUse.Current?.Actor))return;modifiers.ModifyHurtInfo+=(ref Player.HurtInfo info)=>{int before=info.Damage;info.Damage=State.Training.Shield(State,info.Damage,false,false);guarded=info.Damage<before;};}
+    public override void PostUpdateMiscEffects(){
+        float saving=0;
+        for(var s=Player.GetModPlayer<CompanionPlayer>();s!=null;s=s.Partner){
+            var t=s.Training;
+            if(!t.Active(s))continue;
+            if(t.Find(s,3)>=0&&t.ManaDance>0&&t.ManaTarget==0)saving=Math.Max(saving,t.Values.ManaSaving/100f);
+            if(t.Find(s,2)>=0&&t.CleanseTime>0&&t.CleanseType>0&&t.CleanseType<Player.buffImmune.Length)Player.buffImmune[t.CleanseType]=true;
+        }
+        Player.manaCost*=1-saving;
+    }
+    public override void ModifyHurt(ref Player.HurtModifiers modifiers){
+        if(Player.whoAmI!=Main.myPlayer||ReferenceEquals(Player,CompanionNativeUse.Current?.Actor))return;
+        modifiers.ModifyHurtInfo+=(ref Player.HurtInfo info)=>{
+            guarded=null;
+            for(var s=Player.GetModPlayer<CompanionPlayer>();s!=null;s=s.Partner){
+                int reduced=s.Training.Shield(s,info.Damage,false,false);
+                if(reduced>=info.Damage)continue;
+                guarded=s;
+                info.Damage=reduced;
+                break;
+            }
+        };
+    }
     // Fishing bait consumption remains native; the basket adds fishing power only.
 }
 

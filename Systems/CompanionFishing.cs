@@ -55,7 +55,7 @@ public sealed class CompanionFishing {
     public bool Approaching {get;private set;}
     public Vector2 MoveTarget {get;private set;}
     internal static bool OwnerFishing(Player p)=>Main.projectile.Any(q=>q.active&&q.owner==p.whoAmI&&q.bobber&&CompanionFishingBobber.Of(q)==null);
-    internal static bool LiquidAllowed(int liquid,Item rod,Item bait,Player p)=>liquid==LiquidID.Water||liquid==LiquidID.Honey||liquid==LiquidID.Lava&&(ItemID.Sets.CanFishInLava[rod.type]||ItemID.Sets.IsLavaBait[bait.type]||CompanionWorkAttributes.Source(p.GetModPlayer<CompanionPlayer>()).accLavaFishing);
+    internal static bool LiquidAllowed(int liquid,Item rod,Item bait,Player p)=>liquid==LiquidID.Water||liquid==LiquidID.Honey||liquid==LiquidID.Lava&&(ItemID.Sets.CanFishInLava[rod.type]||ItemID.Sets.IsLavaBait[bait.type]||CompanionWorkAttributes.Source(p.Palico()).accLavaFishing);
     public bool Gesture=>Active&&gesture>0;
     public float GestureProgress=>gestureMax>0?1-gesture/(float)gestureMax:0;
     Item bait;
@@ -77,7 +77,7 @@ public sealed class CompanionFishing {
         return waitingOverflow.Any(i=>!CompanionPickup.HasRoom(i,s));
     }
     public void Cancel(){sawOwnerFishing=false;if(Active){Bobber.ai[1]=0;if(CompanionNetwork.Server)NetMessage.SendData(MessageID.KillProjectile,-1,-1,null,Bobber.identity,Bobber.owner);Bobber.active=false;}Bobber=null;Approaching=false;idle=age=biteDelay=gesture=0;recast=30;}
-    internal bool BindReplica(Projectile cat,Projectile bobber,int rod){Cat=cat;State=Main.player[CompanionCat.OwnerOf(cat)].GetModPlayer<CompanionPlayer>();Bobber=bobber;if(Rod?.type!=rod)Rod=new Item(rod);Actor.inventory[0]=Rod;Prepare();return CompanionActorSlots.Initialize(Actor);}
+    internal bool BindReplica(Projectile cat,Projectile bobber,int rod){Cat=cat;State=((CompanionCat)cat.ModProjectile).State;Bobber=bobber;if(Rod?.type!=rod)Rod=new Item(rod);Actor.inventory[0]=Rod;Prepare();return CompanionActorSlots.Initialize(Actor);}
     public void Maintain(Player p,CompanionPlayer s,Projectile cat){
         Cat=cat;State=s;
         if(OwnerFishing(p)){sawOwnerFishing=true;ownerFishingAt=Main.GameUpdateCount;}

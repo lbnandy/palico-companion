@@ -7,9 +7,9 @@ namespace PalicoCompanion.Systems;
 // Work, targeting and recovery all use the same bounded area.
 internal static class CompanionStation {
     internal const float Radius=320;
-    internal static Vector2 Origin(Player owner)=>owner.GetModPlayer<CompanionPlayer>().WorkAnchor;
-    internal static Vector2 Velocity(Player owner)=>owner.GetModPlayer<CompanionPlayer>().Stationed?Vector2.Zero:owner.velocity;
-    internal static Vector2 Bottom(Player owner)=>owner.GetModPlayer<CompanionPlayer>() is {Stationed:true} s?s.StationPoint+new Vector2(0,CompanionNavigation.Height/2f):owner.Bottom;
+    internal static Vector2 Origin(Player owner)=>owner.Palico().WorkAnchor;
+    internal static Vector2 Velocity(Player owner)=>owner.Palico().Stationed?Vector2.Zero:owner.velocity;
+    internal static Vector2 Bottom(Player owner)=>owner.Palico() is {Stationed:true} s?s.StationPoint+new Vector2(0,CompanionNavigation.Height/2f):owner.Bottom;
     internal static bool Contains(CompanionPlayer s,Vector2 point)=>!s.Stationed||Vector2.DistanceSquared(s.StationPoint,point)<=Radius*Radius;
     internal static Vector2 Limit(CompanionPlayer s,Vector2 point){
         if(Contains(s,point))return point;

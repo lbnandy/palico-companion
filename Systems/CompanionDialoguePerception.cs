@@ -12,19 +12,19 @@ namespace PalicoCompanion.Systems;
 // other players' inventories, or treats model words as observed events.
 public sealed class CompanionDialoguePerception : ModPlayer {
     int tick;bool initialized,dead,downed;int health,catWeapon;string status;
-    Guid world;
+    Guid world;int observedSlot;
     internal int FocusItem,FocusNpc;
     internal (bool Npc,int Id)[] FocusEntities=Array.Empty<(bool,int)>();
-    internal DialogueMemory Memory=>Player.GetModPlayer<CompanionDialogueMemoryPlayer>().Current;
+    internal DialogueMemory Memory=>Player.GetModPlayer<CompanionDialogueMemoryPlayer>().For(Player.Palico()).Current;
     public override void OnEnterWorld(){initialized=false;tick=FocusItem=FocusNpc=0;FocusEntities=Array.Empty<(bool,int)>();world=Guid.Empty;}
     internal static void Event(CompanionPlayer s,string kind,string detail){
         if(CompanionExpression.IsLocalListener(s)&&ModContent.GetInstance<CompanionDialogueConfig>().Enabled)
-            s.Player.GetModPlayer<CompanionDialogueMemoryPlayer>().Current.Observe(kind,detail);
+            s.Player.GetModPlayer<CompanionDialogueMemoryPlayer>().For(s).Current.Observe(kind,detail);
     }
     public override void PostUpdate(){
         if(Main.dedServ||Main.gameMenu||Player.whoAmI!=Main.myPlayer||!ModContent.GetInstance<CompanionDialogueConfig>().Enabled||++tick%60!=0)return;
         if(world!=Main.ActiveWorldFileData.UniqueId){world=Main.ActiveWorldFileData.UniqueId;initialized=false;FocusItem=FocusNpc=0;FocusEntities=Array.Empty<(bool,int)>();}
-        var s=Player.GetModPlayer<CompanionPlayer>();int equipped=s.Gear.FirstOrDefault()?.type??0;
+        var s=Player.Palico();if(s.Slot!=observedSlot){initialized=false;observedSlot=s.Slot;}int equipped=s.Gear.FirstOrDefault()?.type??0;
         if(initialized){
             if(!dead&&Player.dead){Memory.Observe("ownerDeath","Owner died; cause not observed.");CompanionDialogueExperience.Remember(s,"ownerDeath","Owner died; cause not observed",Player.Center);}
             if(dead&&!Player.dead)Memory.Observe("ownerRespawn","Owner respawned.");

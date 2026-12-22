@@ -137,9 +137,10 @@ public sealed class CompanionConfig : ModConfig {
     [DefaultValue(false)] public bool AdvancedOrders;
 
     public void Apply(CompanionPlayer s) {
+        using var scope=s.Focus();
         Systems.CompanionExclusions.Apply(this,s);
-        if(!Systems.CompanionNetwork.Client)Systems.CompanionEquipment.SetMode(s,AttributeMode==CompanionAttributeMode.Independent);
-        s.Enabled=Enabled&&!s.Stowed;s.Pickup=Pickup;s.Combat=Combat;s.Lighting=Systems.CompanionLighting.Valid((byte)Lighting);s.Bridges=Bridges;s.Ropes=Ropes;s.AutoLogistics=AutoLogistics;Systems.CompanionNetwork.Configure(s);
+        if(s.Slot==0&&!Systems.CompanionNetwork.Client)Systems.CompanionEquipment.SetMode(s,AttributeMode==CompanionAttributeMode.Independent);
+        s.Enabled=Enabled&&!s.Stowed;s.Pickup=Pickup;s.Combat=Combat;s.Lighting=Systems.CompanionLighting.Valid((byte)Lighting);if(s.Slot==0){s.Bridges=Bridges;s.Ropes=Ropes;}s.AutoLogistics=AutoLogistics;Systems.CompanionNetwork.Configure(s);
     }
     bool savingDisplay;
     internal void SelectAttributeMode(CompanionAttributeMode mode) {
@@ -154,6 +155,6 @@ public sealed class CompanionConfig : ModConfig {
     }
     public override void OnChanged() {
         if(!savingDisplay)Systems.CompanionLlmDialogue.Reset();
-        if(!savingDisplay && !Main.gameMenu && Main.LocalPlayer is { active:true } p) Apply(p.GetModPlayer<CompanionPlayer>());
+        if(!savingDisplay && !Main.gameMenu && Main.LocalPlayer is { active:true } p){var lead=p.GetModPlayer<CompanionPlayer>();Apply(lead);if(lead.Partner!=null)Apply(lead.Partner);}
     }
 }

@@ -32,13 +32,13 @@ public sealed class CompanionLlmDialogue : ModSystem {
     internal static void Reset(){session?.Reset();listener=null;fallback=null;wikiUse=null;webUse=null;actions=null;currentInput=null;orderId=0;orderedReply=null;CompanionWebLookup.Clear();CompanionThinking.Clear();}
     internal static bool Available(CompanionPlayer s)=>!Main.gameMenu&&CompanionExpression.IsLocalListener(s)&&
         s.Player.active&&!s.Player.dead&&s.Enabled&&!s.Stowed&&!s.Vitals.Downed&&s.Cat!=null;
-    static DialogueMemory Memory(CompanionPlayer s)=>s.Player.GetModPlayer<CompanionDialogueMemoryPlayer>().Current;
+    static DialogueMemory Memory(CompanionPlayer s)=>s.Player.GetModPlayer<CompanionDialogueMemoryPlayer>().For(s).Current;
     static void Print(CompanionPlayer s,string line,string gameEvent=null,bool guide=false,bool reply=false,DialogueItemReference[] items=null,string annotation=null,string sources=null){
         if(items!=null)CompanionSpeechDisplay.ShowGenerated(s,line,guide,reply,items,annotation,sources);
         else if(reply)CompanionSpeechDisplay.ShowReply(s,line,guide);else CompanionSpeechDisplay.Show(s,line,guide);
         if(gameEvent!=null&&Config.Enabled&&CompanionExpression.ChatEnabled(s))Memory(s).Remember("event",gameEvent,line);
     }
-    internal static void Forget(CompanionPlayer s){s.Player.GetModPlayer<CompanionDialogueMemoryPlayer>().Forget(Main.ActiveWorldFileData.UniqueId);Reset();}
+    internal static void Forget(CompanionPlayer s){s.Player.GetModPlayer<CompanionDialogueMemoryPlayer>().For(s).Forget(Main.ActiveWorldFileData.UniqueId);Reset();}
 
     // Both single-player speech and server-authorized speech arrive here locally.
     // There are no LLM packets, no other players' chat, and no server credentials.
@@ -46,6 +46,7 @@ public sealed class CompanionLlmDialogue : ModSystem {
         if(!CompanionExpression.IsLocalListener(s))return;
         CompanionDialoguePerception.Event(s,key,original);
         if(CompanionSpeechDisplay.ReadingGuide&&CompanionSpeechContext.Event(key) is not ("OwnerHurt" or "Boss"))return;
+        if(session?.Busy==true&&listener!=s)return;
         if(session?.Busy==true&&session.IsAmbient){session.Cancel();fallback=null;}
         bool eligible=SituationalEvent(key);
         if(Config.Enabled&&Config.SituationalLines&&eligible&&Available(s)&&
@@ -66,12 +67,12 @@ public sealed class CompanionLlmDialogue : ModSystem {
         if(string.IsNullOrWhiteSpace(input))return Text("Usage");
         if(input.Trim() is "资料来源" or "参考来源" or "wiki sources")return (CompanionWikiGuide.LastSources+"\n"+CompanionWebLookup.LastSources).Trim() is {Length:>0} sources?sources:Text("NoWikiSources");
         if(input.Length>600)return Text("TooLong");
-        if(session?.Busy==true&&session.IsAmbient){session.Cancel();if(fallback!=null)Print(s,fallback,"authored event");fallback=null;}
+        if(session?.Busy==true&&session.IsAmbient){session.Cancel();if(fallback!=null)Print(listener,fallback,"authored event");fallback=null;}
         if(!Start(s,input,false))return Text("Busy");
         return null;
     }
     static bool Start(CompanionPlayer s,string input,bool ambient,string eventEvidence=null,object gameEvent=null) {
-        if(session==null||orderedReply!=null)return false;
+        if(session==null||orderedReply!=null||session.Busy&&listener!=s)return false;
         session.Bind(Memory(s));
         long now=Environment.TickCount64;
         if(!session.CanStart(ambient,now))return false;
@@ -156,6 +157,7 @@ public sealed class CompanionLlmDialogue : ModSystem {
     }
     public override void PostUpdateEverything() {
         if(session==null||Main.gameMenu)return;
+        using var scope=new CompanionFocus((orderedReply!=null||session.Busy)&&listener!=null?listener.Slot:Main.LocalPlayer.Palico().Slot);
         if(orderedReply!=null){
             if(!OrderOwnerAvailable()){Reset();return;}
             if(Environment.TickCount64-sentAt>15000||!CompanionNetwork.MatchesPending(orderId))
@@ -163,7 +165,7 @@ public sealed class CompanionLlmDialogue : ModSystem {
             return;
         }
         if(!session.Busy){
-            var local=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+            var local=Main.LocalPlayer.Palico();
             if(!Config.Enabled||!Config.RememberConversations||!Available(local)||!CompanionExpression.ChatEnabled(local)||!DialogueClient.Valid(Settings,out _))return;
             session.Bind(Memory(local));
             if(session.StartSummary(Settings,Config.Key,Environment.TickCount64)){
@@ -206,10 +208,10 @@ public sealed class CompanionChatCommand : ModCommand {
     public override void Action(CommandCaller caller,string input,string[] args) {
         if(Main.dedServ||caller.Player.whoAmI!=Main.myPlayer)return;
         string message=string.Join(" ",args);
-        var state=caller.Player.GetModPlayer<CompanionPlayer>();
+        var state=caller.Player.Palico();
         if(message=="/clear") {CompanionLlmDialogue.Forget(state);caller.Reply(CompanionLlmDialogue.Text("Cleared"));return;}
         if(message=="/memory"){
-            var memory=caller.Player.GetModPlayer<CompanionDialogueMemoryPlayer>().Current;
+            var memory=caller.Player.GetModPlayer<CompanionDialogueMemoryPlayer>().For(state).Current;
             caller.Reply(CompanionLlmDialogue.Text("Memory")+" "+(memory.Summary.Length>0?memory.Summary:CompanionLlmDialogue.Text("NoSummary")));
             return;
         }

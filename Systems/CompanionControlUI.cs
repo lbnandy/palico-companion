@@ -53,7 +53,7 @@ public sealed class CompanionControlUI:ModSystem {
                 CenteredButtonText.Draw(Main.spriteBatch,visible,box,Color.White,scale);
             }
             if(Aiming&&!Main.LocalPlayer.mouseInterface) {
-                var s=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+                var s=Main.LocalPlayer.Palico();
                 // Interface layers use UI-scaled coordinates. Match vanilla
                 // DrawMouseOver's world-space conversion before hit testing.
                 var kind=CompanionDirective.Identify(s,WorldPointer(),out _);

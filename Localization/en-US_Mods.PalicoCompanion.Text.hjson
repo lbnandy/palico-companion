@@ -55,6 +55,7 @@ CompanionDirective: {
 	CannotWork: Your Palico cannot work right now
 	TooFar: Target is too far away
 	AlreadyWorking: Already working on this target
+	PartnerWorking: Your other Palico is already working on this
 	CannotChop: This tree cannot be chopped
 	NoItems: No items to collect here
 	BagFull: Palico inventory is full
@@ -293,6 +294,7 @@ TreeAssist: {
 }
 
 Catalog: {
+	PalicoRecruitmentVoucher: Permanently recruits a second Palico. Each Palico has its own gear, inventory and progress.
 	GigaBarrelBomb: Hoists a large barrel and charges nearby ground enemies, dealing {0} damage in an 18×18-tile area; <cooldown>-second cooldown. Before upgrading, base damage rises to 480 in Hardmode. Automatically targets groups or grounded bosses; manual use also targets single enemies. Requires a safe ground route. Airborne use first finds a safe place to land; this can also happen automatically during combat. Cancelled charges do not spend the full cooldown. Does not damage tiles, players or your Palico.
 	HoneyCage: Restores {0} life to you immediately, then another {1} life over 5 seconds. Triggers at 70% life or below when you are missing at least {2} life. <cooldown>-second cooldown. Works during Potion Sickness.
 	GuardShield: Blocks one heavy hit against you, preventing up to {0} damage. <cooldown>-second cooldown. When you are above 70% life, it can instead protect your Palico at 35% life or below, or from a lethal hit. Both uses share a cooldown.
@@ -371,7 +373,7 @@ Guide: {
 		[Two attribute modes]
 		Player-stat inheritance uses bonuses for the weapon's class at the configured ratios. Equipment trigger effects are not copied.
 		Independent equipment uses the Palico's own armor, accessories and set effects, without stacking owner equipment bonuses. Base life and mana follow your permanent upgrades.
-		Switch in Companion abilities. Armor and accessories are kept but inactive in inheritance mode.
+		Click the selected Palico's portrait in the panel or switch in Companion abilities. Armor and accessories are kept but inactive in inheritance mode.
 		Both modes share your regular potion and station buffs by default; turn this off in Companion abilities. Food still needs to be fed to your Palico.
 
 		[Armor and accessories]
@@ -517,6 +519,11 @@ Guide: {
 		'''
 		[Open the panel]
 		Right-click your Palico nearby or click the status card. Click the portrait or name in the panel header to rename or recolor it; open Stats to see current bonuses.
+
+		[Recruit a second Palico]
+		After defeating the Eater of Worlds or Brain of Cthulhu, craft a Palico Recruitment Voucher at the Palico Workbench. See Upgrades & crafting for the recipe.
+		Click a status card or a portrait at the top of the panel to switch Palicoes. The gold outline shows which Palico responds to hotkeys and AI chat.
+		Multiplayer allows one per player unless the host enables two in Palico Abilities.
 
 		[Status card and controls]
 		Hold Alt to drag the status card; reset its position in settings. Bind panel, recall, stow / call out and status-card keys in Controls. Gamepad controls are supported too.

@@ -13,7 +13,7 @@ public sealed class CompanionCommand : ModCommand
     public override string Description=>CompanionText.Get("CompanionCommand.Description");
     public override void Action(CommandCaller caller,string input,string[] args) {
         if(Main.netMode!=NetmodeID.SinglePlayer) {caller.Reply(CompanionText.Get("CompanionCommand.SinglePlayerOnly"));return;}
-        var s=caller.Player.GetModPlayer<CompanionPlayer>();
+        var s=caller.Player.Palico();
         string action=args.Length>0?args[0].ToLowerInvariant():"help";
         switch(action) {
             case "summon": CompanionLife.Follow(s);break;

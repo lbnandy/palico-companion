@@ -46,7 +46,7 @@ public sealed class CompanionIncomingDamage : ModSystem {
         if(CompanionNetwork.Client)return;
         for(int i=catSlots.Count-1;i>=0;i--){
             var p=Main.projectile[catSlots[i]];
-            if(!p.active||p.ModProjectile is not CompanionCat existing||existing.OwnerIndex==cat.OwnerIndex)
+            if(!p.active||p.ModProjectile is not CompanionCat existing||existing.RosterIndex==cat.RosterIndex)
                 catSlots.RemoveAt(i);
         }
         catSlots.Add(cat.Projectile.whoAmI);
@@ -92,7 +92,7 @@ public sealed class CompanionIncomingDamage : ModSystem {
         for(int i=catSlots.Count-1;i>=0;i--){
             var p=Main.projectile[catSlots[i]];
             if(!p.active||p.ModProjectile is not CompanionCat cat){catSlots.RemoveAt(i);continue;}
-            var owner=Main.player[cat.OwnerIndex];var state=owner.GetModPlayer<CompanionPlayer>();
+            var owner=Main.player[cat.OwnerIndex];var state=cat.State;using var focus=state.Focus();
             if(!owner.active||owner.dead||!state.Enabled||state.Stowed||state.Paused||state.Vitals.Downed||state.Vitals.Immunity>0||CompanionNetwork.Server&&(!state.NetReady||state.NetLeaving))continue;
             if(!shot.Colliding(box,p.Hitbox))continue;
             int cooldown=-1;

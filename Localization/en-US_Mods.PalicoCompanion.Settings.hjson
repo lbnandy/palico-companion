@@ -3,7 +3,7 @@ ModeHelp:
 	'''
 	Inherited: use the inheritance percentages below.
 	Independent: use armor and accessory slots for the Palico’s own bonuses.
-	Switching retains equipment. This choice only affects your Palico; the host controls the ability values below.
+	Switching affects only the selected Palico and keeps its equipment. The host sets the shared values below.
 	'''
 EnableRestocking: Enable automatic restocking to adjust these amounts. Saved values are retained.
 EnableBossHealth: Enable boss health scaling to adjust this value. Saved values are retained.

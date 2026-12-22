@@ -93,9 +93,13 @@ public sealed partial class CompanionExpression {
             // Wait for naming to close. Only a line actually shown completes the
             // introduction; its flag follows the character across worlds.
             if((IsLocalListener(s)||CompanionNetwork.Server)&&greeting&&!greeted&&tick>=120&&s.Bonded&&!Main.inFancyUI&&ChatEnabled(s)) {
-                string key=s.Introduced?"Welcome":"FirstMeet";
-                int before=Chats;TrySay(s,cat,key,EmoteID.EmoteHappiness);
-                if(Chats>before){s.Introduced=true;greeted=true;}
+                // One greeting per returning team. A new partner still gets its introduction.
+                if(s.BothOut && s.Introduced && (s.Slot==1 || !s.Other.Introduced))greeted=true;
+                else {
+                    string key=s.Introduced?"Welcome":"FirstMeet";
+                    int before=Chats;TrySay(s,cat,key,EmoteID.EmoteHappiness);
+                    if(Chats>before){s.Introduced=true;greeted=true;}
+                }
             }
             if(tick%30==0){
                 bossNearby=bosses.Tick(this,s,cat,tick);
@@ -188,6 +192,9 @@ public sealed partial class CompanionExpression {
             if(CompanionNetwork.Server)CompanionNetwork.Say(s,lineKey,context);else CompanionLlmDialogue.Present(s,key+variant,line);Chats++;saidLine=true;
             nextEvent[repeatKey]=tick+repeatDelay;
             pacing.Spoken(tick,priority);
+            // Share ambient chatter limits, preserving each companion's own clock.
+            if(s.BothOut && s.Other.Expression is {} other)
+                other.pacing.Spoken(other.tick,priority);
             flavorAt=tick+1800;
             delivered=true;
         }

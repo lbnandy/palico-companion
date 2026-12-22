@@ -14,6 +14,7 @@ public sealed class CompanionSprite : ModSystem {
     internal static Texture2D RiderPoses { get; private set; }
     public static Texture2D Head { get; private set; }
     internal static Texture2D HeadUi { get; private set; }
+    internal static Texture2D HeadSilhouette { get; private set; }
     public static Texture2D Kite { get; private set; }
     internal static Texture2D CartCat { get; private set; }
     internal static Texture2D Cart { get; private set; }
@@ -69,6 +70,12 @@ public sealed class CompanionSprite : ModSystem {
             RiderPoses=ModContent.Request<Texture2D>(Palamute.Art+"RiderPoses",AssetRequestMode.ImmediateLoad).Value;
             Head=ModContent.Request<Texture2D>("PalicoCompanion/Assets/Palico-head",AssetRequestMode.ImmediateLoad).Value;
             HeadUi=DoublePixels(Head);
+            // Reuse the portrait's alpha for both team members, independent of dyes.
+            var mask=new Color[HeadUi.Width*HeadUi.Height];
+            HeadUi.GetData(mask);
+            for(int i=0;i<mask.Length;i++)mask[i]=Color.White*(mask[i].A/255f);
+            HeadSilhouette=new Texture2D(HeadUi.GraphicsDevice,HeadUi.Width,HeadUi.Height);
+            HeadSilhouette.SetData(mask);
             Kite=ModContent.Request<Texture2D>("PalicoCompanion/Assets/FlightKite",AssetRequestMode.ImmediateLoad).Value;
             CartCat=ModContent.Request<Texture2D>("PalicoCompanion/Assets/Palico-cart-cat",AssetRequestMode.ImmediateLoad).Value;
             Cart=ModContent.Request<Texture2D>("PalicoCompanion/Assets/Palico-cart",AssetRequestMode.ImmediateLoad).Value;
@@ -90,6 +97,8 @@ public sealed class CompanionSprite : ModSystem {
     }
     public override void Unload(){
         CompanionBarrelVisual.Unload();
+        if(HeadSilhouette!=null)Main.QueueMainThreadAction(HeadSilhouette.Dispose);
+        HeadSilhouette=null;
         HeadUi=null;Atlas=null;Rider=null;RiderPoses=null;Head=null;Kite=null;CartCat=null;Cart=null;
         foreach(var entry in doubled.Values)Main.QueueMainThreadAction(entry.Texture.Dispose);
         doubled.Clear();

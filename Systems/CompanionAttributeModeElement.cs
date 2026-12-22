@@ -11,6 +11,8 @@ namespace PalicoCompanion.Systems;
 // This row belongs visually to abilities, but uses the local config's own save
 // and preference synchronization. A guest never edits the host's balance file.
 public sealed class CompanionAttributeModeElement : ConfigElement {
+    static CompanionPlayer Selected => Terraria.Main.gameMenu ? null : Terraria.Main.LocalPlayer.Palico();
+    internal static CompanionAttributeMode Mode => Selected?.Mode??ModContent.GetInstance<CompanionConfig>().AttributeMode;
     public override void OnBind(){
         base.OnBind();Height.Set(110,0);
         TextDisplayFunction=()=>Language.GetTextValue("Mods.PalicoCompanion.Settings.PersonalMode");
@@ -22,12 +24,12 @@ public sealed class CompanionAttributeModeElement : ConfigElement {
             ConfigTypography.Apply(button);
             button.OnLeftClick+=(_,_)=>{
                 var config=ModContent.GetInstance<CompanionConfig>();
-                if(config.AttributeMode==mode)return;
-                config.SelectAttributeMode(mode);
+                if(Mode==mode)return;
+                if(Selected is {} s)s.SetAttributeMode(mode);else config.SelectAttributeMode(mode);
                 SoundEngine.PlaySound(SoundID.MenuTick);
             };
             button.OnUpdate+=_=>{
-                bool selected=ModContent.GetInstance<CompanionConfig>().AttributeMode==mode;
+                bool selected=Mode==mode;
                 button.BackgroundColor=selected?new Color(48,85,108):button.IsMouseHovering?UICommon.DefaultUIBlueMouseOver:UICommon.DefaultUIBlue;
                 button.BorderColor=selected?new Color(143,203,207):Color.Black;
             };

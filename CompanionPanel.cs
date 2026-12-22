@@ -42,17 +42,17 @@ public sealed class CompanionPanel : ModSystem
             return 328+ExtraBagWidth+Math.Max(44,Math.Max(labelSpace,headerSpace));
         }
     }
-    static bool IndependentLayout=>CompanionEquipment.Independent(Main.LocalPlayer.GetModPlayer<CompanionPlayer>());
-    internal static int BackpackWidth=>Math.Max(544+ExtraBagWidth,EquipmentSlotLeft+SlotOffset(Math.Max(IndependentLayout?CompanionEquipmentSlots.Visible(Main.LocalPlayer.GetModPlayer<CompanionPlayer>())-1:2,CompanionCrossMod.ArmLayoutAvailable?.Invoke(Main.LocalPlayer.GetModPlayer<CompanionPlayer>())==true?3:2))+SlotSize+16);
+    static bool IndependentLayout=>CompanionEquipment.Independent(Main.LocalPlayer.Palico());
+    internal static int BackpackWidth=>Math.Max(544+ExtraBagWidth,EquipmentSlotLeft+SlotOffset(Math.Max(IndependentLayout?CompanionEquipmentSlots.Visible(Main.LocalPlayer.Palico())-1:2,CompanionCrossMod.ArmLayoutAvailable?.Invoke(Main.LocalPlayer.Palico())==true?3:2))+SlotSize+16);
     const int BackpackHeaderSpacing=10;
     const int BackpackContentTop=140+BackpackHeaderSpacing;
     const int SupplyRowHeight=76;
-    internal static int BagColumns=>Main.LocalPlayer.GetModPlayer<CompanionPlayer>().Bag.Length>36?8:6;
+    internal static int BagColumns=>Main.LocalPlayer.Palico().Bag.Length>36?8:6;
     static int ExtraBagWidth=>SlotOffset(BagColumns-6);
     static int ExtraBagHeight(CompanionPlayer state)=>SlotOffset(Math.Max(0,(state.Bag.Length+BagColumns-1)/BagColumns-4));
     internal float Fit {
         get {
-            var state=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+            var state=Main.LocalPlayer.Palico();
             if(tab!=0||targeting!=0)return 1;
             var buffer=Main.graphics.GraphicsDevice.PresentationParameters;
             return Math.Min(1,Math.Min((buffer.BackBufferWidth/Main.UIScale-8)/BackpackWidth,(buffer.BackBufferHeight/Main.UIScale-8)/PanelHeight(state)));
@@ -64,8 +64,8 @@ public sealed class CompanionPanel : ModSystem
     internal const float SlotScale=.85f;
     internal static int SlotOffset(int index)=>(int)(index*56*SlotScale);
     static int SlotSize=>(int)Math.Ceiling(TextureAssets.InventoryBack.Width()*SlotScale);
-    internal Rectangle HitBounds=>ScreenBounds(Layout(Main.LocalPlayer.GetModPlayer<CompanionPlayer>()).Body);
-    internal bool Covers(Rectangle bounds){var layout=Layout(Main.LocalPlayer.GetModPlayer<CompanionPlayer>());return ScreenBounds(layout.Body).Intersects(bounds)||ScreenBounds(layout.Details).Intersects(bounds)||ScreenBounds(CompanionCrossMod.ArmLayoutBounds?.Invoke()??Rectangle.Empty).Intersects(bounds);}
+    internal Rectangle HitBounds=>ScreenBounds(Layout(Main.LocalPlayer.Palico()).Body);
+    internal bool Covers(Rectangle bounds){var layout=Layout(Main.LocalPlayer.Palico());return ScreenBounds(layout.Body).Intersects(bounds)||ScreenBounds(layout.Details).Intersects(bounds)||ScreenBounds(CompanionCrossMod.ArmLayoutBounds?.Invoke()??Rectangle.Empty).Intersects(bounds);}
     (Rectangle Body,Rectangle Details,bool Inline) Layout(CompanionPlayer state){
         var buffer=Main.graphics.GraphicsDevice.PresentationParameters;
         int screenW=(int)(buffer.BackBufferWidth/(Main.UIScale*Fit)),screenH=(int)(buffer.BackBufferHeight/(Main.UIScale*Fit));
@@ -91,15 +91,15 @@ public sealed class CompanionPanel : ModSystem
     public override void OnWorldLoad() { targeting = 0; dragging = false; previousMouse = true; showStats=false; }
     public override void UpdateUI(GameTime gameTime) {
         if(!Main.gameMenu&&!Main.dedServ){
-            if(inventoryWasOpen&&!Main.playerInventory){Main.LocalPlayer.GetModPlayer<CompanionPlayer>().PanelOpen=false;TrainingPanel.Open=false;targeting=0;dragging=false;}
+            if(inventoryWasOpen&&!Main.playerInventory){Main.LocalPlayer.Palico().PanelOpen=false;TrainingPanel.Open=false;targeting=0;dragging=false;}
             inventoryWasOpen=Main.playerInventory;
-            if(!Main.LocalPlayer.GetModPlayer<CompanionPlayer>().PanelOpen)showStats=false;
+            if(!Main.LocalPlayer.Palico().PanelOpen)showStats=false;
         }
         if(targeting != 0 && !Main.gameMenu) Main.LocalPlayer.mouseInterface = true;
     }
     public override void PostDrawTiles() {
         if(Main.netMode == NetmodeID.Server || Main.gameMenu) return;
-        var order = Main.LocalPlayer.GetModPlayer<CompanionPlayer>().Order;
+        var order = Main.LocalPlayer.Palico().Order;
         if(!order.HasPreview && !order.Active && targeting == 0) return;
         Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
         if(targeting != 0) {
@@ -143,7 +143,7 @@ public sealed class CompanionPanel : ModSystem
     }
     void DrawVanillaInventory(On_Main.orig_DrawInventory orig,Main self) {
         int mx=Main.mouseX,my=Main.mouseY;
-        var state=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+        var state=Main.LocalPlayer.Palico();
         bool covered=CompanionNetwork.BlocksItemUse || state.PanelOpen && Main.netMode!=NetmodeID.Server && (Covers(new Rectangle(mx,my,1,1))||CompanionCrossMod.ArmLayoutBlocks?.Invoke(new Point((int)(mx/Fit),(int)(my/Fit)))==true);
         // Run after vanilla's per-layer zoom reset; keep slot rendering, suppress covered hit tests.
         try {if(covered){Main.mouseX=-10000;Main.mouseY=-10000;}orig(self);}
@@ -182,7 +182,7 @@ public sealed class CompanionPanel : ModSystem
         bool clicked=Main.mouseLeft&&!previousMouse; previousMouse=Main.mouseLeft;
         bool rightClicked=Main.mouseRight&&!previousRight;previousRight=Main.mouseRight;
         if(!CompanionUIFlow.Visible) {dragging=false;return true;}
-        var s=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();if(s.PanelOpen)TrainingPanel.Open=false;
+        var s=Main.LocalPlayer.Palico();if(s.PanelOpen)TrainingPanel.Open=false;
         bool advanced=!CompanionNetwork.Client&&ModContent.GetInstance<CompanionConfig>().AdvancedOrders;
         if(tab==1&&!advanced)tab=0;
         var sb=Main.spriteBatch; var mouse=new Point(Main.mouseX,Main.mouseY);
@@ -237,13 +237,33 @@ public sealed class CompanionPanel : ModSystem
         Box(area,PanelBackground);
         if(area.Contains(mouse))Main.LocalPlayer.mouseInterface=true;
         var portrait=HeaderPortraitPixels(area,Main.UIScale*Fit);
-        CompanionAppearance.DrawPortraitPixels(sb,s,portrait);
+        var lead=s.Lead;
+        var secondPortrait=portrait;
+        secondPortrait.X+=(int)MathF.Round(44*Main.UIScale*Fit);
+        CompanionAppearance.DrawPortraitPixels(sb,lead,portrait);
+        if(lead.Partner is {} partner)
+            CompanionAppearance.DrawPortraitPixels(sb,partner,secondPortrait);
         if(Fit!=1){sb.End();sb.Begin(SpriteSortMode.Deferred,BlendState.AlphaBlend,SamplerState.LinearClamp,null,null,null,Matrix.CreateScale(Fit)*Main.UIScaleMatrix);}
+        if(lead.Partner!=null){
+            for(int slot=0;slot<2;slot++){
+                var member=slot==0?lead:lead.Partner;
+                var hit=new Rectangle(x+12+44*slot,y+3,44,42);
+                CompanionGamepad.Add("palico-"+slot,hit);
+                if(!hit.Contains(mouse))continue;
+                Main.instance.MouseText(member==s?CompanionAppearance.L("AppearanceEntry"):member.CatName+" · "+CompanionStatusBar.State(member));
+                if(clicked&&Main.mouseItem.IsAir&&!CompanionNetwork.Pending){
+                    dragging=false;
+                    if(member==s)CompanionAppearance.Open(s);
+                    else if(member.Select())Terraria.Audio.SoundEngine.PlaySound(Terraria.ID.SoundID.MenuTick);
+                    return true;
+                }
+            }
+        }
         var headerArea=area;
         var guideButton=CompanionPanelHeader.ButtonBounds(headerArea,CompanionButtonLayout.ContentWidth(CompanionText.Get("CompanionPanel.Guide")));
         int statsWidth=CompanionButtonLayout.ContentWidth(Language.GetTextValue("Mods.PalicoCompanion.Attributes.Button"));
         int statsX=guideButton.X-statsWidth-8;
-        int nameX=(int)MathF.Ceiling(portrait.Right/Main.UIScale)+8;
+        int nameX=(int)MathF.Ceiling(portrait.Right/(Main.UIScale*Fit))+8+(lead.Partner==null?0:44);
         var title=new Rectangle(nameX,y+3,statsX-24-CompanionEnvironmentButton.Size-CompanionFishingButton.Size-CompanionCombatButton.Size-nameX,38);
         var namePosition=CompanionPanelHeader.TitlePosition(s.CatName,headerArea);
         Text(s.CatName,nameX,namePosition.Y,Accent,1f,title.Width);
@@ -252,7 +272,8 @@ public sealed class CompanionPanel : ModSystem
         var environmentButton=new Rectangle(nameRight+8,y+8,CompanionEnvironmentButton.Size,CompanionEnvironmentButton.Size);
         var fishingButton=new Rectangle(environmentButton.Right+4,y+8,CompanionFishingButton.Size,CompanionFishingButton.Size);
         var combatButton=new Rectangle(fishingButton.Right+4,y+8,CompanionCombatButton.Size,CompanionCombatButton.Size);
-        var identity=new Rectangle(x+12,y,identityRight-x-12,48);
+        int identityLeft=lead.Partner==null?x+12:nameX;
+        var identity=new Rectangle(identityLeft,y,identityRight-identityLeft,48);
         CompanionGamepad.Add("identity",identity);
         if(identity.Contains(mouse)) {
             Main.instance.MouseText(CompanionAppearance.L("AppearanceEntry"));
@@ -323,12 +344,10 @@ public sealed class CompanionPanel : ModSystem
                     bool favoriteOnly=!canFavorite&&favorite&&!shift&&!Main.mouseRight&&Main.mouseItem.IsAir&&!items[i].IsAir&&!Main.drawingPlayerChat;
                     if(ReferenceEquals(items,s.Gear)&&CompanionEquipment.IsSlot(i)&&!CompanionEquipmentSlots.Unlocked(s,i)&&items[i].IsAir)Main.instance.MouseText(Language.GetTextValue("Mods.PalicoCompanion.Attributes.LockedSlot"));
                     if(favoriteOnly){if(Main.cursorOverride==3)Main.cursorOverride=0;}
-                    else if(CompanionNetwork.Client) {if(clicked&&CompanionNetwork.QuickTrashHeld)CompanionNetwork.Trash(s,items,i);else if(clicked&&shift)CompanionNetwork.Transfer(s,false,i,group);else if(clicked||rightClicked)CompanionNetwork.Click(s,items,i,rightClicked,favorite);}
-                    else if(shift) {
-                        if(clicked&&!items[i].favorited) {
-                            CompanionInventoryOperations.Take(s,items,i).Present(s,true);
-                        }
-                    } else if(CompanionInventoryOperations.Accepts(s,Main.mouseItem,CompanionInventoryOperations.Group(s,items),i)) {
+                    else if(CompanionNetwork.Client&&clicked&&CompanionNetwork.QuickTrashHeld)CompanionNetwork.Trash(s,items,i);
+                    else if(clicked&&shift)s.Take(items,i);
+                    else if(CompanionNetwork.Client) {if(clicked||rightClicked)CompanionNetwork.Click(s,items,i,rightClicked,favorite);}
+                    else if(!shift&&CompanionInventoryOperations.Accepts(s,Main.mouseItem,group,i)) {
                         PickupCredit.Clear(Main.mouseItem);
                         // Share the server's cursor transaction: native BankItem
                         // clears favorites when placing an item into its slot.

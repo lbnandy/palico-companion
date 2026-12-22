@@ -47,7 +47,8 @@ public sealed class CompanionPaladinShield : ModSystem {
             var human=Main.player[i];
             if(!human.active||human==CompanionNativeUse.Current?.Actor||!Allies(owner,human))continue;
             if(human!=victim&&Eligible(human))Consider(new(human,null));
-            if(human.GetModPlayer<CompanionPlayer>().Cat?.ModProjectile is CompanionCat companion&&companion.Weapons!=cat&&Eligible(companion.Weapons))
+            for(var member=human.GetModPlayer<CompanionPlayer>();member!=null;member=member.Partner)
+            if(member.Cat?.ModProjectile is CompanionCat companion&&companion.Weapons!=cat&&Eligible(companion.Weapons))
                 Consider(new(human,companion.Weapons));
         }
         return nearest;
@@ -119,7 +120,8 @@ public sealed class CompanionPaladinShield : ModSystem {
         if(owner>=Main.maxPlayers||damage<0)return;
         if(CompanionNetwork.Client){if(owner==Main.myPlayer&&instance==0&&!Main.LocalPlayer.dead)Take(Main.LocalPlayer,damage);return;}
         if(!CompanionNetwork.Server||sender<0||sender>=Main.maxPlayers)return;
-        var victim=Main.player[sender];var state=Main.player[owner].GetModPlayer<CompanionPlayer>();
+        using var scope=new CompanionFocus((int)(instance&1));
+        var victim=Main.player[sender];var state=Main.player[owner].Palico();
         if(!victim.active||!state.NetReady||state.NetLeaving||state.Cat?.ModProjectile is not CompanionCat cat||cat.NetworkInstance!=instance||instance==0)return;
         var nearest=Find(victim);
         if(nearest?.Cat==cat.Weapons)Take(cat.Weapons,damage);

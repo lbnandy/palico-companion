@@ -17,7 +17,7 @@ public sealed class ConstructionAssist {
         (TileID.Sets.Platforms[item.createTile]||Main.tileRope[item.createTile]);
     public void Cancel(){left=streak=cadence=elapsed=0;type=0;}
     public void Observe(Player p,Point at,int itemType){
-        var s=p.GetModPlayer<CompanionPlayer>();
+        var s=p.Palico();
         if(s.Directive.Active||!s.Enabled||s.Paused||s.EnvironmentPaused||s.Vitals.Downed||!ContentSamples.ItemsByType.TryGetValue(itemType,out var item)||!Supported(item))return;
         bool platform=TileID.Sets.Platforms[item.createTile];
         if(platform?!s.Bridges:!s.Ropes)return;
@@ -65,6 +65,6 @@ public sealed class ConstructionObservation : GlobalTile {
         if(Main.netMode==NetmodeID.Server||CompanionNativeUse.Current!=null||!ConstructionAssist.Supported(item))return;
         var p=Main.LocalPlayer;if(!p.active||p.dead||p.HeldItem.type!=item.type)return;
         if(CompanionNetwork.Client)CompanionNetwork.BuiltAt(i,j,item.type);
-        else p.GetModPlayer<CompanionPlayer>().Construction.Observe(p,new Point(i,j),item.type);
+        else p.Palico().Construction.Observe(p,new Point(i,j),item.type);
     }
 }

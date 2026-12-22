@@ -11,7 +11,7 @@ internal static class CompanionDialogueContext {
         scope="Authoritative event cue; wording may include character reactions. It does not record attack sequences, used weapons or individual contributions."
     };
     internal static object Capture(CompanionPlayer s,string input,KnowledgeAnswer knowledge,bool ambient,object gameEvent,CompanionDialogueActions actions=null){
-        var memory=s.Player.GetModPlayer<CompanionDialogueMemoryPlayer>().Current;
+        var memory=s.Player.GetModPlayer<CompanionDialogueMemoryPlayer>().For(s).Current;
         var scene=JsonNode.Parse(DialogueClient.Data(CompanionDialoguePerception.Snapshot(s,knowledge.Guide))).AsObject();
         // Equipment has one owner and one location. A current held item is not
         // evidence of which weapon was used during a past encounter.

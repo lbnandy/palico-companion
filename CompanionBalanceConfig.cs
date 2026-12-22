@@ -28,6 +28,7 @@ public enum CompanionStrengthPreset {
 
 public sealed class CompanionBalanceConfig : ModConfig {
     public override ConfigScope Mode => ConfigScope.ServerSide;
+    [DefaultValue(false)] public bool AllowTwoPalicoes { get; set; }
 
     // Presentation only: personal mode must never enter the server config.
     [Header("Attributes"),JsonIgnore,ShowDespiteJsonIgnore,CustomModConfigItem(typeof(Systems.CompanionAttributeModeElement))]

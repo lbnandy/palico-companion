@@ -10,11 +10,11 @@ internal static partial class CompanionNetwork {
     internal static void Trash(CompanionPlayer s,Item[] items,int index){
         if(!Client||Pending||CompanionSession.Closing||!s.NetReady||items[index].IsAir||items[index].favorited)return;
         byte group=CompanionInventoryOperations.Group(s,items);
-        var p=Packet(QuickTrash);pending=++sequence;p.Write(pending);p.Write(group);p.Write((ushort)index);ItemIO.Send(items[index],p,true,true);RememberRequest(p);p.Send();
+        var p=Packet(QuickTrash,s);CurrentJournal.pending=++CurrentJournal.sequence;p.Write(CurrentJournal.pending);p.Write(group);p.Write((ushort)index);ItemIO.Send(items[index],p,true,true);RememberRequest(p);p.Send();
     }
     static void ReadTrashResult(BinaryReader r){
         int id=r.ReadInt32();ReadState(r,true,apply:MatchesPending(id));var item=ItemIO.Receive(r,true,true);
-        if(!MatchesPending(id))return;pending=0;request=null;
+        if(!MatchesPending(id))return;CurrentJournal.pending=0;CurrentJournal.request=null;
         if(item.IsAir)return;
         // The server withdraws exactly once; the owner's native trash/shop path
         // supplies its sounds, recoverable trash slot and mod selling hooks.

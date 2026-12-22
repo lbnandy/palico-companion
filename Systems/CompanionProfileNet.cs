@@ -15,7 +15,7 @@ internal readonly record struct CompanionProfile(string Name,bool Bonded,bool St
     }
     internal static CompanionProfile Appearance(CompanionPlayer s)=>
         Main.netMode==NetmodeID.SinglePlayer||s.Player.whoAmI==Main.myPlayer?Capture(s):
-        s.HasNetworkProfile?s.NetworkProfile:new(s.CatName,s.Bonded,s.Stowed);
+        s.Lead.HasNetworkProfile?s.Lead.NetworkProfile:new(s.CatName,s.Bonded,s.Stowed);
     internal void Write(BinaryWriter w) {
         byte[] name=Encoding.UTF8.GetBytes(Name??"");
         if(name.Length>256)name=Encoding.UTF8.GetBytes("呆猫");

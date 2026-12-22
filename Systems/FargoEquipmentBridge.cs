@@ -9,6 +9,8 @@ using FargowiltasSouls.Core.Toggler;
 using FargowiltasSouls.Core.Globals;
 using FargowiltasSouls.Core.Systems;
 using Terraria;
+using Terraria.GameContent;
+using Terraria.Graphics.Renderers;
 using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
 using Mono.Cecil.Cil;
@@ -20,8 +22,9 @@ namespace PalicoCompanion.Systems;
 [ExtendsFromMod("FargowiltasSouls")]
 [JITWhenModsEnabled("FargowiltasSouls")]
 public sealed class FargoEquipmentBridge : ModSystem {
-    Hook dashes,auras;
-    ILHook cooldownBar,accessoryAchievement;
+    Hook dashes,auras,slashSetup,slashOwner;
+    readonly Dictionary<IParticle,Player> slashActors=new(ReferenceEqualityComparer.Instance);
+    ILHook cooldownBar,accessoryAchievement,swordHitbox;
     Action<FargoSoulsPlayer> tickHurtTimer;
     delegate void Aura(NPC npc,float radius,bool reverse,int dust,Color color,int[] buffs);
     public override void Load(){
@@ -37,11 +40,54 @@ public sealed class FargoEquipmentBridge : ModSystem {
         tickHurtTimer=BindHurtTimer();
         auras=new Hook(((Aura)EModeGlobalNPC.Aura).Method,ApplyAura);
         dashes=new Hook(((Action<Player>)DashManager.ManageDashes).Method,ManageDashes);
+        if(Main.dedServ){
+            if(ModContent.TryFind<GlobalItem>("FargowiltasSouls/SwordRework",out var sword)){
+                var hitbox=sword.GetType().GetMethod(nameof(GlobalItem.UseItemHitbox),BindingFlags.Public|BindingFlags.Instance|BindingFlags.DeclaredOnly);
+                if(hitbox!=null)swordHitbox=new ILHook(hitbox,ServerSwordWidth);
+            }
+        }else BindSwordSlashes();
         CompanionCrossMod.InitializeActor+=InitializeActor;
         CompanionCrossMod.BeforeReset+=BeforeReset;
         CompanionCrossMod.UpdateEquipment+=UpdateEquipment;
         CompanionCrossMod.UpdateInheritedStatus+=UpdateInheritedStatus;
     }
+    static void ServerSwordWidth(ILContext il){
+        // Dedicated servers have no item textures. Keep Fargo's scale, swing arc and hit timing.
+        var c=new ILCursor(il);
+        if(!c.TryGotoNext(i=>i.MatchLdsfld(typeof(TextureAssets),nameof(TextureAssets.Item)),
+            i=>i.MatchLdarg(1),i=>i.MatchLdfld<Item>(nameof(Item.type)),i=>i.OpCode==OpCodes.Ldelem_Ref,
+            i=>i.MatchCall(typeof(Utils),nameof(Utils.Width))))return;
+        var original=c.Next;
+        var scaled=il.Instrs[c.Index+5];
+        c.Emit(OpCodes.Ldarg_2);
+        c.EmitDelegate<Func<Player,bool>>(player=>CompanionNativeUse.Current?.Actor==player);
+        c.Emit(OpCodes.Brfalse,original);
+        c.Emit(OpCodes.Ldarg_1);
+        c.EmitDelegate<Func<Item,int>>(item=>CompanionGrip.ItemFrame(item.type).Width);
+        c.Emit(OpCodes.Br,scaled);
+    }
+    void BindSwordSlashes(){
+        var slash=typeof(FargoSoulsPlayer).Assembly.GetType("FargowiltasSouls.Common.Graphics.Particles.ParticleTypes.BroadswordSlashParticle");
+        var setup=slash?.GetMethod("SetTypeInfo",new[]{typeof(Player),typeof(Color),typeof(bool)});
+        var owner=slash?.GetProperty("Owner")?.GetMethod;
+        if(setup?.ReturnType!=typeof(void)||owner?.ReturnType!=typeof(Player)||!typeof(IParticle).IsAssignableFrom(slash))return;
+        slashSetup=new Hook(setup,SetSlashActor);
+        slashOwner=new Hook(owner,GetSlashActor);
+    }
+    // Fargo stores a player index, but the companion only occupies that slot during ItemCheck.
+    // Keep the actual wielder for this particle's lifetime, including its delayed draw.
+    void SetSlashActor(Action<IParticle,Player,Color,bool> orig,IParticle slash,Player player,Color color,bool glow){
+        orig(slash,player,color,glow);
+        if(ReferenceEquals(CompanionNativeUse.Current?.Actor,player))slashActors[slash]=player;
+        else slashActors.Remove(slash); // A pooled slash can be reused by a human.
+    }
+    Player GetSlashActor(Func<IParticle,Player> orig,IParticle slash)=>
+        slashActors.TryGetValue(slash,out var actor)?actor:orig(slash);
+    public override void PostUpdateEverything(){
+        foreach(var slash in slashActors.Keys)
+            if(slash.ShouldBeRemovedFromRenderer)slashActors.Remove(slash);
+    }
+    public override void OnWorldUnload()=>slashActors.Clear();
     static ILHook PlayerOnly(MethodInfo method)=>new(method,il=>{
         var cursor=new ILCursor(il);
         var start=cursor.Next;
@@ -50,6 +96,10 @@ public sealed class FargoEquipmentBridge : ModSystem {
         cursor.Emit(OpCodes.Ret);
     });
     public override void Unload(){
+        swordHitbox?.Dispose();swordHitbox=null;
+        slashOwner?.Dispose();slashOwner=null;
+        slashSetup?.Dispose();slashSetup=null;
+        slashActors.Clear();
         accessoryAchievement?.Dispose();accessoryAchievement=null;
         auras?.Dispose();auras=null;
         cooldownBar?.Dispose();cooldownBar=null;

@@ -85,7 +85,7 @@ public static class SafeConstruction
         }else WorldGen.PlaceTile(x, y, tileType, mute: true, forced: false, plr: player.whoAmI, style: material.placeStyle);
         Tile placed = Main.tile[x, y];
         if (!placed.HasTile || placed.TileType != tileType) return CompanionText.Message("SafeConstruction.NoSupport");
-        CompanionConsumption.Consume(player.GetModPlayer<CompanionPlayer>(),material);
+        CompanionConsumption.Consume(player.Palico(),material);
         if(CompanionNetwork.Server)NetMessage.SendTileSquare(-1,x-1,y-1,3,3);
         // Native torch/platform/rope placement uses Dig, including CustomPlace.
         // Send presentation separately: replaying placement would run tile hooks twice.

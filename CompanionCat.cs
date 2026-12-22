@@ -57,10 +57,19 @@ public sealed class CompanionCat : ModProjectile
     internal ulong NetworkInstance;
     // Network owner 255 is the server. The human companion bond is separate.
     public int OwnerIndex=>Main.netMode!=NetmodeID.SinglePlayer?(int)Projectile.ai[0]:Projectile.owner;
+    internal int Slot => Projectile.ai[2]==1f ? 1 : 0;
+    internal int RosterIndex => OwnerIndex + Slot*CompanionRoster.Stride;
+    internal CompanionPlayer State {
+        get {
+            var lead=Main.player[OwnerIndex].GetModPlayer<CompanionPlayer>();
+            return Slot==1 ? lead.EnsurePartner() : lead;
+        }
+    }
     internal static int OwnerOf(Projectile cat)=>cat.ModProjectile is CompanionCat c?c.OwnerIndex:cat.owner;
     readonly CompanionReplica replica=new();
     int networkTool;float networkToolProgress;Vector2 networkToolAim;
     public override void SendExtraAI(System.IO.BinaryWriter w){
+        using var focus=new CompanionFocus(Slot);
         w.Write(NetworkInstance);
         w.Write(Projectile.direction);w.Write(Animation.SpriteFrame);w.Write(Navigation.Riding||Kite.Active);
         w.Write(Weapons.Actor.direction);w.Write(Weapons.Actor.itemAnimation);w.Write(Weapons.Actor.itemAnimationMax);w.Write(Weapons.Actor.itemRotation);w.Write((byte)((Weapons.Actor.channel?1:0)|(Weapons.Actor.controlUseItem?2:0)|(groundRider?4:0)));w.Write((byte)Weapons.HeldGearSlot);
@@ -68,7 +77,7 @@ public sealed class CompanionCat : ModProjectile
         w.Write(count);for(int i=0;i<Weapons.Actor.buffType.Length;i++)if(Weapons.Actor.buffType[i]>0&&Weapons.Actor.buffTime[i]>0){w.Write(Weapons.Actor.buffType[i]);w.Write(Weapons.Actor.buffTime[i]);}
         Vector2 offset=Weapons.Actor.itemLocation-Weapons.Actor.Center;w.Write(offset.X);w.Write(offset.Y);
         w.Write(Weapons.Aim.X);w.Write(Weapons.Aim.Y);
-        var s=Main.player[OwnerIndex].GetModPlayer<CompanionPlayer>();bool mine=s.Mining.SwingTicks>0;
+        var s=State;bool mine=s.Mining.SwingTicks>0;
         w.Write(Catching.SwingTicks>0?Catching.Tool.type:mine?s.Mining.SwingItemType:s.Trees.SwingTicks>0?s.Trees.SwingItemType:0);
         w.Write(Catching.SwingTicks>0?1-Catching.SwingTicks/(float)Catching.Duration:mine?1-s.Mining.SwingTicks/(float)s.Mining.SwingDuration:s.Trees.SwingTicks>0?1-s.Trees.SwingTicks/(float)s.Trees.SwingDuration:0);
         var aim=Catching.SwingTicks>0?Catching.Target:mine?s.Mining.SwingTarget:s.Trees.Target;w.Write(aim.X);w.Write(aim.Y);
@@ -78,6 +87,7 @@ public sealed class CompanionCat : ModProjectile
         var combatTarget=targeting.VisibleTarget;w.Write((short)(combatTarget?.whoAmI??-1));w.Write(combatTarget?.type??0);
     }
     public override void ReceiveExtraAI(System.IO.BinaryReader r){
+        using var focus=new CompanionFocus(Slot);
         ulong previousInstance=NetworkInstance,instance=r.ReadUInt64();if(CompanionNetwork.Client)NetworkInstance=instance;
         NetworkReceives++;Projectile.direction=r.ReadInt32();networkFrame=r.ReadInt32();networkFlying=r.ReadBoolean();
         int itemDirection=r.ReadInt32(),itemAnimation=r.ReadInt32(),itemMax=r.ReadInt32();float itemRotation=r.ReadSingle();byte input=r.ReadByte();bool channel=(input&1)!=0,useItem=(input&2)!=0;int heldGearSlot=r.ReadByte();
@@ -107,13 +117,17 @@ public sealed class CompanionCat : ModProjectile
     public readonly CompanionLighting Light=new();
     public override void OnSpawn(Terraria.DataStructures.IEntitySource source){
         if(CompanionNetwork.Server&&Projectile.owner!=255){
+            // NewProjectile only initializes ai[] for the local owner.
+            // Server-spawned companions start with a human owner, so bind both
+            // parts of the identity before the first network update.
             int owner=Projectile.owner;Projectile.ai[0]=owner;
+            Projectile.ai[2]=CompanionFocus.Slot;
             if(Main.projectileIdentity[owner,Projectile.identity]==Projectile.whoAmI)Main.projectileIdentity[owner,Projectile.identity]=-1;
             Projectile.owner=255;Main.projectileIdentity[255,Projectile.identity]=Projectile.whoAmI;
         }
         CompanionIncomingDamage.Register(this);
-        if(CompanionNetwork.Server)NetworkInstance=CompanionRoster.Next();
-        var state=Main.player[OwnerIndex].GetModPlayer<CompanionPlayer>();
+        if(CompanionNetwork.Server)NetworkInstance=CompanionRoster.Next(Slot);
+        var state=State;
         if(!CompanionNetwork.Server&&!state.Vitals.Downed)CompanionTransitEffects.At(Projectile.Center);
     }
     public static bool ShowWorldHealth(CompanionVitals v)=>!v.Downed&&v.Health>0&&v.Health<v.MaxHealth;
@@ -130,17 +144,20 @@ public sealed class CompanionCat : ModProjectile
     public override bool? CanDamage()=>false;
     public override bool ShouldUpdatePosition()=>!CompanionNetwork.Client;
     public override void OnKill(int timeLeft){
+        using var focus=new CompanionFocus(Slot);
         CompanionIncomingDamage.Remove(this);
         Weapons.ReleaseActorSlot();Fishing.Cancel();Supplies.Cancel();if(CompanionNetwork.Server)NetMessage.SendData(MessageID.KillProjectile,-1,-1,null,Projectile.identity,Projectile.owner);
     }
     public override bool? CanCutTiles()=>false;
     public override bool TileCollideStyle(ref int width,ref int height,ref bool fallThrough,ref Vector2 hitboxCenterFrac) {
-        var owner=Main.player[OwnerIndex];var state=owner.GetModPlayer<CompanionPlayer>();
+        using var focus=new CompanionFocus(Slot);
+        var owner=Main.player[OwnerIndex];var state=State;
         fallThrough=!Barrel.Active&&!state.Paused&&!state.Vitals.Downed&&Navigation.DropThrough;
         return true;
     }
     public override void AI() {
-        Player owner=Main.player[OwnerIndex]; var state=owner.GetModPlayer<CompanionPlayer>();
+        using var focus=new CompanionFocus(Slot);
+        Player owner=Main.player[OwnerIndex]; var state=State;
         if(CompanionNetwork.Client){
             tick++;Projectile.timeLeft=60;Projectile.tileCollide=false;Projectile.netUpdate=false;
             if(replica.Ready){var pose=replica.Advance(Main.GameUpdateCount);Projectile.position=pose.Position;Projectile.velocity=pose.Velocity;Projectile.direction=pose.Direction;
@@ -304,7 +321,7 @@ public sealed class CompanionCat : ModProjectile
             else if(airborneTarget!=null){SuspendTransientWork(state);state.Mining.Tick(owner,Projectile.Center,false,true);}
             targetItem=-1;
             var airTarget=airborneTarget??FindThreat(owner);
-            Weapons.Tick(owner,state,Projectile,airTarget,state.AttacksEnabled&&(CompanionWeapons.SummonWeapon(airWeapon)||CompanionCombatReach.CanUse(airWeapon,Projectile,airTarget)),allowSupport:true,allowSummons:state.AttacksEnabled);
+            Weapons.Tick(owner,state,Projectile,airTarget,state.AttacksEnabled&&(CompanionWeapons.SummonWeapon(airWeapon)||CompanionCombatReach.CanUse(airWeapon,Projectile,airTarget,turnToAttack:true)),allowSupport:true,allowSummons:state.AttacksEnabled);
             animationThreat=airTarget!=null;attackThrust=!CompanionNativeUse.SwingArm(Weapons.Actor.HeldItem);
             attackVisualTicks=Weapons.Actor.itemAnimation;attackVisualDuration=Math.Max(1,Weapons.Actor.itemAnimationMax);
             if(CompanionWeapons.Support(airWeapon)&&Weapons.Busy)attackFacing=Weapons.Aim;
@@ -333,7 +350,7 @@ public sealed class CompanionCat : ModProjectile
             attackFacing=npc.Center;
         }
         Item activeWeapon=CompanionWeapons.Active(state.Gear);
-        Weapons.Tick(owner,state,Projectile,target,state.AttacksEnabled&&(CompanionWeapons.SummonWeapon(activeWeapon)||CompanionCombatReach.CanUse(activeWeapon,Projectile,target)),allowSupport:true,allowSummons:state.AttacksEnabled);
+        Weapons.Tick(owner,state,Projectile,target,state.AttacksEnabled&&(CompanionWeapons.SummonWeapon(activeWeapon)||CompanionCombatReach.CanUse(activeWeapon,Projectile,target,turnToAttack:true)),allowSupport:true,allowSummons:state.AttacksEnabled);
         if(CompanionWeapons.Support(activeWeapon)&&Weapons.Busy)attackFacing=Weapons.Aim;
         attackThrust=!CompanionNativeUse.SwingArm(Weapons.Actor.HeldItem);
         attackVisualTicks=Weapons.Actor.itemAnimation;attackVisualDuration=Math.Max(1,Weapons.Actor.itemAnimationMax);
@@ -384,8 +401,9 @@ public sealed class CompanionCat : ModProjectile
         Move(goal,owner,state,threat&&state.AttacksEnabled);
     }
     public override void PostAI() {
+        using var focus=new CompanionFocus(Slot);
         if(!Projectile.active)return;
-        var owner=Main.player[OwnerIndex];var s=owner.GetModPlayer<CompanionPlayer>();
+        var owner=Main.player[OwnerIndex];var s=State;
         Diving.Update(Projectile,s.Paused,s.Vitals.Downed);
         face.Update(s.Vitals.Health,s.Vitals.Downed,(int)Projectile.ai[1]);
         if(CompanionNetwork.Client){
@@ -436,7 +454,7 @@ public sealed class CompanionCat : ModProjectile
         if(CompanionNetwork.Server){PendingPresentation|=sendMotion||Projectile.netUpdate;Projectile.netUpdate=false;}
     }
     NPC FindThreat(Player owner) {
-        var state=owner.GetModPlayer<CompanionPlayer>();
+        var state=State;
         bool working=state.Directive.Active||state.Construction.Active||state.Digging.Active||state.Mining.Active||state.Trees.Active||state.Garden.Active||state.Order.Active||state.Storage.Active||targetItem>=0;
         var previous=targeting.VisibleTarget;
         var target=targeting.Select(owner,Projectile.Center,working);
@@ -504,7 +522,8 @@ public sealed class CompanionCat : ModProjectile
         }
     }
     public override bool PreDraw(ref Color lightColor) {
-        var state=Main.player[OwnerIndex].GetModPlayer<CompanionPlayer>();
+        using var focus=new CompanionFocus(Slot);
+        var state=State;
         if(CompanionRestVisual.Hidden(state.Vitals))return false;
         Kite.Draw(this);
         using var dyeScope=new CompanionDye.Scope(Projectile);

@@ -193,9 +193,9 @@ public sealed partial class CompanionNativeUse {
         }
         lastActorPosition=Actor.position;lastActorVelocity=Actor.velocity;
     }
-    public static int MinionLimit(Player owner)=>owner.GetModPlayer<CompanionPlayer>().Cat!=null?owner.GetModPlayer<CompanionPlayer>().Equipment.Minions:Math.Max(0,owner.maxMinions);
-    public static int SentryLimit(Player owner)=>owner.GetModPlayer<CompanionPlayer>().Cat!=null?owner.GetModPlayer<CompanionPlayer>().Equipment.Sentries:Math.Max(0,owner.maxTurrets);
-    public static bool Summoning(Item item)=>item.shoot>ProjectileID.None&&ContentSamples.ProjectilesByType.TryGetValue(item.shoot,out var p)&&p.minion;
+    public static int MinionLimit(Player owner)=>owner.Palico().Cat!=null?owner.Palico().Equipment.Minions:Math.Max(0,owner.maxMinions);
+    public static int SentryLimit(Player owner)=>owner.Palico().Cat!=null?owner.Palico().Equipment.Sentries:Math.Max(0,owner.maxTurrets);
+    public static bool Summoning(Item item)=>CompanionCombatReach.Sample(item)?.minion==true&&!CompanionCrossMod.HeldMinions.Contains(item.shoot);
     // Range chooses tactics, not arm animation. Projectile-emitting swords
     // still use vanilla's overhead swing; guns, staffs, yoyos and rapiers do not.
     internal static bool SwingArm(Item item)=>item.useStyle==ItemUseStyleID.Swing;
@@ -383,6 +383,14 @@ public sealed partial class CompanionNativeUse {
         // Consumption mutates mapped Items. Never copy cloned counts back.
     }
     static readonly Item Empty=new();
+    // The public PickAmmo also evaluates weapon damage and knockback. Those hooks
+    // can change attack speed, so leave them to ItemCheck and use its ammo step
+    // directly for trajectory queries, including native and modded conversions.
+    delegate void AmmoPicker(Player player,Item weapon,ref int projectile,ref float speed,ref bool canShoot,
+        ref int damage,ref float knockback,out int ammoId,bool dontConsume);
+    static readonly AmmoPicker PickAmmo=typeof(Player).GetMethod(nameof(Player.PickAmmo),BindingFlags.Instance|BindingFlags.NonPublic)!
+        .CreateDelegate<AmmoPicker>();
+
     internal bool PreviewShot(Item weapon,out int projectile,out float speed){
         projectile=weapon.shoot;speed=weapon.shootSpeed;
         if(weapon.useAmmo<=0){
@@ -394,7 +402,11 @@ public sealed partial class CompanionNativeUse {
         if(!initialized||State==null||!Present)return false;
         MapBag(State,weapon);
         using var scope=new Scope(this,trackHealing:false);
-        if(!Actor.PickAmmo(weapon,out projectile,out speed,out _,out _,out _,dontConsume:true))return false;
+        bool canShoot=false;
+        int damage=weapon.damage;
+        float knockback=weapon.knockBack;
+        PickAmmo(Actor,weapon,ref projectile,ref speed,ref canShoot,ref damage,ref knockback,out _,dontConsume:true);
+        if(!canShoot){projectile=ProjectileID.None;return false;}
         // Account for conversions made inside Shoot without firing a preview shot.
         CompanionCrossMod.PreviewAmmo?.Invoke(weapon,Actor,ref projectile,ref speed);
         return true;
@@ -618,7 +630,7 @@ public sealed class CompanionOwnedShot : GlobalProjectile {
         if(Context!=null){if(Context.Cat is {active:true}&&Context.Cat.ModProjectile is CompanionCat live&&live.NetworkInstance==CatInstance)return;Context=null;}
         foreach(var cat in Main.projectile)
         if(cat.active&&cat.ModProjectile is CompanionCat c&&c.OwnerIndex==BondOwner&&c.NetworkInstance==CatInstance){
-            var owner=Main.player[BondOwner];Context=c.Weapons;Context.ReceiveInput(inputTime,(input&1)!=0,(input&2)!=0);c.Weapons.BindReplica(owner,owner.GetModPlayer<CompanionPlayer>(),cat);return;
+            var owner=Main.player[BondOwner];Context=c.Weapons;Context.ReceiveInput(inputTime,(input&1)!=0,(input&2)!=0);c.Weapons.BindReplica(owner,c.State,cat);return;
         }
     }
     internal bool Waiting(Projectile p){
@@ -746,6 +758,10 @@ public sealed class CompanionNativeHooks : ModSystem {
     }
     static Rectangle ItemFrame(On_Player.orig_GetItemDrawFrame orig,Player player,int type)=>Main.dedServ&&(CompanionNativeUse.Current?.Actor==player||CompanionFishing.Current?.Actor==player)?CompanionGrip.ItemFrame(type):orig(player,type);
     internal static void SendNative(On_NetMessage.orig_SendData orig,int msg,int remote,int ignore,Terraria.Localization.NetworkText text,int n,float n2,float n3,float n4,int n5,int n6,int n7){
+        // NewProjectile sends a spawn packet even when OnSpawn rejected a
+        // client-side copy. Don't let it reappear on the server as a player shot.
+        if(msg==MessageID.SyncProjectile&&CompanionNetwork.Client&&(uint)n<Main.maxProjectiles&&
+            !Main.projectile[n].active&&CompanionOwnedShot.Of(Main.projectile[n])!=null)return;
         // Suppress the borrowed actor's player packets, not another mod's real
         // player updates triggered synchronously during ItemCheck/projectile AI.
         var actor=CompanionNativeUse.Current?.Actor??CompanionFishing.Current?.Actor;

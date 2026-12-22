@@ -19,11 +19,15 @@ public sealed class CompanionCombatBehavior:ModPlayer {
     void Report(NPC npc){
         if(CompanionNetwork.Server||Player.whoAmI!=Main.myPlayer||CompanionNativeUse.Current!=null||CompanionFishing.Current!=null)return;
         var state=Player.GetModPlayer<CompanionPlayer>();
-        if(!Ready(state)||npc is not {active:true}||!npc.CanBeChasedBy())return;
+        if((!Ready(state)&&(state.Partner==null||!Ready(state.Partner)))||npc is not {active:true}||!npc.CanBeChasedBy())return;
         var epoch=npc.GetGlobalNPC<CompanionNpcEpoch>();
         if(npc==reported&&ReferenceEquals(epoch,reportedEpoch)&&Main.GameUpdateCount-reportedAt<15)return;
         reported=npc;reportedEpoch=epoch;reportedAt=Main.GameUpdateCount;
-        if(CompanionNetwork.Client)CompanionNetwork.CombatContact(npc);else Engage(state,npc);
+        for(var member=state;member!=null;member=member.Partner){
+            if(!Ready(member))continue;
+            using var scope=member.Focus();
+            if(CompanionNetwork.Client)CompanionNetwork.CombatContact(npc);else Engage(member,npc);
+        }
     }
     static bool Ready(CompanionPlayer s)=>s.CooperativeCombat&&s.Combat&&s.Enabled&&!s.Stowed&&!s.Paused&&!s.Vitals.Downed&&s.Player.active&&!s.Player.dead&&!s.NetLeaving;
     internal static void Engage(CompanionPlayer s,NPC npc){
@@ -63,7 +67,7 @@ public sealed class CompanionAttackSource:GlobalProjectile {
 internal static partial class CompanionNetwork {
     const byte CombatContactRequest=48;
     internal static void CombatContact(NPC npc){
-        var s=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+        var s=Main.LocalPlayer.Palico();
         if(!Client||!s.NetReady||CompanionSession.Closing)return;
         var p=Packet(CombatContactRequest);p.Write((short)npc.whoAmI);p.Write(npc.type);p.Send();
     }

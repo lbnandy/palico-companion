@@ -16,7 +16,7 @@ internal static class CompanionInventoryKnowledge {
     }
     internal static bool Requested(string query)=>CompanionGameKnowledge.Has(query,
         "背包","包里","包中","带了什么","带着什么","有什么材料","弹药","药品","补给","inventory","backpack","carrying","ammo","ammunition","potions","supplies");
-    internal static int Count(Player owner,int type)=>CompanionSupplySlots.Carried(owner.GetModPlayer<CompanionPlayer>()).Where(i=>!i.IsAir&&i.type==type).Sum(i=>i.stack);
+    internal static int Count(Player owner,int type)=>CompanionSupplySlots.Carried(owner.Palico()).Where(i=>!i.IsAir&&i.type==type).Sum(i=>i.stack);
     internal static object Read(CompanionPlayer state)=>new{
         owner=Items(state.Player.inventory.Take(58).ToArray()),companion=Items(state.Bag),
         companionSupplies=new{ammo=Items(state.SupplySlots.Take(CompanionSupplySlots.AmmoCount).ToArray()),healing=Items(new[]{state.SupplySlots[CompanionSupplySlots.Healing]}),mana=Items(new[]{state.SupplySlots[CompanionSupplySlots.Mana]})},

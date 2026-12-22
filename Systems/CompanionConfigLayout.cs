@@ -155,7 +155,7 @@ public sealed class CompanionConfigLayout : ModSystem {
             // Multiplayer values belong to the whole server, including players
             // using the other mode. Only personal single-player settings disappear.
             bool visible=Main.netMode==Terraria.ID.NetmodeID.MultiplayerClient ||
-                ModContent.GetInstance<CompanionConfig>().AttributeMode==CompanionAttributeMode.Inherited;
+                CompanionAttributeModeElement.Mode==CompanionAttributeMode.Inherited;
             if(previous==visible)return;
             previous=visible;
             items.Clear();

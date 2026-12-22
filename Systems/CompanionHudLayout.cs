@@ -21,7 +21,7 @@ public sealed class CompanionHudLayout : ModSystem {
         get {
             var viewport=Main.graphics.GraphicsDevice.PresentationParameters;
             return new Vector2(Math.Max(0,viewport.BackBufferWidth/Main.UIScale-288*Scale-16),
-                Math.Max(0,viewport.BackBufferHeight/Main.UIScale-126*Scale-16));
+                Math.Max(0,viewport.BackBufferHeight/Main.UIScale-(Main.LocalPlayer.GetModPlayer<CompanionPlayer>().Partner==null?126:256)*Scale-16));
         }
     }
     static float Unit(float value)=>float.IsFinite(value)?Math.Clamp(value,0,1):0;

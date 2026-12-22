@@ -13,7 +13,7 @@ public sealed class CompanionPetting:ModPlayer {
         .GetMethod("ItemCheck_ApplyHoldStyle_Inner",BindingFlags.Instance|BindingFlags.NonPublic)!
         .CreateDelegate<Action<Player,float,Item,Rectangle>>();
     static readonly Item empty=new();
-    CompanionPlayer State=>Player.GetModPlayer<CompanionPlayer>();
+    CompanionPlayer State=>Player.Palico();
     CompanionCat Cat=>State.Cat?.ModProjectile as CompanionCat;
     int side;
     bool buttonHeld,continuous;

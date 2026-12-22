@@ -54,6 +54,7 @@ UI: {
 	EnvironmentPaused: Automatic environment changes paused
 	EnvironmentResumed: Automatic environment changes resumed
 	NameEmpty: Enter a name to continue
+	PartnerName: Pip
 	DefaultName: Kit
 	DyeSlot: Dye
 	DyeHint: Dyes your Palico and status-card portrait; adjust clothing and kite dye settings separately
@@ -71,6 +72,8 @@ UI: {
 	HudCombat: Fighting
 	HudDelivering: Delivering
 	HudHint: Open Palico inventory
+	HudSelected: Selected for hotkeys and AI chat
+	HudSwitch: Click to select this Palico and open its inventory
 	Stowed: Resting away; belongings retained
 	CallOut: Call out
 	RecallAction: Recall
@@ -81,14 +84,14 @@ UI: {
 	AppearanceName: Name
 	AppearanceLater: Later
 	AppearanceStart: Let's go
-	AppearanceTitle: Name and color
+	AppearanceTitle: Name, color and attribute mode
 	AppearanceReset: Reset color
 	AppearanceCancel: Cancel
 	AppearanceConfirm: Confirm
 	AppearanceHue: Hue
 	AppearanceSaturation: Saturation
 	AppearanceLightness: Lightness
-	AppearanceEntry: Name and color
+	AppearanceEntry: Name, color and attribute mode
 	GardenWalking: Walking to blooming herb
 	GardenWorking: Harvesting and replanting
 	GardenDone: Harvested and replanted with one seed.
@@ -176,6 +179,10 @@ CoinChoices: {
 
 Configs: {
 	CompanionBalanceConfig: {
+		AllowTwoPalicoes: {
+			Label: Allow two Palicoes per player in multiplayer
+			Tooltip: When disabled, calling out one Palico sends the other home. Single player always allows two.
+		}
 		DisplayName: Companion abilities
 
 		Headers: {
@@ -1485,6 +1492,12 @@ TrainingNames: {
 }
 
 Items: {
+	PalicoRecruitmentVoucher: {
+		Unlock: After defeating the Eater of Worlds or Brain of Cthulhu
+		DisplayName: Palico Recruitment Voucher
+		Tooltip: "Recruit a second Palico permanently\nSwitch between Palicoes using their portraits in the Palico panel"
+	}
+
 	PalamuteSaddle: {
 		DisplayName: Palamute Saddle
 		Tooltip:

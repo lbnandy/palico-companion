@@ -20,7 +20,7 @@ public sealed class TrainingPanel:ModSystem {
     internal bool CompareTiers=>compareTiers;
     readonly GuideBackdrop backdrop=new();
     internal void DrawBackdrop(SpriteBatch batch,Rectangle bounds)=>backdrop.Draw(batch,bounds);
-    static readonly int[] UpgradeEntries=[13,21,14,15,22,TrainingCatalog.Backpack,TrainingCatalog.ReinforcedBackpack,19];
+    static readonly int[] UpgradeEntries=[13,21,14,15,22,TrainingCatalog.Backpack,TrainingCatalog.ReinforcedBackpack,TrainingCatalog.Voucher,19];
     internal static int UpgradeEntry(int kind)=>13+Array.IndexOf(UpgradeEntries,kind);
     const int MountAndVanityTab=4;
     static readonly (string label,int first,int end)[] Categories=[
@@ -37,7 +37,7 @@ public sealed class TrainingPanel:ModSystem {
     UIScrollbar bodyScroll;bool scrollDragging;float scrollOffset;
     static readonly string[] TopicKeys=["TrainingPanel.Progress", "TrainingPanel.Meet", "TrainingPanel.Combat", "TrainingPanel.Mining", "TrainingPanel.Exploring", "TrainingPanel.Fishing", "TrainingPanel.Storage", "TrainingPanel.Equipment", "TrainingPanel.Multiplayer"];
     static string Topic(int index)=>CompanionText.Get(TopicKeys[index]);
-    internal static void OpenGuide(){Open=true;Main.LocalPlayer.GetModPlayer<CompanionPlayer>().PanelOpen=false;Main.playerInventory=true;}
+    internal static void OpenGuide(){Open=true;Main.LocalPlayer.Palico().PanelOpen=false;Main.playerInventory=true;}
     // Main.screenWidth is already zoomed inside a UI layer; use the backbuffer
     // so both hit-testing and rendering divide by UI scale exactly once.
     static Vector2 ViewSize=>new(Main.graphics.GraphicsDevice.PresentationParameters.BackBufferWidth/Main.UIScale,Main.graphics.GraphicsDevice.PresentationParameters.BackBufferHeight/Main.UIScale);
@@ -58,7 +58,7 @@ public sealed class TrainingPanel:ModSystem {
     public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers){int i=layers.FindIndex(l=>l.Name=="Vanilla: Mouse Text");if(i>=0)layers.Insert(i,new LegacyGameInterfaceLayer("PalicoCompanion: Guide",Draw,InterfaceScaleType.UI));}
     internal bool Draw(){bool click=Main.mouseLeft&&!previous;previous=Main.mouseLeft;if(!Main.playerInventory)Open=false;if(!Open||!CompanionUIFlow.Visible){dragging=false;return true;}
         using var navigation=CompanionGamepad.Begin("guide",Fit);
-        var s=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+        var s=Main.LocalPlayer.Palico();
         var pointer=new Vector2(Main.mouseX,Main.mouseY);
         if(!Main.mouseLeft)dragging=false;
         if(dragging)position=pointer-dragOffset;
@@ -212,7 +212,7 @@ public sealed class TrainingGuide:ModPlayer {
     internal void UsedBench()=>seen|=3;
     public override void SaveData(TagCompound tag)=>tag["seen"]=seen;
     public override void LoadData(TagCompound tag)=>seen=tag.GetInt("seen");
-    public override void PostUpdate(){if(Player.whoAmI!=Main.myPlayer||Main.dedServ||Main.gameMenu||ReferenceEquals(Player,CompanionNativeUse.Current?.Actor))return;if(++timer%300!=0||!ModContent.GetInstance<CompanionConfig>().TrainingHints)return;var s=Player.GetModPlayer<CompanionPlayer>();if(timer<quietUntil)return;if(s.Training.Tier>=1)seen|=128;if(s.Training.Tier>=4)seen|=256;if(s.Training.Expanded)seen|=8;if(s.Training.Tier>=2)seen|=16;if(s.Training.Tier>=3)seen|=32;if(s.Training.Slots.Any(i=>!i.IsAir))seen|=5;if(!s.Bonded||!s.Enabled||s.Stowed||Player.dead||s.Vitals.Downed||CompanionThreat.WorkDanger(Player,Player.Center))return;
+    public override void PostUpdate(){if(Player.whoAmI!=Main.myPlayer||Main.dedServ||Main.gameMenu||ReferenceEquals(Player,CompanionNativeUse.Current?.Actor))return;if(++timer%300!=0||!ModContent.GetInstance<CompanionConfig>().TrainingHints)return;var s=Player.Palico();if(timer<quietUntil)return;if(s.Training.Tier>=1)seen|=128;if(s.Training.Tier>=4)seen|=256;if(s.Training.Expanded)seen|=8;if(s.Training.Tier>=2)seen|=16;if(s.Training.Tier>=3)seen|=32;if(s.Training.Slots.Any(i=>!i.IsAir))seen|=5;if(!s.Bonded||!s.Enabled||s.Stowed||Player.dead||s.Vitals.Downed||CompanionThreat.WorkDanger(Player,Player.Center))return;
         bool Has(int type)=>Player.inventory.Any(i=>!i.IsAir&&i.type==type);
         string line=null,context="";int bit=0;
         if((seen&1)==0){bit=1;line="Workbench";}

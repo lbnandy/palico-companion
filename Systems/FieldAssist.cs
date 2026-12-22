@@ -22,7 +22,7 @@ public sealed class FieldAssist
     readonly MiningCadence miningClock=new();
     private string world = "";
     private Item miningTool;
-    int ReachBonus=>16*Main.player[owner].GetModPlayer<CompanionPlayer>().Training.MiningReach;
+    int ReachBonus=>16*Main.player[owner].Palico().Training.MiningReach;
     readonly Queue<Point> pending = new();
     public int Completed { get; private set; }
     public int Planned { get; private set; }
@@ -35,6 +35,10 @@ public sealed class FieldAssist
     public Vector2 SwingTarget { get; private set; }
     public void UpdateVisual() { if(SwingTicks>0)SwingTicks--; }
 
+    // A swing belongs to its miner. Automatic work also respects a vein
+    // explicitly assigned to the other cat.
+    internal bool Busy(Point cell,bool manual=false)=>Active&&
+        (Tile==cell||OwnerRequested&&!manual&&pending.Contains(cell));
 
     public string Request(Player player, Vector2 mouseWorld, bool vein = false, Item observedTool = null, bool terrain = false, int veinLimit = 12, bool ownerRequested = false)
     {
@@ -49,31 +53,58 @@ public sealed class FieldAssist
             return Status = Terrain?CompanionText.Message("FieldAssist.NotSolid"):CompanionText.Message("FieldAssist.NotOre");
         originalType = Main.tile[Tile.X, Tile.Y].TileType;
         if(!CompanionExclusions.Mine(player,Tile))return Status=CompanionText.Message("FieldAssist.Excluded");
+        var other=player.Palico().Other?.Mining;
+        if(other?.Busy(Tile,ownerRequested)==true)return Status=CompanionText.Message("CompanionDirective.PartnerWorking");
         owner = player.whoAmI; world = Main.ActiveWorldFileData.UniqueId.ToString();
         // Keep the actual tool, not a cloned item or a remembered power value.
         // Re-select each tick; removal falls back to the companion's basic pick.
         miningTool=MiningTools.Best(player);
         string error = Validate(player);
         if (error != null) return Status = error;
-        pending.Clear();Completed=0;Planned=1;
+        pending.Clear();Completed=0;
+        HashSet<Point> veinCells=null;
         if(vein&&!Terrain) {
-            // Snapshot at most twelve connected, same-type ore cells; never chase newly exposed ore.
-            var seen=new HashSet<Point>{Tile};var search=new Queue<Point>();search.Enqueue(Tile);
-            while(search.Count>0 && seen.Count<veinLimit) {
+            // Take a bounded snapshot; never chase newly exposed ore.
+            veinCells=new(){Tile};var search=new Queue<Point>();search.Enqueue(Tile);
+            while(search.Count>0 && veinCells.Count<veinLimit) {
                 var cell=search.Dequeue();
                 foreach(var offset in new[]{new Point(-1,0),new Point(1,0),new Point(0,-1),new Point(0,1)}) {
                     var next=new Point(cell.X+offset.X,cell.Y+offset.Y);
-                    if(seen.Count>=veinLimit)break;
-                    if(!WorldGen.InWorld(next.X,next.Y,10)||seen.Contains(next))continue;
+                    if(veinCells.Count>=veinLimit)break;
+                    if(!WorldGen.InWorld(next.X,next.Y,10)||veinCells.Contains(next))continue;
                     var tile=Main.tile[next.X,next.Y];
                     if(!tile.HasTile||tile.TileType!=originalType||!MiningTools.InRange(player,miningTool,next,true))continue;
-                    seen.Add(next);search.Enqueue(next);pending.Enqueue(next);
+                    veinCells.Add(next);search.Enqueue(next);pending.Enqueue(next);
                 }
             }
-            Planned=1+pending.Count;
         }
+        if(other is {Active:true})DivideWork(other,veinCells??new(){Tile});
+        Planned=1+pending.Count;
         Active = true; elapsed = cadence = approachRetry = blockedTicks = 0;MoveTarget=player.Center;
         return Status = Terrain?CompanionText.Message("FieldAssist.StayNearby"):$"Mining requested: {Planned} ore tiles; stay nearby";
+    }
+
+    // Preserve both current tiles and each queue's surface-first order. Only
+    // divide the intersection, never add a tile outside either miner's reach.
+    void DivideWork(FieldAssist other,HashSet<Point> mine) {
+        mine.Remove(other.Tile);
+        int shared=0;
+        foreach(var cell in other.pending)if(cell!=Tile&&mine.Contains(cell))shared++;
+        int keep=(shared+1)/2;
+        if(OwnerRequested!=other.OwnerRequested)keep=other.OwnerRequested?shared:0;
+        for(int i=other.pending.Count;i>0;i--){
+            var cell=other.pending.Dequeue();
+            if(mine.Contains(cell)){
+                if(cell==Tile||keep==0){other.Planned--;continue;}
+                keep--;
+                mine.Remove(cell);
+            }
+            other.pending.Enqueue(cell);
+        }
+        for(int i=pending.Count;i>0;i--){
+            var cell=pending.Dequeue();
+            if(mine.Contains(cell))pending.Enqueue(cell);
+        }
     }
 
     public string Cancel() { Active = false;pending.Clear();SwingTicks=0; return Status = $"Mining cancelled; {Completed}/{Planned} mined, drops retained"; }
@@ -136,7 +167,7 @@ public sealed class FieldAssist
         MiningObservation.CompanionHit=true;
         try {using(CompanionTileActions.Begin())player.PickTile(Tile.X, Tile.Y, miningTool.pick);miningClock.Commit();}
         finally {MiningObservation.CompanionHit=false;}
-        TrainingWorkFeedback.Trigger(player.GetModPlayer<CompanionPlayer>(),9);
+        TrainingWorkFeedback.Trigger(player.Palico(),9);
         if(CompanionNetwork.Server)NetMessage.SendTileSquare(-1,Tile.X,Tile.Y,1);
         Terraria.Tile result = Main.tile[Tile.X, Tile.Y];
         if (!result.HasTile) {
@@ -146,7 +177,7 @@ public sealed class FieldAssist
             }
             Completed++;
             if(!Terrain&&pending.Count==0) {
-                var state=player.GetModPlayer<CompanionPlayer>();
+                var state=player.Palico();
                 state.Expression.Say(state,state.Cat,"Ore",Terraria.GameContent.UI.EmoteID.EmoteHappiness);
             }
             if(pending.Count==0){Active=false;Status=$"Mining complete: {Completed}/{Planned}; normal drops retained";}
@@ -179,9 +210,10 @@ public sealed class FieldAssist
         return best<float.MaxValue;
     }
 
-    public bool CanReachSurface(Vector2 from)
+    public bool CanReachSurface(Vector2 from)=>CanReachSurface(Tile,from);
+    internal static bool CanReachSurface(Point tile,Vector2 from)
     {
-        float left=Tile.X*16,top=Tile.Y*16;
+        float left=tile.X*16,top=tile.Y*16;
         // Use exposed face midpoints. A ray to the center (or a radial offset)
         // incorrectly clips neighboring floor blocks when approaching diagonally.
         return (from.Y<top && Reachability.Clear(from,new Vector2(left+8,top-1))) ||
@@ -196,14 +228,14 @@ public sealed class FieldAssist
     {
         if (Main.netMode == NetmodeID.MultiplayerClient || player == null || !player.active || player.dead || player.whoAmI != owner)
             return "Mining stopped: owner unavailable or multiplayer";
-        if(!OwnerRequested&&player.GetModPlayer<CompanionPlayer>().EnvironmentPaused)return CompanionText.MessageFull("Mods.PalicoCompanion.UI.EnvironmentPaused");
+        if(!OwnerRequested&&player.Palico().EnvironmentPaused)return CompanionText.MessageFull("Mods.PalicoCompanion.UI.EnvironmentPaused");
         if (Main.ActiveWorldFileData.UniqueId.ToString() != world) return "Mining stopped: world changed";
         if (!HasTool(player,miningTool)) return "Mining stopped: working tool changed";
         if (!MiningTools.InRange(player,miningTool,Tile,!Terrain)) return CompanionText.Message("FieldAssist.OutOfReach");
         if(!VanillaMiningSelector.CanDamage(player,Tile,miningTool))return CompanionText.Message("FieldAssist.CannotMine");
         int x = Tile.X, y = Tile.Y;
         if(Terrain) {
-            var state=player.GetModPlayer<CompanionPlayer>();
+            var state=player.Palico();
             if(!state.Digging.Active)return CompanionText.Message("FieldAssist.DirectionChanged");
             if(!VanillaMiningSelector.CanDamage(player,Tile,miningTool))return CompanionText.Message("FieldAssist.CannotMine");
 

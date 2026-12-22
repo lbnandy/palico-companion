@@ -96,7 +96,7 @@ public sealed class CompanionSpeechDisplay : ModSystem {
 
     public override void PostUpdateEverything(){
         if(Main.dedServ||message.timeLeft<=0)return;
-        var owner=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+        var owner=(anchor?.ModProjectile as CompanionCat)?.State??Main.LocalPlayer.Palico();
         if(Main.gameMenu||!ModContent.GetInstance<CompanionConfig>().Chatter||!owner.Enabled||owner.Stowed){Clear();return;}
         if(Mode is CompanionSpeechMode.Chat or CompanionSpeechMode.Both||Mode==CompanionSpeechMode.Automatic&&reply)WriteChat();
         if(!HasAnchor(owner)){
@@ -132,7 +132,7 @@ public sealed class CompanionSpeechDisplay : ModSystem {
     bool Present(out Vector2 at){
         at=default;
         if(message.timeLeft<=0||Main.gameMenu||!ModContent.GetInstance<CompanionConfig>().Chatter)return false;
-        var owner=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+        var owner=(anchor?.ModProjectile as CompanionCat)?.State??Main.LocalPlayer.Palico();
         if(!owner.Enabled||owner.Stowed)return false;
         if(Mode is CompanionSpeechMode.Chat or CompanionSpeechMode.Both||Mode==CompanionSpeechMode.Automatic&&reply)WriteChat();
         if(!HasAnchor(owner)){

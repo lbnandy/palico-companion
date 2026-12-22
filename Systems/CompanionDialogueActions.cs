@@ -64,9 +64,10 @@ internal sealed class CompanionDialogueActions {
         }
         bool Matches(string name)=>target==null||string.Equals(name,target,StringComparison.OrdinalIgnoreCase);
         void Pick(Point cell,int type,int distance){found=new(CompanionControlOp.Direct,(int)kind,cell,type);best=distance;}
+        var other=owner.Other;
         if(kind==DirectiveKind.Collect){
             foreach(var item in Main.item){
-                if(!item.active||item.IsAir||!Matches(item.Name))continue;
+                if(!item.active||item.IsAir||other?.Directive.Selects(item)==true||!Matches(item.Name))continue;
                 var cell=item.Center.ToTileCoordinates();
                 if(Candidate(cell,out int d)&&CompanionPickup.CanCollect(item,owner.Player,owner,false))Pick(cell,target==null?-1:item.type,d);
             }
@@ -77,8 +78,8 @@ internal sealed class CompanionDialogueActions {
             if(!Candidate(cell,out int d)||!WorldGen.InWorld(x,y,10))continue;
             var tile=Main.tile[cell];
             switch(kind){
-                case DirectiveKind.Mine when tile.HasTile&&FieldAssist.AllowedOre(tile.TileType):
-                case DirectiveKind.Tree when tile.HasTile&&TreeAssist.Mature(cell,out int top)&&!TreeAssist.Protected(owner.Player,cell,top):
+                case DirectiveKind.Mine when tile.HasTile&&FieldAssist.AllowedOre(tile.TileType)&&other?.Mining.Busy(cell,true)!=true:
+                case DirectiveKind.Tree when tile.HasTile&&other?.Trees.Targets(cell)!=true&&TreeAssist.Mature(cell,out int top)&&!TreeAssist.Protected(owner.Player,cell,top):
                     if(target==null||Matches(Lang.GetMapObjectName(Terraria.Map.MapHelper.TileToLookup(tile.TileType,0))))
                         Pick(cell,tile.TileType,d);
                     break;

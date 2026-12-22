@@ -96,7 +96,7 @@ internal static class CompanionCombatReach {
     internal static Vector2 Stand(Item item,Projectile cat,NPC target,bool cautious=false) {
         var owner=Main.player[CompanionCat.OwnerOf(cat)];
         var anchor=CompanionStation.Origin(owner);
-        var state=owner.GetModPlayer<CompanionPlayer>();
+        var state=owner.Palico();
         var companion=cat.ModProjectile as CompanionCat;
         if(companion!=null)companion.tactics.Approaching=companion.tactics.FollowingOwner=false;
         Vector2 follow=CompanionNavigation.FollowGoal(owner,cat.Center);
@@ -198,7 +198,7 @@ internal static class CompanionCombatReach {
     // Reuse body clearance and native damage geometry. Prefer a short escape
     // when both the combat point and the owner's feet are unsafe.
     internal static Vector2 SafeGoal(Projectile cat,Player owner,Vector2 preferred){
-        var state=owner.GetModPlayer<CompanionPlayer>();
+        var state=owner.Palico();
         preferred=CompanionStation.Limit(state,preferred);
         if(Safe(cat,preferred))return preferred;
         if(Safe(cat,cat.Center))return cat.Center;
@@ -244,7 +244,22 @@ internal static class CompanionCombatReach {
         var surface=target.Hitbox.ClosestPointInRect(hand);
         return surface+(target.Center-surface).SafeNormalize(Vector2.UnitX)*4;
     }
-    internal static bool CanUse(Item item,Projectile cat,NPC target)=>target!=null&&
-        Microsoft.Xna.Framework.Vector2.DistanceSquared(CompanionSprite.Hand(cat),target.Hitbox.ClosestPointInRect(CompanionSprite.Hand(cat)))<=MathF.Pow(EffectiveRange(item,cat,target),2)&&
-        CompanionWeaponAim.CanReach(item,(cat.ModProjectile as CompanionCat)?.Weapons,cat.Center,target);
+    internal static bool CanUse(Item item,Projectile cat,NPC target,bool turnToAttack=false){
+        if(target==null)return false;
+        var hand=CompanionSprite.Hand(cat);
+        float reachSquared=MathF.Pow(EffectiveRange(item,cat,target),2);
+        var use=(cat.ModProjectile as CompanionCat)?.Weapons;
+        if(Vector2.DistanceSquared(hand,target.Hitbox.ClosestPointInRect(hand))<=reachSquared)
+            return CompanionWeaponAim.CanReach(item,use,cat.Center,target);
+        // Backing away can leave a short contact weapon on the far side of
+        // the body. Only commit the turn when it makes the attack possible.
+        if(!turnToAttack||use?.Busy==true||!CloseCombat(item))return false;
+        int facing=CompanionCat.Facing(cat.Center,target.Center,cat.direction);
+        if(facing==cat.direction)return false;
+        hand.X=2*cat.Center.X-hand.X;
+        if(Vector2.DistanceSquared(hand,target.Hitbox.ClosestPointInRect(hand))>reachSquared||
+            !CompanionWeaponAim.CanReach(item,use,cat.Center,target))return false;
+        cat.direction=facing;
+        return true;
+    }
 }

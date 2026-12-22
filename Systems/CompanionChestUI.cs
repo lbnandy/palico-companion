@@ -37,7 +37,7 @@ public sealed class CompanionChestUI:ModSystem {
     internal bool Draw(){
         Drawn=false;
         var chest=OpenChest;if(chest==null)return DrawExternal();if(CompanionUIFlow.Covers(Bounds))return true;
-        var p=Main.LocalPlayer;var s=p.GetModPlayer<CompanionPlayer>();bool linked=Linked(s,chest);
+        var p=Main.LocalPlayer;var s=p.Palico();bool linked=Linked(s,chest);
         var r=Bounds;bool hover=r.Contains(Main.mouseX,Main.mouseY)&&!PlayerInput.IgnoreMouseInterface;
         DrawIcon(r,linked,hover);
         Drawn=true;
@@ -55,7 +55,7 @@ public sealed class CompanionChestUI:ModSystem {
     }
     bool DrawExternal(){
         if(CompanionCrossMod.Storage?.Open(out var access,out var permission,out var r)!=true||CompanionUIFlow.Covers(r))return true;
-        var p=Main.LocalPlayer;var s=p.GetModPlayer<CompanionPlayer>();bool linked=s.Chests.Allows(permission.X,permission.Y);
+        var p=Main.LocalPlayer;var s=p.Palico();bool linked=s.Chests.Allows(permission.X,permission.Y);
         bool hover=r.Contains(Main.mouseX,Main.mouseY)&&!PlayerInput.IgnoreMouseInterface;
         DrawIcon(r,linked,hover);Drawn=true;if(!hover)return true;p.mouseInterface=true;
         Main.instance.MouseText(CompanionText.Get(linked?"Storage.Allowed":"Storage.Allow"));
@@ -75,7 +75,7 @@ public sealed class CompanionChestUI:ModSystem {
         batch.Begin(SpriteSortMode.Immediate,BlendState.AlphaBlend,SamplerState.LinearClamp,null,null,null,Matrix.Identity);
         var source=CompanionStatusBar.PortraitSource;
         var icon=CompanionStatusBar.FitPortraitPixels(new Rectangle(r.X+5,r.Y+5,r.Width-10,r.Height-10),Main.UIScale);
-        try {CompanionDye.Portrait(batch,Main.LocalPlayer.GetModPlayer<CompanionPlayer>(),icon,source,allowed||hover?Color.White:new Color(185,190,206));}
+        try {CompanionDye.Portrait(batch,Main.LocalPlayer.Palico(),icon,source,allowed||hover?Color.White:new Color(185,190,206));}
         finally {batch.End();batch.Begin(SpriteSortMode.Deferred,BlendState.AlphaBlend,SamplerState.LinearClamp,null,null,null,Main.UIScaleMatrix);}
     }
 }

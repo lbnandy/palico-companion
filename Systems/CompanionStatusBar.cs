@@ -18,26 +18,36 @@ public static class CompanionStatusBar {
     // Retain the HUD blue, sharing the backpack's native panel opacity.
     internal static readonly Color Background=CompanionPanelStyle.Tint(new Color(46,60,110));
     internal static readonly Color HoverBackground=CompanionPanelStyle.Tint(new Color(55,73,129));
-    public static bool Visible=>!Main.gameMenu&&!Main.inFancyUI&&!Main.mapFullscreen&&!Main.playerInventory&&!Main.LocalPlayer.GetModPlayer<CompanionPlayer>().PanelOpen&&
+    public static bool Visible=>!Main.gameMenu&&!Main.inFancyUI&&!Main.mapFullscreen&&!Main.playerInventory&&!Main.LocalPlayer.GetModPlayer<CompanionPlayer>().Selected.PanelOpen&&
         Main.netMode!=Terraria.ID.NetmodeID.Server&&ModContent.GetInstance<CompanionConfig>().CompanionHud&&ModContent.GetInstance<CompanionConfig>().Enabled;
     public static Rectangle Bounds(Player player){
         int last=-1;for(int i=0;i<player.buffType.Length;i++)if(player.buffType[i]>0)last=i;
         // Main.GUIHotbarDrawInner anchors slot 1 at 20 UI pixels.
-        var s=player.GetModPlayer<CompanionPlayer>();
-        int height=TrainingHud.HasEquipment(s)?126:76;
-        return CompanionHudLayout.Place(new Rectangle(20,80+50*Math.Max(1,last/11+1),244,height));
+        var s=player.Palico();
+        var card=CompanionHudLayout.Place(new Rectangle(20,80+50*Math.Max(1,last/11+1),244,Height(s)));
+        if(s.Slot==1)card.Y+=Height(s.Lead)+4;
+        return card;
     }
+    static int Height(CompanionPlayer s)=>TrainingHud.HasEquipment(s)?126:76;
     internal static Rectangle HitBounds(Player player){
+        var lead=player.GetModPlayer<CompanionPlayer>();
+        using var scope=lead.Focus();
         var r=Bounds(player);float scale=CompanionHudLayout.Scale;
+        if(lead.Partner!=null)r.Height+=Height(lead.Partner)+4;
         return new Rectangle((int)MathF.Round(r.X*scale),(int)MathF.Round(r.Y*scale),(int)MathF.Round(r.Width*scale),(int)MathF.Round(r.Height*scale));
     }
     public static bool BlocksInput {
         get {
             if(CompanionHudLayout.Capturing)return true;
             if(!Visible)return false;
-            var s=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();var card=Bounds(s.Player);
+            var lead=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
             var mouse=new Point((int)(PlayerInput.MouseInfo.X/(Main.UIScale*CompanionHudLayout.Scale)),(int)(PlayerInput.MouseInfo.Y/(Main.UIScale*CompanionHudLayout.Scale)));
-            return card.Contains(mouse)||CompanionFoodDisplay.Active(s)&&CompanionFoodDisplay.HudBounds(card).Contains(mouse);
+            for(var s=lead;s!=null;s=s.Partner){
+                using var scope=s.Focus();
+                var card=Bounds(s.Player);
+                if(card.Contains(mouse)||CompanionFoodDisplay.Active(s)&&CompanionFoodDisplay.HudBounds(card).Contains(mouse))return true;
+            }
+            return false;
         }
     }
     public static string State(CompanionPlayer s){
@@ -56,14 +66,20 @@ public static class CompanionStatusBar {
     }
     public static void Draw(CompanionPlayer s){
         float scale=CompanionHudLayout.Scale;
-        if(scale==1){DrawCard(s);return;}
+        if(scale==1){DrawCards(s.Lead);return;}
         var batch=Main.spriteBatch;int mouseX=Main.mouseX,mouseY=Main.mouseY;
         batch.End();batch.Begin(SpriteSortMode.Deferred,BlendState.AlphaBlend,SamplerState.LinearClamp,null,null,null,Matrix.CreateScale(scale)*Main.UIScaleMatrix);
-        try{Main.mouseX=(int)(mouseX/scale);Main.mouseY=(int)(mouseY/scale);DrawCard(s);}
+        try{Main.mouseX=(int)(mouseX/scale);Main.mouseY=(int)(mouseY/scale);DrawCards(s.Lead);}
         finally{Main.mouseX=mouseX;Main.mouseY=mouseY;batch.End();batch.Begin(SpriteSortMode.Deferred,BlendState.AlphaBlend,SamplerState.LinearClamp,null,null,null,Main.UIScaleMatrix);}
     }
-    static void DrawCard(CompanionPlayer s){
+    static void DrawCards(CompanionPlayer lead){
         bool clicked=Main.mouseLeft&&!previousLeft&&!CompanionHudLayout.Capturing;previousLeft=Main.mouseLeft;
+        for(var member=lead;member!=null;member=member.Partner){
+            using var scope=member.Focus();
+            DrawCard(member,clicked);
+        }
+    }
+    static void DrawCard(CompanionPlayer s,bool clicked){
         if(!Visible||CompanionSprite.Atlas==null)return;
         Rectangle r=Bounds(s.Player);bool hover=r.Contains(Main.mouseX,Main.mouseY);
         panel.Left.Set(r.X,0);panel.Top.Set(r.Y,0);panel.Width.Set(r.Width,0);panel.Height.Set(r.Height,0);
@@ -81,10 +97,12 @@ public static class CompanionStatusBar {
             s.Player.mouseInterface=true;
             string hint=skillHint??(CompanionText.Get("CompanionStatusBar.Vitals",s.CatName,s.Vitals.Health,s.Vitals.MaxHealth,s.Vitals.Mana,s.Vitals.MaxMana)
                 +(s.Cat?.ModProjectile is CompanionCat kiteCat&&kiteCat.Kite.Active?"\n"+CompanionKite.Text("Help"):"")
-                +(s.Vitals.FoodTime>0?"\n"+CompanionFeeding.Status(s):"")+"\n"+CompanionLife.L("HudHint")
+                +(s.Vitals.FoodTime>0?"\n"+CompanionFeeding.Status(s):"")
+                +(s.HighlightPortrait?"\n"+CompanionLife.L("HudSelected"):"")
+                +"\n"+CompanionLife.L(s.Other!=null&&!s.HighlightPortrait?"HudSwitch":"HudHint")
                 +(s.EnvironmentPaused?"\n"+CompanionLife.L("EnvironmentPaused"):""));
             Main.instance.MouseText(hint+"\n"+CompanionLife.L("HudMoveHint"));
-            if(clicked){
+            if(clicked&&s.Select()){
                 int skill=TrainingHud.HitSkill(s,r);
                 if(skill>=0)CompanionControl.Request(s,CompanionControlOp.Skill,skill);
                 else if(skillHint==null)CompanionUIFlow.Toggle(s);
@@ -120,7 +138,7 @@ public static class CompanionStatusBar {
         // for the transparent source margin to retain the visible left edge.
         var source=PortraitSource;
         float width=44*scale,height=width*source.Height/source.Width;
-        return new Rectangle(TrainingHud.LeftEdge(p.GetModPlayer<CompanionPlayer>(),scale,offset)+(int)MathF.Round(4*scale-width/source.Width),
+        return new Rectangle(TrainingHud.LeftEdge(p.Palico(),scale,offset)+(int)MathF.Round(4*scale-width/source.Width),
             (int)MathF.Round((r.Y+38)*scale+offset.Y-height/2f),(int)MathF.Round(width),(int)MathF.Round(height));
     }
     // Keep health-bar geometry on physical pixels. Portraits and skill slots
@@ -130,7 +148,12 @@ public static class CompanionStatusBar {
         try {
             pixelBatch??=new SpriteBatch(Main.graphics.GraphicsDevice);
             pixelBatch.Begin(SpriteSortMode.Immediate,BlendState.AlphaBlend,SamplerState.PointClamp,null,null,null,Matrix.Identity);
-            try {DrawPixels(pixelBatch,Main.LocalPlayer.GetModPlayer<CompanionPlayer>(),Main.UIScale*CompanionHudLayout.Scale,Vector2.Zero);}
+            try {
+                for(var member=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();member!=null;member=member.Partner){
+                    using var scope=member.Focus();
+                    DrawPixels(pixelBatch,member,Main.UIScale*CompanionHudLayout.Scale,Vector2.Zero);
+                }
+            }
             finally {pixelBatch.End();}
             pixelLayerFailed=false;
         } catch(Exception error) {
@@ -153,7 +176,7 @@ public static class CompanionStatusBar {
         var portrait=PortraitPixels(s.Player,scale,offset);
         batch.End();
         batch.Begin(SpriteSortMode.Immediate,BlendState.AlphaBlend,SamplerState.LinearClamp,null,null,null,Matrix.Identity);
-        try {CompanionDye.Portrait(batch,s,portrait,PortraitSource,s.Stowed?Color.Gray:Color.White);}
+        try {CompanionAppearance.DrawPortrait(batch,s,portrait,s.Stowed?Color.Gray:Color.White);}
         finally {batch.End();batch.Begin(SpriteSortMode.Immediate,BlendState.AlphaBlend,SamplerState.PointClamp,null,null,null,Matrix.Identity);}
         var bar=BarPixels(s.Player,scale,offset);
         // Match the visual weight of the native skill slots at 80% inventory

@@ -26,19 +26,19 @@ internal sealed class HarvestBasket : IDisposable {
 public sealed class HarvestBasketOwners:ModSystem {
     public override void Load(){On_Player.ItemCheck+=Use;On_MessageBuffer.GetData+=Message;}
     public override void Unload(){On_Player.ItemCheck-=Use;On_MessageBuffer.GetData-=Message;}
-    internal static bool Eligible(CompanionPlayer s)=>s.Training.Active(s)&&s.Training.Work(10);
     static void Use(On_Player.orig_ItemCheck orig,Player p){
-        var s=p.GetModPlayer<CompanionPlayer>();
-        if(Main.netMode==NetmodeID.SinglePlayer&&p.whoAmI==Main.myPlayer&&CompanionNativeUse.Current==null&&Eligible(s)){using(new HarvestBasket(s))orig(p);}else orig(p);
+        if(Main.netMode==NetmodeID.SinglePlayer&&p.whoAmI==Main.myPlayer&&CompanionNativeUse.Current==null&&
+            CompanionTraining.WorkProvider(p,10) is {} s){using(new HarvestBasket(s))orig(p);}
+        else orig(p);
     }
     static void Message(On_MessageBuffer.orig_GetData orig,MessageBuffer buffer,int start,int length,out int messageType){
         // Merely establish attribution around Terraria's unchanged validation,
         // tile destruction and drop generation. Failed/effect-only hits drop nothing.
         if(CompanionNetwork.Server&&length>=9&&buffer.whoAmI>=0&&buffer.whoAmI<Main.maxPlayers&&buffer.readBuffer[start]==MessageID.TileManipulation&&buffer.readBuffer[start+1]==0){
-            var p=Main.player[buffer.whoAmI];var s=p.GetModPlayer<CompanionPlayer>();
+            var p=Main.player[buffer.whoAmI];
             // The original handler decides whether the harvest succeeds, including
             // modded tool reach. Passive equipment adds no second distance gate.
-            if(p.active&&s.NetReady&&!s.NetLeaving&&Eligible(s)){using(new HarvestBasket(s))orig(buffer,start,length,out messageType);return;}
+            if(p.active&&CompanionTraining.WorkProvider(p,10) is {} s){using(new HarvestBasket(s))orig(buffer,start,length,out messageType);return;}
         }
         orig(buffer,start,length,out messageType);
     }

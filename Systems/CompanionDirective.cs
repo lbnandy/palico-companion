@@ -53,6 +53,8 @@ internal sealed class CompanionDirective {
         message=CompanionText.Message("CompanionDirective.TooFar");
         if(!CompanionStation.Contains(s,cell.ToWorldCoordinates())||!WorldGen.InWorld(cell.X,cell.Y,10)||Vector2.DistanceSquared(cell.ToWorldCoordinates(),s.Player.Center)>480*480)return false;
         if(Kind==kind&&Cell==cell&&(kind!=DirectiveKind.Collect||targetType<0||drops.Values.All(type=>type==targetType))){message=CompanionText.Message("CompanionDirective.AlreadyWorking");return true;}
+        using var focus=s.Focus();
+        var other=s.Other;
         FieldAssist mining=null;
         var selected=new List<Item>();
         switch(kind) {
@@ -60,12 +62,17 @@ internal sealed class CompanionDirective {
                 mining=new();message=mining.Request(s.Player,cell.ToWorldCoordinates(),true,veinLimit:2048,ownerRequested:true);
                 if(!mining.Active)return false;break;
             case DirectiveKind.Tree:
+                if(other?.Trees.Targets(cell)==true){message=CompanionText.Message("CompanionDirective.PartnerWorking");return false;}
                 message=CompanionText.Message("CompanionDirective.CannotChop");
                 if(!TreeAssist.Mature(cell,out var top)||TreeAssist.Protected(s.Player,cell,top)||Vector2.DistanceSquared(cell.ToWorldCoordinates(),s.Player.Center)>320*320)return false;
                 break;
             case DirectiveKind.Collect:
                 selected.AddRange(Main.item.Where(i=>i.active&&!i.IsAir&&(targetType<0||i.type==targetType)&&Vector2.DistanceSquared(i.Center,cell.ToWorldCoordinates())<112*112&&CompanionPickup.CanCollect(i,s.Player,s,false)));
                 message=CompanionText.Message("CompanionDirective.NoItems");if(selected.Count==0)return false;
+                if(other?.Directive.Kind==DirectiveKind.Collect){
+                    selected.RemoveAll(other.Directive.Selects);
+                    if(selected.Count==0){message=CompanionText.Message("CompanionDirective.PartnerWorking");return false;}
+                }
                 message=CompanionText.Message("CompanionDirective.BagFull");if(!selected.Any(i=>CompanionPickup.HasRoom(i,s)))return false;break;
             case DirectiveKind.Fish:
                 message=CompanionText.Message("CompanionDirective.NoBait");if(!s.Bag.Any(CompanionFishing.SafeBait))return false;

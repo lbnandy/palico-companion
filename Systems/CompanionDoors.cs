@@ -15,7 +15,7 @@ public sealed class CompanionDoors : ModSystem {
     public override void Unload()=>opened.Clear();
 
     public static void TryOpen(Projectile cat,Player owner,float movement) {
-        if(CompanionNetwork.Client||owner.GetModPlayer<CompanionPlayer>().EnvironmentPaused||movement==0)return;
+        if(CompanionNetwork.Client||owner.Palico().EnvironmentPaused||movement==0)return;
         int direction=Math.Sign(movement);
         int x=(int)((direction>0?cat.Right.X+8:cat.Left.X-8)/16);
         for(int y=(int)(cat.Top.Y/16);y<=(int)((cat.Bottom.Y-1)/16);y++) {
@@ -42,7 +42,7 @@ public sealed class CompanionDoors : ModSystem {
         for(int i=opened.Count-1;i>=0;i--) {
             var door=opened[i];var tile=Main.tile[door.Tile.X,door.Tile.Y];
             var owner=Main.player[door.Owner];
-            if(!tile.HasTile||tile.TileType!=door.Type||tile.TileFrameX!=door.FrameX||!owner.active||owner.GetModPlayer<CompanionPlayer>().EnvironmentPaused){opened.RemoveAt(i);continue;}
+            if(!tile.HasTile||tile.TileType!=door.Type||tile.TileFrameX!=door.FrameX||!owner.active||owner.Palico().EnvironmentPaused){opened.RemoveAt(i);continue;}
             // Include the swing area and other companions, which WorldGen's
             // player/NPC collision checks do not see as living occupants.
             var area=new Rectangle((door.Tile.X-1)*16,door.Tile.Y*16,48,door.Gate?80:48);

@@ -17,7 +17,7 @@ public sealed class ForestryObservation : ModSystem {
         // standing tree even if this very swing is the owner's final blow.
         if(observe){
             if(CompanionNetwork.Client)CompanionNetwork.ChopAt(x,y);
-            else p.GetModPlayer<CompanionPlayer>().Trees.Assist(p,root);
+            else p.Palico().Trees.Assist(p,root);
         }
         orig(p,item,out walls,x,y);
     }

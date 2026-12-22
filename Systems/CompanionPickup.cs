@@ -33,6 +33,7 @@ public sealed class CompanionPickup {
     public static int GrabRange=>Player.defaultItemGrabRange+24;
     internal int Range(Item item){int range=GrabRange;ItemLoader.GrabRange(item,anchor,ref range);return Math.Max(0,range);}
     public int PulledThisTick {get;private set;}
+    ulong lastPursuit;
     Item tracked;float bestDistance;int stalled;
     bool fullReported;
     readonly Dictionary<int,(Item Item,int Type,Vector2 Position,ulong Until)> deferred=new();
@@ -119,11 +120,18 @@ public sealed class CompanionPickup {
         int target=-1,trailing=-1;float nearest=pursuitRange*pursuitRange,nearestTrailing=nearest;bool took=false,coin=false,valuable=false,blocked=false;PulledThisTick=0;
         anchor.position=cat.position;anchor.width=cat.width;anchor.height=cat.height;anchor.velocity=cat.velocity;
         if(!CompanionActorSlots.Initialize(anchor))return -1;
+        var partner=state.Other;
+        var other=(partner?.Cat?.ModProjectile as CompanionCat)?.Pickup;
+        var assigned=partner?.Directive.Kind==DirectiveKind.Collect?partner.Directive:null;
         // Fresh NewItem results can precede the update that assigns whoAmI.
         // Use the authoritative array slot even during that first frame.
         for(int slot=0;slot<Main.maxItems;slot++) {
             var item=Main.item[slot];
             if(!item.active||item.IsAir||selection!=null&&!selection(item)||selection==null&&CompanionDropCourtesy.Protected(item))continue;
+            if(assigned?.Selects(item)==true)continue;
+            if(other!=null&&selection==null&&Main.GameUpdateCount-other.lastPursuit<=1&&
+                (ReferenceEquals(item,other.tracked)||other.pulling.TryGetValue(slot,out var pull)&&
+                 ReferenceEquals(item,pull.Item)&&pull.Type==item.type&&Main.GameUpdateCount<pull.Until))continue;
             // Item-specific native hooks cover QoT and other mods without
             // copying the owner's accessories or running pickup side effects.
             int range=Range(item);Rectangle grab=cat.Hitbox;grab.Inflate(range,range);
@@ -169,6 +177,7 @@ public sealed class CompanionPickup {
         else if(!fullReported)fullReported=state.Expression.TrySay(state,cat,"Working",Terraria.GameContent.UI.EmoteID.EmoteConfused,variant:"BagFull");
         if(took){CompanionFeedback.Show(5,cat.Center,coin?1:0);if(valuable)state.Expression.Say(state,cat,"Loot",Terraria.GameContent.UI.EmoteID.EmoteHappiness);}
         // Finish the trailing items only after there is no next unswept pile.
+        lastPursuit=Main.GameUpdateCount;
         bool finishing=target<0;
         if(finishing)target=trailing;
         if(target>=0) {

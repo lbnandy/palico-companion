@@ -38,12 +38,12 @@ public sealed class CompanionDps : InfoDisplay {
 
     public override bool Active() {
         if (!DPSMeter.Active()) return false;
-        var state = Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+        var state = Main.LocalPlayer.Palico();
         return state.Stats.Available(state);
     }
 
     public override string DisplayValue(ref Color displayColor, ref Color displayShadowColor) {
-        var state = Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+        var state = Main.LocalPlayer.Palico();
         int dps = state.Stats.Dps;
         if (dps == 0) displayColor = InactiveInfoTextColor;
         string value = dps == 0 ? Language.GetTextValue("GameUI.NoDPS") : Language.GetTextValue("GameUI.DPS", dps);

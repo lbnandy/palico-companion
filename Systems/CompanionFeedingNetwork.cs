@@ -9,9 +9,9 @@ internal static partial class CompanionNetwork {
     internal static void Feed(CompanionPlayer s){
         int slot=s.Player.selectedItem;
         if(!Client||Pending||CompanionSession.Closing||!s.NetReady||!Main.mouseItem.IsAir||!CanMoveInventory(s.Player)||slot is <0 or >=10||!CompanionFeeding.Food(s.Player.HeldItem))return;
-        var item=s.Player.HeldItem;escrow=item.Clone();escrow.stack=1;
+        var item=s.Player.HeldItem;CurrentJournal.escrow=item.Clone();CurrentJournal.escrow.stack=1;
         if(--item.stack==0)item.TurnToAir();
-        var p=Packet(FeedRequest);pending=++sequence;p.Write(pending);p.Write((byte)slot);ItemIO.Send(item,p,true,true);ItemIO.Send(escrow,p,true,true);
+        var p=Packet(FeedRequest);CurrentJournal.pending=++CurrentJournal.sequence;p.Write(CurrentJournal.pending);p.Write((byte)slot);ItemIO.Send(item,p,true,true);ItemIO.Send(CurrentJournal.escrow,p,true,true);
         RememberRequest(p);
         // Native player inventory is client-owned. Reserve one unit first;
         // validation sees the ordered native slot/control updates before Feed.
@@ -38,6 +38,6 @@ internal static partial class CompanionNetwork {
         var returned=ItemIO.Receive(r,true,true);_ = InventoryOutcome.Read(r);string message=r.ReadString();
         if(!apply)return;FinishInventoryReply();
         if(!returned.IsAir)CompanionInventoryOperations.GiveConfirmed([returned]);
-        Main.LocalPlayer.GetModPlayer<CompanionPlayer>().Report(message);Recipe.FindRecipes();
+        Main.LocalPlayer.Palico().Report(message);Recipe.FindRecipes();
     }
 }

@@ -13,11 +13,12 @@ namespace PalicoCompanion.Systems;
 
 public sealed class CompanionInteraction:ModSystem {
     public static bool Hovered {get;private set;}
+    CompanionPlayer hoveredCat;
     public static Vector2 WorldCursor(Vector2 raw,Vector2 screen,Matrix view)=>Vector2.Transform(raw,Matrix.Invert(view))+screen;
     // Main.HoverOverNPCs uses this player-centered tile-range rectangle,
     // not a circular range or a line-of-sight check.
     public static Rectangle TalkRange(Player p)=>new((int)p.Center.X-Player.tileRangeX*16,(int)p.Center.Y-Player.tileRangeY*16,Player.tileRangeX*32,Player.tileRangeY*32);
-    public static bool CanInteract(Player p,Projectile cat,Vector2 cursor)=>cat is {active:true}&&!p.dead&&!p.GetModPlayer<CompanionPlayer>().Stowed&&!CompanionRestVisual.Hidden(p.GetModPlayer<CompanionPlayer>().Vitals)&&
+    public static bool CanInteract(Player p,Projectile cat,Vector2 cursor)=>cat is {active:true}&&!p.dead&&cat.ModProjectile is CompanionCat c&&!c.State.Stowed&&!CompanionRestVisual.Hidden(c.State.Vitals)&&
         TalkRange(p).Intersects(cat.Hitbox)&&
         new Rectangle((int)cat.Center.X-21,(int)cat.Bottom.Y-42,42,44).Contains(cursor.ToPoint());
     // UpdateUI precedes this frame's PlayerInput.UpdateInput. Checking the native
@@ -26,17 +27,20 @@ public sealed class CompanionInteraction:ModSystem {
     // interface draw pass, alongside vanilla NPC interaction and before its latch reset.
     public override void PostUpdateInput()=>RefreshHover();
     void RefreshHover(){
-        Hovered=false;
+        hoveredCat=null;Hovered=false;
         if(Main.gameMenu||Main.netMode==NetmodeID.Server||Main.inFancyUI||Main.mapFullscreen||Terraria.GameInput.PlayerInput.WritingText)return;
-        var p=Main.LocalPlayer;var s=p.GetModPlayer<CompanionPlayer>();
-        if(p.chest!=-1||CompanionKiteInput.Capturing||s.PanelOpen||p.mouseInterface||CompanionStatusBar.BlocksInput||!Main.mouseItem.IsAir||!CanInteract(p,s.Cat,WorldCursor(new Vector2(Terraria.GameInput.PlayerInput.MouseInfo.X,Terraria.GameInput.PlayerInput.MouseInfo.Y),Main.screenPosition,Main.GameViewMatrix.TransformationMatrix)))return;
-        Hovered=true;
+        var p=Main.LocalPlayer;var s=p.Palico();
+        if(p.chest!=-1||CompanionKiteInput.Capturing||s.PanelOpen||p.mouseInterface||CompanionStatusBar.BlocksInput||!Main.mouseItem.IsAir)return;
+        var cursor=WorldCursor(new Vector2(Terraria.GameInput.PlayerInput.MouseInfo.X,Terraria.GameInput.PlayerInput.MouseInfo.Y),Main.screenPosition,Main.GameViewMatrix.TransformationMatrix);
+        hoveredCat=CanInteract(p,s.Cat,cursor)?s:CanInteract(p,s.Other?.Cat,cursor)?s.Other:null;
+        Hovered=hoveredCat!=null;
     }
     internal void HandleWorldInteraction(){
         RefreshHover();
         if(!Hovered)return;
-        var p=Main.LocalPlayer;var s=p.GetModPlayer<CompanionPlayer>();
+        var p=Main.LocalPlayer;var s=hoveredCat;
         if(Main.mouseRight&&Main.npcChatRelease&&!p.tileInteractionHappened){
+            if(!s.Select())return;
             Main.npcChatRelease=false;p.tileInteractionHappened=true;p.mouseInterface=true;
             p.SetTalkNPC(-1);Main.npcChatText="";p.sign=-1;Main.editSign=false;
             if(p.selectedItem is >=0 and <10&&CompanionKite.Item(p.HeldItem))CompanionKiteInput.Request(s);
@@ -60,9 +64,10 @@ public sealed class CompanionInteraction:ModSystem {
     internal bool Draw(){
         if(Main.gameMenu||Main.netMode==NetmodeID.Server)return true;
         HandleWorldInteraction();
-        var s=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+        var s=Main.LocalPlayer.Palico();
         CompanionStatusBar.Draw(s);
         if(Hovered){
+            s=hoveredCat;
             string hint=s.Player.selectedItem is >=0 and <10&&CompanionKite.Item(s.Player.HeldItem)
                 ?CompanionKite.Text("Hint")+"\n"+CompanionKite.Text(CompanionKite.Unavailable(s)??"Help")
                 :s.Player.selectedItem is >=0 and <10&&CompanionFeeding.Food(s.Player.HeldItem)
@@ -107,7 +112,7 @@ public sealed class CompanionMapLayer:ModMapLayer {
     NPCHeadDrawRenderTargetContent outlined;
     internal Texture2D Head {
         get {
-            int rgb=Main.LocalPlayer.GetModPlayer<CompanionPlayer>().HoodColor;
+            int rgb=Main.LocalPlayer.Palico().HoodColor;
             if(head!=null&&headColor==rgb)return head;
             var crop=new Rectangle(7,5,17,16);
             var pixels=new Color[crop.Width*crop.Height];
@@ -135,7 +140,7 @@ public sealed class CompanionMapLayer:ModMapLayer {
     public override void Unload(){var texture=head;var content=outlined;head=null;outlined=null;Main.QueueMainThreadAction(()=>{if(content!=null){Main.ContentThatNeedsRenderTargets.Remove(content);content.GetTarget()?.Dispose();content.Reset();}texture?.Dispose();});}
     public override void Draw(ref MapOverlayDrawContext context,ref string text){
         if(Main.gameMenu||Main.netMode==NetmodeID.Server||!ModContent.GetInstance<CompanionConfig>().CompanionMarker)return;
-        var s=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+        var s=Main.LocalPlayer.Palico();
         if(CompanionRestVisual.Hidden(s.Vitals)||s.Cat is not {} cat||CompanionSprite.Atlas==null)return;
         _=Head;
         // This is the actual vanilla outlined-head pipeline, shared by player

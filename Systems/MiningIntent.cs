@@ -21,7 +21,7 @@ public sealed class MiningIntent
         if(tile.HasTile&&FieldAssist.AllowedOre(tile.TileType)){preferred=cell;preferenceTicks=120;}
     }
     internal void AssistStroke(Player p,Point cell,int type) {
-        var s=p.GetModPlayer<CompanionPlayer>();
+        var s=p.Palico();
         if(s.WorkMode!=CompanionWorkMode.Assist||!FieldAssist.AllowedOre(type)||s.Directive.Active||
             !s.Enabled||s.Paused||s.Vitals.Downed||p.dead||s.Mining.Active||s.Order.Active||s.Order.HasPreview||
             s.Storage.Active||s.Trees.Active||s.Garden.Active||s.Cat==null||
@@ -58,6 +58,7 @@ public sealed class MiningIntent
         foreach(var key in new List<Point>(deferred.Keys))if(deferred[key]<=clock)deferred.Remove(key);
         Point range=MiningTools.Range(p,tool,true),center=p.Center.ToTileCoordinates();
         var candidates=new List<Point>();
+        var other=s.Other?.Mining;
         for(int x=center.X-range.X-1;x<=center.X+range.X+1;x++)
         for(int y=center.Y-range.Y-2;y<=center.Y+range.Y+2;y++) {
             var cell=new Point(x,y);
@@ -65,6 +66,7 @@ public sealed class MiningIntent
             var tile=Main.tile[cell];
             if(!tile.HasTile||!CompanionExclusions.Mine(p,cell)||!FieldAssist.AllowedOre(tile.TileType)||!CompanionWorkOpportunity.RemainsNearby(p,cell.ToWorldCoordinates(),System.Math.Max(range.X,range.Y)*16))continue;
             if(!VanillaMiningSelector.CanDamage(p,cell,tool))continue;
+            if(other?.Busy(cell)==true)continue;
             if(WorldGen.SolidTile(x-1,y)&&WorldGen.SolidTile(x+1,y)&&WorldGen.SolidTile(x,y-1)&&WorldGen.SolidTile(x,y+1))continue;
             candidates.Add(cell);
         }
@@ -74,11 +76,10 @@ public sealed class MiningIntent
         int attempts=0;
         foreach(var cell in candidates) {
             if(++attempts>8)break;
-            s.Mining.Request(p,cell.ToWorldCoordinates(),true);
-            if(s.Mining.Active&&s.Mining.CanReachSurface(s.Cat.Center)) {
+            if(FieldAssist.CanReachSurface(cell,s.Cat.Center))s.Mining.Request(p,cell.ToWorldCoordinates(),true);
+            if(s.Mining.Active) {
                 wasActive=true;lastTarget=cell;s.Report(CompanionText.Message("MiningIntent.ExposedOre"));return;
             }
-            if(s.Mining.Active)s.Mining.Cancel();
             deferred[cell]=clock+600;
         }
     }

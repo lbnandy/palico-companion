@@ -10,6 +10,7 @@ namespace PalicoCompanion.Systems;
 // Palette substitution at draw time. The PNG, outlines, cream fur,
 // equipment, kite and lighting remain untouched. Exact cloth palette entries.
 public sealed class CompanionPalette : ModSystem {
+    internal const int Preview=-1;
     public const int Default=0x5368A5;
     internal static int Valid(int rgb)=>rgb>=0&&rgb<=0xffffff?rgb:Default;
     internal static Color ColorOf(int rgb)=>new((rgb>>16)&255,(rgb>>8)&255,rgb&255);
@@ -40,16 +41,16 @@ public sealed class CompanionPalette : ModSystem {
     }
     static readonly PaletteCache bodies=new(),riders=new(),seated=new(),heads=new(),uiHeads=new(),cartCats=new(),recoils=new();
     internal static Texture2D SpriteTexture(Texture2D source,CompanionPlayer s)=>
-        source==CompanionSprite.Rider?seated.Texture(source,s.Player.whoAmI,s.HoodColor):
-        source==CompanionSprite.RiderPoses?riders.Texture(source,s.Player.whoAmI,s.HoodColor):
+        source==CompanionSprite.Rider?seated.Texture(source,s.RosterIndex,s.HoodColor):
+        source==CompanionSprite.RiderPoses?riders.Texture(source,s.RosterIndex,s.HoodColor):
         source==CompanionSprite.Atlas?Texture(s):source==CompanionBarrelVisual.RecoilTexture?
-        recoils.Texture(source,s.Player.whoAmI,s.HoodColor):source;
+        recoils.Texture(source,s.RosterIndex,s.HoodColor):source;
     internal static Texture2D CartTexture(int owner,int rgb)=>cartCats.Texture(CompanionSprite.CartCat,owner,rgb);
-    internal static Texture2D Texture(CompanionPlayer s)=>Texture(s.Player.whoAmI,s.HoodColor);
+    internal static Texture2D Texture(CompanionPlayer s)=>Texture(s.RosterIndex,s.HoodColor);
     internal static Texture2D Texture(int owner,int rgb)=>bodies.Texture(CompanionSprite.Atlas,owner,rgb);
-    internal static Texture2D HeadTexture(CompanionPlayer s)=>HeadTexture(s.Player.whoAmI,s.HoodColor);
+    internal static Texture2D HeadTexture(CompanionPlayer s)=>HeadTexture(s.RosterIndex,s.HoodColor);
     internal static Texture2D HeadTexture(int owner,int rgb)=>heads.Texture(CompanionSprite.Head,owner,rgb);
     internal static Texture2D UiHeadTexture(int owner,int rgb)=>uiHeads.Texture(CompanionSprite.HeadUi,owner,rgb);
-    // One texture per player plus one isolated preview, never per slider step.
+    // One texture per companion plus one isolated preview, never per slider step.
     public override void Unload(){bodies.Clear();riders.Clear();seated.Clear();heads.Clear();uiHeads.Clear();cartCats.Clear();recoils.Clear();}
 }

@@ -216,7 +216,7 @@ public sealed class CompanionGameKnowledge : ModSystem {
             var groups=recipe.acceptedGroups.Where(id=>RecipeGroup.recipeGroups.TryGetValue(id,out var g)&&g.ContainsItem(item.type)).Select(id=>RecipeGroup.recipeGroups[id]).ToArray();
             bool Accept(int type)=>type==item.type||recipe.AcceptedByItemGroups(type,item.type);
             int have=p.inventory.Take(58).Where(i=>!i.IsAir&&Accept(i.type)).Sum(i=>i.stack);
-            int companionHave=CompanionSupplySlots.Carried(p.GetModPlayer<CompanionPlayer>()).Where(i=>!i.IsAir&&Accept(i.type)).Sum(i=>i.stack);
+            int companionHave=CompanionSupplySlots.Carried(p.Palico()).Where(i=>!i.IsAir&&Accept(i.type)).Sum(i=>i.stack);
             return new{companionHave,missingAfterTransfer=Math.Max(0,item.stack-have-companionHave),item=groups.Length>0?string.Join(" / ",groups.Select(g=>Clean(g.GetText(),80))):ItemName(item.type),required=item.stack,have,missing=Math.Max(0,item.stack-have),alternatives=groups.Select(g=>new{group=Clean(g.GetText(),80),examples=g.ValidItems.OrderBy(i=>i).Take(5).Select(ItemName).ToArray()}).ToArray(),
                 ownedAlternatives=p.inventory.Take(58).Where(i=>!i.IsAir&&Accept(i.type)).GroupBy(i=>i.type).Select(g=>new{item=ItemName(g.Key),count=g.Sum(i=>i.stack)}).ToArray()};
         }).ToArray();

@@ -21,7 +21,9 @@ public sealed class CompanionBossVictory:GlobalNPC {
         if(CompanionNetwork.Client||!FinalBoss(npc))return;
         foreach(var owner in Main.player){
             if(!owner.active||owner.dead)continue;
-            var s=owner.GetModPlayer<CompanionPlayer>();
+            var lead=owner.GetModPlayer<CompanionPlayer>();
+            for(var s=lead;s!=null;s=s.Partner){
+            using var scope=s.Focus();
             if(s.NetLeaving||s.Cat is not {} cat||s.Vitals.Downed||s.Stowed||!npc.playerInteraction[owner.whoAmI]&&Vector2.DistanceSquared(owner.Center,npc.Center)>2000*2000)continue;
             // Record actual shared victory even with chatter/emotes muted.
             // World downed flags and a boss despawning are not shared memories.
@@ -30,6 +32,7 @@ public sealed class CompanionBossVictory:GlobalNPC {
             CompanionDialogueExperience.Victory(s,npc);
             s.Expression.TrySay(s,cat,"BossVictory",EmoteID.EmoteHappiness,context:CompanionText.MessageFull(Lang.GetNPCName(npc.type).Key),variant:family);
             if(learned)CompanionNetwork.Send(s,s.Player.whoAmI);
+            }
         }
     }
 }

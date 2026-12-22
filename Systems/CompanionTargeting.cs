@@ -27,7 +27,7 @@ internal sealed class CompanionTargeting {
         return t>0&&Vector2.DistanceSquared(npc.Center+npc.velocity*t,point)<48*48;
     }
     static bool InReach(Player owner,Vector2 cat,NPC npc,float range)=>npc is {active:true}&&(npc.CanBeChasedBy()||Destructible(npc))&&
-        CompanionStation.Contains(owner.GetModPlayer<CompanionPlayer>(),npc.Center)&&Vector2.DistanceSquared(npc.Center,CompanionStation.Origin(owner))<range*range&&Vector2.DistanceSquared(npc.Center,cat)<range*range;
+        CompanionStation.Contains(owner.Palico(),npc.Center)&&Vector2.DistanceSquared(npc.Center,CompanionStation.Origin(owner))<range*range&&Vector2.DistanceSquared(npc.Center,cat)<range*range;
     internal static bool Valid(Player owner,Vector2 cat,NPC npc)=>Valid(owner,cat,npc,CompanionCombatReach.SearchRange);
     // Support skills share this validator; their visibility must not inherit
     // the primary weapon's ability to attack through terrain.
@@ -36,10 +36,10 @@ internal sealed class CompanionTargeting {
         CompanionAttackPath.For(owner).Clear(cat,npc);
     internal static NPC Marked(Player owner,Vector2 cat){
         int id=owner.MinionAttackTargetNPC;
-        return owner.GetModPlayer<CompanionPlayer>().AttacksEnabled&&id>=0&&id<Main.maxNPCs&&Attackable(owner,cat,Main.npc[id],CompanionCombatReach.TrackingRange)?Main.npc[id]:null;
+        return owner.Palico().AttacksEnabled&&id>=0&&id<Main.maxNPCs&&Attackable(owner,cat,Main.npc[id],CompanionCombatReach.TrackingRange)?Main.npc[id]:null;
     }
     internal NPC Select(Player owner,Vector2 cat,bool working){
-        if(owner.GetModPlayer<CompanionPlayer>().CombatMode==CompanionCombatMode.Passive)return Remember(null);
+        if(owner.Palico().CombatMode==CompanionCombatMode.Passive)return Remember(null);
         if(Marked(owner,cat) is {} marked){focus=null;return Remember(marked);}
         if(focus!=null){
             if(focus.active&&ReferenceEquals(focusEpoch,focus.GetGlobalNPC<CompanionNpcEpoch>())&&
@@ -51,7 +51,7 @@ internal sealed class CompanionTargeting {
         var path=CompanionAttackPath.For(owner);
         bool Reachable(NPC npc,float range)=>InReach(owner,cat,npc,range)&&
             path.Clear(cat,npc);
-        if(owner.GetModPlayer<CompanionPlayer>().CooperativeCombat){
+        if(owner.Palico().CooperativeCombat){
             if(retained&&Reachable(current,CompanionCombatReach.TrackingRange))return Remember(current);
             if(retained&&InReach(owner,cat,current,CompanionCombatReach.TrackingRange)&&Main.GameUpdateCount-lastSeen<SightGrace){Obscured=true;return current;}
             return Remember(null);

@@ -25,7 +25,7 @@ public sealed class CompanionVitals {
     internal float RecoveryPerSecond;
     internal float EffectiveEndurance;
     public void Sync(Player owner,Item[] gear) {
-        var state=owner.GetModPlayer<CompanionPlayer>();
+        var state=owner.Palico();
         bool independent=CompanionEquipment.Independent(state);
         ownerLifeRegen=independent?state.Equipment.Regen:CompanionRegeneration.Bonus(owner);
         // Native regeneration assumes at least the player's starting 20 mana.

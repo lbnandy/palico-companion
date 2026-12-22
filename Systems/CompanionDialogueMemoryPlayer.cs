@@ -14,6 +14,9 @@ namespace PalicoCompanion.Systems;
 // networking. Existing CompanionMemories remains the source of shared victories.
 public sealed class CompanionDialogueMemoryPlayer : ModPlayer {
     readonly Dictionary<Guid,DialogueMemory> worlds=new();
+    CompanionDialogueMemoryPlayer partner;
+    internal CompanionDialogueMemoryPlayer For(CompanionPlayer state) =>
+        state.Slot==0 ? this : partner??=new CompanionDialogueMemoryPlayer();
     DialogueMemory transient=new();Guid transientWorld;
     internal DialogueMemory ForWorld(Guid world,bool persistent){
         if(!persistent||world==Guid.Empty){
@@ -30,10 +33,23 @@ public sealed class CompanionDialogueMemoryPlayer : ModPlayer {
     internal DialogueMemory Current=>ForWorld(Main.ActiveWorldFileData.UniqueId,ModContent.GetInstance<CompanionDialogueConfig>().RememberConversations);
     internal void Forget(Guid world){if(worlds.TryGetValue(world,out var memory))memory.Clear();if(transientWorld==world)transient.Clear();}
     public override void SaveData(TagCompound tag){
+        if(partner!=null){
+            var second=new TagCompound();
+            partner.SaveData(second);
+            if(second.Count!=0)tag["partner"]=second;
+        }
         if(worlds.Count==0)return;
         tag["worlds"]=worlds.Select(pair=>new TagCompound{{"id",pair.Key.ToString("D")},{"data",DialogueClient.Data(pair.Value.Export())}}).ToList();
     }
     public override void LoadData(TagCompound tag){
+        partner=null;
+        if(tag.ContainsKey("partner")){
+            partner=new CompanionDialogueMemoryPlayer();
+            partner.LoadWorlds(tag.GetCompound("partner"));
+        }
+        LoadWorlds(tag);
+    }
+    void LoadWorlds(TagCompound tag){
         worlds.Clear();transient=new();transientWorld=Guid.Empty;
         if(!tag.ContainsKey("worlds"))return;
         foreach(var row in tag.GetList<TagCompound>("worlds").Take(32)){

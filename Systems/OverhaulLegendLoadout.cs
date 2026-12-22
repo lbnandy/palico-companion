@@ -156,7 +156,7 @@ public sealed class OverhaulLegendLoadout : ModSystem {
     }
 
     internal static void SyncSelection(OverhaulLegendSelection data){
-        if(!Ready || !CompanionNetwork.Client || data.Player.whoAmI!=Main.myPlayer || !data.Player.GetModPlayer<CompanionPlayer>().NetReady)return;
+        if(!Ready || !CompanionNetwork.Client || data.Player.whoAmI!=Main.myPlayer || !data.Player.Palico().NetReady)return;
         int current=Selection(data.Player);
         if(current==data.RemoteId)return;
         data.RemoteId=current;Send(data);

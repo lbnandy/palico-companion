@@ -81,11 +81,11 @@ public sealed class CompanionBossHealth : GlobalNPC {
                 ReferenceEquals(player,CompanionFishing.Current?.Actor)||
                 Vector2.DistanceSquared(player.Center,center)>ParticipationRange*ParticipationRange)continue;
             players++;
-            var state=player.GetModPlayer<CompanionPlayer>();
+            for(var state=player.GetModPlayer<CompanionPlayer>();state!=null;state=state.Partner)
             if(state.Enabled&&!state.Stowed&&!state.Paused&&state.Combat&&!state.Vitals.Downed&&
                 (Main.netMode!=NetmodeID.Server||state.NetReady&&!state.NetLeaving)&&
                 state.Cat is {active:true} cat&&
-                Vector2.DistanceSquared(cat.Center,center)<=ParticipationRange*ParticipationRange)cats++;
+                Vector2.DistanceSquared(cat.Center,center)<=ParticipationRange*ParticipationRange){cats++;break;}
         }
         return new(CalculateBonus(players,cats,config.BossHealthPercent));
     }

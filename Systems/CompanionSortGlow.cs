@@ -50,5 +50,5 @@ internal sealed class CompanionSortGlow {
 }
 
 public sealed class CompanionSortGlowSystem:ModSystem {
-    public override void UpdateUI(GameTime gameTime){if(!Main.gameMenu)Main.LocalPlayer.GetModPlayer<CompanionPlayer>().SortGlow.Tick();}
+    public override void UpdateUI(GameTime gameTime){if(!Main.gameMenu)Main.LocalPlayer.Palico().SortGlow.Tick();}
 }

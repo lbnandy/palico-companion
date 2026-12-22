@@ -6,7 +6,7 @@ namespace PalicoCompanion.Systems;
 
 internal static partial class CompanionNetwork {
     const byte Pulse=25;
-    static readonly byte[][] equipmentState=new byte[256][];
+    static readonly byte[][] equipmentState=new byte[512][];
     // Use ItemIO, including GlobalItem/ModItem data; never fingerprint just type/stack.
     internal static byte[] EquipmentState(CompanionPlayer s){
         using var memory=new MemoryStream();using var w=new BinaryWriter(memory);
@@ -16,14 +16,14 @@ internal static partial class CompanionNetwork {
     }
     static void Periodic(CompanionPlayer s){
         var state=EquipmentState(s);int owner=s.Player.whoAmI;
-        if(equipmentState[owner]==null||!state.AsSpan().SequenceEqual(equipmentState[owner])){Send(s);return;}
-        Cache(s);using var p=Packet(Pulse);p.Write((byte)owner);p.Write(s.Stowed);p.Write(s.Enabled);p.Write(s.Paused);p.Write(s.Status??"");p.Write(s.Vitals.EffectiveDefense);Vitals(p,s.Vitals);s.Training.WriteTimers(p);
+        if(equipmentState[s.RosterIndex]==null||!state.AsSpan().SequenceEqual(equipmentState[s.RosterIndex])){Send(s);return;}
+        Cache(s);using var p=Packet(Pulse,s);p.Write((byte)owner);p.Write(s.Stowed);p.Write(s.Enabled);p.Write(s.Paused);p.Write(s.Status??"");p.Write(s.Vitals.EffectiveDefense);Vitals(p,s.Vitals);s.Training.WriteTimers(p);
         p.Write((ulong)Main.GameUpdateCount);p.Write(s.Enabled&&!s.Player.dead&&!s.NetLeaving&&s.Cat?.ModProjectile is CompanionCat cat?cat.NetworkInstance:0UL);s.Stats.Write(p,s);p.Send();
     }
     static void ReadPulse(BinaryReader r){
-        int owner=r.ReadByte();var s=Main.player[owner].GetModPlayer<CompanionPlayer>();
+        int owner=r.ReadByte();if(owner>=Main.maxPlayers)return;var s=NetworkState(owner);
         bool stowed=r.ReadBoolean(),enabled=r.ReadBoolean(),paused=r.ReadBoolean();string status=r.ReadString();int defense=r.ReadInt32();var vitals=new CompanionVitals();Vitals(r,vitals);
-        s.Training.ReadTimers(r);ulong time=r.ReadUInt64(),token=r.ReadUInt64();CompanionRoster.Confirm(owner,token,time);s.Stats=CompanionStats.Read(r);
+        s.Training.ReadTimers(r);ulong time=r.ReadUInt64(),token=r.ReadUInt64();CompanionRoster.Confirm(s.RosterIndex,token,time);s.Stats=CompanionStats.Read(r);
         s.Stowed=stowed;s.Enabled=enabled;s.Paused=paused;s.Status=status;s.Vitals=vitals;s.Vitals.EffectiveDefense=defense;
     }
     internal static void ClearPulse(){Array.Clear(equipmentState);}

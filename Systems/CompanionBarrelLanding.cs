@@ -24,7 +24,7 @@ internal sealed class CompanionBarrelLanding {
             if(!CompanionNavigation.TryStand(candidate,out var stand))continue;
             // Only the first supporting surface in a column is a landing.
             float score=Vector2.DistanceSquared(cat.Center,stand);
-            if(score<best&&CompanionStation.Contains(owner.GetModPlayer<CompanionPlayer>(),stand)&&Vector2.DistanceSquared(CompanionStation.Origin(owner),stand)<480*480&&
+            if(score<best&&CompanionStation.Contains(owner.Palico(),stand)&&Vector2.DistanceSquared(CompanionStation.Origin(owner),stand)<480*480&&
                 Vector2.DistanceSquared(enemy.Hitbox.ClosestPointInRect(stand),stand)<=320*320&&
                 CompanionBarrelNavigation.Plan(stand-Half,Vector2.Zero,cat.direction,enemy,speed,CompanionBarrelCharge.RushTicks,stand.Y-Half.Y,out _)&&
                 route.Next(cat.Center,stand,out _)){

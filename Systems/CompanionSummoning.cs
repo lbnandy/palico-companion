@@ -36,7 +36,7 @@ public sealed partial class CompanionNativeUse {
             if(ReferenceEquals(item,equippedSummons[index])&&item.type==summonTypes[index]&&item.prefix==summonPrefixes[index])continue;
             // Each dedicated slot owns one summon family, including child shots.
             // Replacing it cannot dismiss the other slot's still-equipped attacks.
-            if(summonTypes[index]!=0)foreach(var p in Main.projectile)if(p.active&&CompanionOwnedShot.Of(p)==this&&
+            if(summonTypes[index]!=0)foreach(var p in Main.projectile)if(p.active&&CompanionOwnedShot.Of(p)==this&&!CompanionCrossMod.HeldMinions.Contains(p.type)&&
                 (index==0?(p.minion||ProjectileID.Sets.MinionShot[p.type]||p.GetGlobalProjectile<CompanionOwnedShot>().SummonKind==1):
                           (p.sentry||ProjectileID.Sets.SentryShot[p.type]||p.GetGlobalProjectile<CompanionOwnedShot>().SummonKind==2)))Retire(p);
             if(HeldGearSlot==slot)Cancel(preserveReleased:true,preserveSummons:true);
@@ -44,7 +44,8 @@ public sealed partial class CompanionNativeUse {
             summonRetryAt[index]=0;
         }
     }
-    static bool Summoned(Projectile p)=>p.minion||p.sentry||ProjectileID.Sets.MinionShot[p.type]||ProjectileID.Sets.SentryShot[p.type]||p.GetGlobalProjectile<CompanionOwnedShot>().Summoned;
+    static bool Summoned(Projectile p)=>!CompanionCrossMod.HeldMinions.Contains(p.type)&&
+        (p.minion||p.sentry||ProjectileID.Sets.MinionShot[p.type]||ProjectileID.Sets.SentryShot[p.type]||p.GetGlobalProjectile<CompanionOwnedShot>().Summoned);
     // Vanilla WipableTurret also sees inactive entries. Retire their lifetime
     // as Kill does, without invoking death effects or spawning child attacks.
     static void Retire(Projectile p){p.timeLeft=0;p.active=false;if(CompanionNetwork.Server)NetMessage.SendData(MessageID.KillProjectile,-1,-1,null,p.identity,p.owner);}

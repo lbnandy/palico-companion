@@ -24,7 +24,7 @@ public sealed class HomewardCompanionLayoutUI:ModSystem {
     static string L(string key)=>Language.GetTextValue("Mods.PalicoCompanion.Arms."+key);
     static T Bind<T>(string method) where T:Delegate=>typeof(MechArmUI).GetMethod(method,BindingFlags.Static|BindingFlags.NonPublic).CreateDelegate<T>();
     static bool Available(CompanionPlayer s)=>HomewardCompanionBackpack.Arms(s) is {ArmsList:not null} mech&&(mech.MechPackTier>0||s.ArmLayout.Count>0);
-    bool Visible=>open&&CompanionUIFlow.Visible&&Main.LocalPlayer.GetModPlayer<CompanionPlayer>() is {} state&&state.PanelOpen&&Available(state);
+    bool Visible=>open&&CompanionUIFlow.Visible&&Main.LocalPlayer.Palico() is {} state&&state.PanelOpen&&Available(state);
     public override void Load(){
         if(Main.dedServ)return;
         fill=Bind<Action<SpriteBatch,Vector2,int>>("DrawFill");item=Bind<Action<SpriteBatch,Vector2,int>>("DrawItem");
@@ -41,9 +41,9 @@ public sealed class HomewardCompanionLayoutUI:ModSystem {
     public override void OnWorldUnload(){open=positioned=dragging=false;window=Rectangle.Empty;}
     public override void UpdateUI(GameTime gameTime){
         if(!Main.mouseLeft)dragging=false;
-        if(Main.gameMenu||!Main.LocalPlayer.GetModPlayer<CompanionPlayer>().PanelOpen){open=dragging=false;}
+        if(Main.gameMenu||!Main.LocalPlayer.Palico().PanelOpen){open=dragging=false;}
     }
-    Rectangle Bounds(){if(!Visible)return Rectangle.Empty;Arrange(Main.LocalPlayer.GetModPlayer<CompanionPlayer>());return window;}
+    Rectangle Bounds(){if(!Visible)return Rectangle.Empty;Arrange(Main.LocalPlayer.Palico());return window;}
     void Arrange(CompanionPlayer state){
         var mech=HomewardCompanionBackpack.Arms(state);
         int selected=!Main.mouseItem.IsAir&&MechArmPlayer.MechArmIDs.ContainsKey(Main.mouseItem.type)?Main.mouseItem.type:0;

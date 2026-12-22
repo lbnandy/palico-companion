@@ -28,7 +28,7 @@ public sealed class CompanionGamepad:ModSystem {
     delegate int SlotOriginal(Item[] items,int context,int slot);
     static bool Appearance=>CompanionAppearance.Current!=null&&Main.InGameUI.CurrentState==CompanionAppearance.Current;
     static bool Visible=>!Main.gameMenu&&(Appearance||Main.playerInventory&&CompanionUIFlow.Visible&&
-        (Main.LocalPlayer.GetModPlayer<CompanionPlayer>().PanelOpen||TrainingPanel.Open));
+        (Main.LocalPlayer.Palico().PanelOpen||TrainingPanel.Open));
     public override void Load(){
         if(Main.dedServ)return;
         slotLookup=new Hook(typeof(ItemSlot).GetMethod("GetGamepadPointForSlot",BindingFlags.Static|BindingFlags.NonPublic)!,SlotPoint);

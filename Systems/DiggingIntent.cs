@@ -31,7 +31,7 @@ public sealed class DiggingIntent
     public static Point Axis(Vector2 delta)=>Math.Abs(delta.X)>=Math.Abs(delta.Y)?new Point(delta.X>=0?1:-1,0):new Point(0,delta.Y>=0?1:-1);
     public void Observe(Player p,Point cell,int type,Vector2? mouse=null) {
         if(!Allowed(type))return;
-        var s=p.GetModPlayer<CompanionPlayer>();
+        var s=p.Palico();
         if(!CompanionStation.Contains(s,cell.ToWorldCoordinates())||s.Directive.Active||s.EnvironmentPaused||!s.Enabled||s.Paused||s.Vitals.Downed||p.dead||
             !(CompanionNetwork.Server?s.NetDigging:ModContent.GetInstance<CompanionConfig>().DiggingAssist))return;
         Point dir=Axis(cell.ToWorldCoordinates()-p.Center);
@@ -112,13 +112,20 @@ public sealed class DiggingIntent
         delay=12;
         // Same selector family used by Cattiva, reading a captured owner pose.
         // Safety-rejected faces are skipped, never dug through to reach another.
+        var skip=skipped;
         for(int attempt=0;attempt<8;attempt++) {
-            if(!VanillaMiningSelector.Select(snapshot,p,aim,Origin,skipped,out Point at))return;
-            if(!WorldGen.InWorld(at.X,at.Y,10)||!Main.tile[at].HasTile||!Allowed(Main.tile[at].TileType)) {skipped.Add(Tuple.Create(at.X,at.Y));continue;}
-            s.Mining.Request(p,at.ToWorldCoordinates(),terrain:true);
-            if(s.Mining.Active&&s.Mining.CanReachSurface(p.Center)) {awaiting=true;s.Report(CompanionText.Message("DiggingIntent.HelpingDig"));return;}
-            if(s.Mining.Active)s.Mining.Cancel();
-            skipped.Add(Tuple.Create(at.X,at.Y));
+            if(!VanillaMiningSelector.Select(snapshot,p,aim,Origin,skip,out Point at))return;
+            // Occupied is temporary, unlike a rejected face. Retry it next scan.
+            if(s.Other?.Mining.Busy(at)==true){
+                if(skip==skipped)skip=new(skipped);
+                skip.Add(Tuple.Create(at.X,at.Y));continue;
+            }
+            if(WorldGen.InWorld(at.X,at.Y,10)&&Main.tile[at].HasTile&&Allowed(Main.tile[at].TileType)&&FieldAssist.CanReachSurface(at,p.Center))
+                s.Mining.Request(p,at.ToWorldCoordinates(),terrain:true);
+            if(s.Mining.Active) {awaiting=true;s.Report(CompanionText.Message("DiggingIntent.HelpingDig"));return;}
+            var rejected=Tuple.Create(at.X,at.Y);
+            skipped.Add(rejected);
+            if(skip!=skipped)skip.Add(rejected);
         }
     }
 }
@@ -138,7 +145,7 @@ public sealed class MiningObservation : ModSystem
         orig(p,x,y,power);
         if(!observe)return;
         if(CompanionNetwork.Client){CompanionNetwork.DigAt(new Point(x,y),type,aim);return;}
-        var s=p.GetModPlayer<CompanionPlayer>();
+        var s=p.Palico();
         if(s.Directive.Active)return;
         s.MiningHelper.AssistStroke(p,new Point(x,y),type);
         if(s.Enabled&&!s.Paused&&!s.Vitals.Downed&&(CompanionNetwork.Server?s.NetDigging:ModContent.GetInstance<CompanionConfig>().DiggingAssist))

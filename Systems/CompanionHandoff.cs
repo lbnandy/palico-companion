@@ -29,7 +29,7 @@ internal static class CompanionHandoff {
         if(type<=0)return null;
         var available=CompanionSupplySlots.Carried(s).Where(i=>i.type==type&&!i.favorited).Sum(i=>(long)i.stack);
         var held=s.Player.inventory.Take(58).Where(i=>i.type==type).Sum(i=>(long)i.stack);
-        var previous=s.Player.GetModPlayer<CompanionDialogueMemoryPlayer>().Current.RecentHandoff;
+        var previous=s.Player.GetModPlayer<CompanionDialogueMemoryPlayer>().For(s).Current.RecentHandoff;
         string key=type<ItemID.Count?ItemID.Search.GetName(type):ModContent.GetModItem(type).FullName;
         return new(key,Lang.GetItemNameValue(type),available,held,previous?.Result);
     }
@@ -59,8 +59,8 @@ internal static partial class CompanionNetwork {
     const byte GiveRequest=49,GiveResult=50;
     internal static int RequestHandoff(CompanionPlayer s,int identity,int type,int count){
         if(!Client||Pending||CompanionSession.Closing||!s.NetReady)return 0;
-        var p=Packet(GiveRequest);pending=++sequence;p.Write(pending);p.Write(identity);p.Write(type);p.Write(count);
-        Items(p,s.Player.inventory.Take(50).ToArray());RememberRequest(p);p.Send();return pending;
+        var p=Packet(GiveRequest,s);CurrentJournal.pending=++CurrentJournal.sequence;p.Write(CurrentJournal.pending);p.Write(identity);p.Write(type);p.Write(count);
+        Items(p,s.Player.inventory.Take(50).ToArray());RememberRequest(p);p.Send();return CurrentJournal.pending;
     }
     static void ReadHandoff(CompanionPlayer s,BinaryReader r){
         int id=r.ReadInt32(),identity=r.ReadInt32(),type=r.ReadInt32(),count=r.ReadInt32();var capacity=Items(r,50);
@@ -74,7 +74,7 @@ internal static partial class CompanionNetwork {
         var items=Items(r,256);var outcome=InventoryOutcome.Read(r);string message=r.ReadString();
         if(!apply)return;
         FinishInventoryReply();
-        CompanionDelivery.Receive(Main.LocalPlayer.GetModPlayer<CompanionPlayer>(),items,DeliveryDestination.RequestedInventory);
+        CompanionDelivery.Receive(Main.LocalPlayer.Palico(),items,DeliveryDestination.RequestedInventory);
         CompanionLlmDialogue.ControlResult(id,outcome.Moved>0,message);
     }
 }

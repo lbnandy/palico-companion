@@ -10,11 +10,11 @@ public sealed class CompanionKiteInput:ModSystem {
     static int pending,heartbeat;
     static sbyte sent;
     static uint session;
-    internal static bool Capturing=>pending>0||Main.LocalPlayer.GetModPlayer<CompanionPlayer>().Cat?.ModProjectile is CompanionCat c&&c.Kite.Active;
+    internal static bool Capturing=>pending>0||Main.LocalPlayer.Palico().Cat?.ModProjectile is CompanionCat c&&c.Kite.Active;
     public override void OnWorldLoad()=>Reset();
     public override void OnWorldUnload()=>Reset();
     static void Reset(){armed=stopping=false;pending=heartbeat=0;sent=0;session=0;}
-    internal static void Result(string reason){if(reason.Length==0)return;pending=0;Main.LocalPlayer.GetModPlayer<CompanionPlayer>().Report(CompanionKite.Message(reason));}
+    internal static void Result(string reason){if(reason.Length==0)return;pending=0;Main.LocalPlayer.Palico().Report(CompanionKite.Message(reason));}
     internal static void Request(CompanionPlayer s){
         if(pending>0)return;
         string reason=CompanionKite.Unavailable(s);
@@ -28,7 +28,7 @@ public sealed class CompanionKiteInput:ModSystem {
         CompanionStatusBar.BlocksInput||!Main.mouseItem.IsAir;
     public override void PostUpdateInput(){
         if(Main.gameMenu||Main.netMode==NetmodeID.Server)return;
-        var s=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+        var s=Main.LocalPlayer.Palico();
         if(pending>0)pending--;
         if(s.Cat?.ModProjectile is not CompanionCat c||!c.Kite.Active){if(pending==0)Reset();return;}
         pending=0;
@@ -51,7 +51,7 @@ public sealed class CompanionKiteInput:ModSystem {
 
 public sealed class CompanionKitePlayer:ModPlayer {
     public override void PostUpdate(){
-        if(Player.GetModPlayer<CompanionPlayer>().Cat?.ModProjectile is not CompanionCat c||!c.Kite.Active||Player.HeldItem.type!=c.Kite.ItemType)return;
+        if(Player.Palico().Cat?.ModProjectile is not CompanionCat c||!c.Kite.Active||Player.HeldItem.type!=c.Kite.ItemType)return;
         Player.SetCompositeArmFront(true,Player.CompositeArmStretchAmount.Full,CompanionKite.ArmAngle(Player,c.Projectile));
     }
 }

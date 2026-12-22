@@ -143,6 +143,6 @@ public sealed class MagicStoragePermissionLifetime:GlobalTile {
     public override void KillTile(int i,int j,int type,ref bool fail,ref bool effectOnly,ref bool noItem){
         if(fail||effectOnly||TileLoader.GetTile(type) is not StorageHeart)return;
         var tile=Main.tile[i,j];int x=i-tile.TileFrameX%36/18,y=j-tile.TileFrameY%36/18;
-        foreach(var p in Main.player)if(p.active){var s=p.GetModPlayer<CompanionPlayer>();if(!s.Chests.Allows(x,y))continue;s.Chests.Revoke(x,y);s.Storage.Cancel();if(CompanionNetwork.Server)CompanionNetwork.Send(s);}
+        foreach(var p in Main.player)if(p.active)for(var s=p.GetModPlayer<CompanionPlayer>();s!=null;s=s.Partner){if(!s.Chests.Allows(x,y))continue;s.Chests.Revoke(x,y);s.Storage.Cancel();if(CompanionNetwork.Server)CompanionNetwork.Send(s);}
     }
 }

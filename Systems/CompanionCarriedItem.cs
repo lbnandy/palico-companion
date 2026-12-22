@@ -43,7 +43,8 @@ public sealed class CompanionCarriedItem:GlobalItem {
                 carrier=null;
                 foreach(var p in Main.projectile)if(p.active&&p.ModProjectile is CompanionCat cat&&cat.OwnerIndex==owner&&cat.NetworkInstance==instance){carrier=cat;break;}
             }
-            var s=Main.player[owner].GetModPlayer<CompanionPlayer>();
+            if(carrier==null)return null;
+            var s=carrier.State;
             return s.Enabled&&!s.Paused&&!s.Vitals.Downed?carrier:null;
         }
     }

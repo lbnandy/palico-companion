@@ -7,7 +7,7 @@ internal static partial class CompanionNetwork {
     const byte NativeWeaponEffect=47;
     internal static void WeaponEffect(CompanionNativeUse use,int item,byte effect,byte info,float pitch){
         if(!Server)return;
-        var p=Packet(NativeWeaponEffect);p.Write((byte)use.State.Player.whoAmI);
+        var p=Packet(NativeWeaponEffect,use.State);p.Write((byte)use.State.Player.whoAmI);
         p.Write(((CompanionCat)use.Cat.ModProjectile).NetworkInstance);
         p.Write(item);p.Write(effect);p.Write(info);p.Write(pitch);p.Send();
     }
@@ -15,7 +15,7 @@ internal static partial class CompanionNetwork {
         int owner=r.ReadByte();ulong instance=r.ReadUInt64();int item=r.ReadInt32();byte effect=r.ReadByte(),info=r.ReadByte();
         float pitch=r.ReadSingle();if(!float.IsFinite(pitch))return;
         if(owner>=Main.maxPlayers||item<=0||item>=ItemLoader.ItemCount)return;
-        var state=Main.player[owner].GetModPlayer<CompanionPlayer>();
+        var state=NetworkState(owner);
         if(state.Cat?.ModProjectile is not CompanionCat cat||cat.NetworkInstance!=instance)return;
         cat.Weapons.BindReplica(state.Player,state,cat.Projectile);
         CompanionCrossMod.WeaponEffect?.Invoke(cat.Weapons,item,effect,info,pitch);

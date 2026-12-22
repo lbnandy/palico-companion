@@ -8,7 +8,7 @@ using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using PalicoCompanion.Systems;
 namespace PalicoCompanion;
-public sealed class CompanionPlayer : ModPlayer
+public sealed partial class CompanionPlayer : ModPlayer
 {
     internal readonly System.Collections.Generic.HashSet<int> ExcludedMining=new(),ExcludedPickup=new(),AllowedPickup=new();
     internal PickupFilterMode PickupFilter;
@@ -20,15 +20,22 @@ public sealed class CompanionPlayer : ModPlayer
         float anchor=Math.Clamp(followAnchorX??(x-Player.direction*GroundFollowDistance),
             x-GroundFollowDistance,x+GroundFollowDistance);
         followAnchorX=anchor;
-        return (anchor-x)*(distance/GroundFollowDistance);
+        return (anchor-x)*(distance/GroundFollowDistance)*(Slot==1&&BothOut&&!Lead.Stationed?2f:1f);
     }
     public override void OnHurt(Player.HurtInfo info){
+        Partner?.OnHurt(info);
+        using var scope=Focus();
         if(!CompanionNetwork.Client&&Enabled&&!Stowed&&!Vitals.Downed&&Cat is {} cat)
             Expression.OwnerHit(this,cat,info.DamageSource);
     }
     internal string NetSession="";internal TagCompound NetResume=new();
-    public override void PlayerDisconnect()=>CompanionNetwork.Cache(this);
+    public override void PlayerDisconnect(){
+        CompanionNetwork.Cache(this);
+        if(Partner!=null)CompanionNetwork.Cache(Partner);
+    }
     public override void Kill(double damage,int hitDirection,bool pvp,Terraria.DataStructures.PlayerDeathReason damageSource){
+        Partner?.Kill(damage,hitDirection,pvp,damageSource);
+        using var scope=Focus();
         Stationed=false;
         if(!CompanionNetwork.Client&&Enabled&&!Stowed&&!Vitals.Downed&&Cat is {} cat)Expression.OwnerDied(this,cat);
     }
@@ -42,7 +49,7 @@ public sealed class CompanionPlayer : ModPlayer
     internal ulong NetMaterialAt;
     internal bool NetLeaving;internal bool NetReady;internal int NetTicks,NetCommand;
     internal int NetSpeechCount;internal string NetLastSpeech="";
-    public override void SyncPlayer(int toWho,int fromWho,bool newPlayer){CompanionProfileNet.Send(this,toWho,fromWho);CompanionNetwork.Send(this,toWho);}
+    public override void SyncPlayer(int toWho,int fromWho,bool newPlayer){CompanionProfileNet.Send(this,toWho,fromWho);CompanionNetwork.Send(this,toWho);if(Partner!=null)CompanionNetwork.Send(Partner,toWho);}
     public override void CopyClientState(ModPlayer targetCopy) {
         var copy=(CompanionPlayer)targetCopy;
         copy.NetworkProfile=CompanionProfile.Capture(this);
@@ -100,6 +107,13 @@ public sealed class CompanionPlayer : ModPlayer
     public int PetChatterCooldown;
     public ChestPermissions Chests=new();
     public override void SaveData(TagCompound tag) {
+        using var scope=Focus();
+        if(Partner!=null){
+            var second=new TagCompound();
+            Partner.SaveData(second);
+            tag["partner"]=second;
+            tag["selectedSecond"]=selectedSecond;
+        }
         tag["deliveryRemainder"]=DeliveryRemainder.Select(ItemIO.Save).ToList();
         tag["training"]=Training.Save();tag["loadouts"]=Loadouts.SaveData();tag["armLayout"]=ArmLayout.Save();
         tag["networkSession"]=NetSession;tag["networkResume"]=CompanionNetwork.SaveResume(this);
@@ -116,9 +130,15 @@ public sealed class CompanionPlayer : ModPlayer
         tag["chestPermissions"]=Chests.Save();
     }
     public override void LoadData(TagCompound tag) {
+        using var scope=Focus();
+        if(Slot==0){
+            Partner=null;
+            if(tag.ContainsKey("partner"))EnsurePartner().LoadData(tag.GetCompound("partner"));
+            selectedSecond=Partner!=null&&tag.GetBool("selectedSecond");
+        }
         DeliveryRemainder=tag.GetList<TagCompound>("deliveryRemainder").Select(ItemIO.Load).ToList();
         Training=new();if(tag.ContainsKey("training"))Training.Load(tag.GetCompound("training"));
-        Loadouts=new();if(tag.ContainsKey("loadouts"))Loadouts.LoadData(tag.GetCompound("loadouts"));
+        Loadouts=new();if(tag.ContainsKey("loadouts"))Loadouts.LoadData(tag.GetCompound("loadouts"),DeliveryRemainder);
         ArmLayout=new();if(tag.ContainsKey("armLayout"))ArmLayout.Load(tag.GetCompound("armLayout"));
         NetSession=tag.GetString("networkSession");NetResume=tag.ContainsKey("networkResume")?tag.GetCompound("networkResume"):new();
         HoodColor=tag.ContainsKey("hoodColor")?CompanionPalette.Valid(tag.GetInt("hoodColor")):CompanionPalette.Default;
@@ -132,7 +152,7 @@ public sealed class CompanionPlayer : ModPlayer
         var gear=tag.GetList<TagCompound>("gear");
         Gear=InventoryTransfer.Empty(Math.Max(CompanionWeapons.EquipmentCount,gear.Count));
         for(int i=0;i<gear.Count;i++)Gear[i]=ItemIO.Load(gear[i]);
-        CompanionWeapons.Migrate(Gear);
+        CompanionWeapons.Migrate(Gear,DeliveryRemainder);
         int savedMax=tag.ContainsKey("maxHealth")?Math.Clamp(tag.GetInt("maxHealth"),1,100000):CompanionVitals.LegacyMaxHealth;
         int savedMana=tag.ContainsKey("maxMana")?Math.Clamp(tag.GetInt("maxMana"),0,100000):20;
         Vitals=new() {PotionDelay=Math.Clamp(tag.GetInt("potionDelay"),0,Item.potionDelay),MaxHealth=savedMax,MaxMana=savedMana,Mana=tag.ContainsKey("mana")?Math.Clamp(tag.GetInt("mana"),0,savedMana):savedMana,
@@ -160,11 +180,16 @@ public sealed class CompanionPlayer : ModPlayer
         Chests=new();Chests.Load(tag);
     }
     public override void OnEnterWorld() {
+        EnterWorld();
+        Partner?.EnterWorld();
+    }
+    internal void EnterWorld() {
+        using var scope=Focus();
         followAnchorX=null;
         Stationed=false;
         CompanionNetwork.Enter(this);
         var config=ModContent.GetInstance<CompanionConfig>();
-        config.Bridges=Bridges;config.Ropes=Ropes;config.Apply(this);
+        if(Slot==0){config.Bridges=Bridges;config.Ropes=Ropes;}config.Apply(this);
         Storage=new();Expression=new();Travel=new();Construction=new();maintenanceTick=0;
         Discovery.ResetSession();
         Order=new();Directive=new();
@@ -173,6 +198,7 @@ public sealed class CompanionPlayer : ModPlayer
 
     }
     public override void ProcessTriggers(TriggersSet triggersSet) {
+        if(Selected!=this){Selected.ProcessTriggers(triggersSet);return;}
         CompanionControlUI.Input(this);
         if(Main.inFancyUI||Terraria.GameInput.PlayerInput.WritingText) return;
         if(PalicoCompanion.StowKey.JustPressed&&!Main.mapFullscreen&&!Player.dead&&!CompanionSession.Closing){CompanionLife.Toggle(this);return;}
@@ -190,12 +216,27 @@ public sealed class CompanionPlayer : ModPlayer
         if(CompanionKiteInput.Capturing&&CompanionKite.Item(Player.HeldItem))return false;
         if(CompanionNetwork.Client&&CompanionNetwork.BlocksItemUse)return false;
         if(CompanionInteraction.Hovered&&Main.mouseRight||CompanionStatusBar.BlocksInput)return false;
+        ObserveTools();
+        Partner?.ObserveTools();
+        return true;
+    }
+    void ObserveTools(){
+        using var scope=Focus();
         Digging.ObserveConstruction(this);
         if(Main.netMode==NetmodeID.SinglePlayer && Enabled && !Paused && !EnvironmentPaused && !Vitals.Downed && ModContent.GetInstance<CompanionConfig>().MiningAssist)
             MiningHelper.Observe(Player,new Point(Terraria.Player.tileTargetX,Terraria.Player.tileTargetY));
-        return true;
     }
     public override void PostUpdate() {
+        TickCompanion();
+        Partner?.TickCompanion();
+    }
+    void TickCompanion() {
+        using var scope=Focus();
+        if(PendingIntroduction && Player.whoAmI==Main.myPlayer && !Main.gameMenu && !Main.inFancyUI &&
+            !Player.dead && Player.itemAnimation==0 && (!CompanionNetwork.Client||NetReady)){
+            PendingIntroduction=false;
+            CompanionNaming.Open(this,true);
+        }
         LegacyTrainingMigration.Tick(this);
         CompanionRestock.ExpireEventResources(this);
         CompanionDelivery.Tick(this);
@@ -218,13 +259,26 @@ public sealed class CompanionPlayer : ModPlayer
         // Distant return still cancels old work in CompanionCat.CancelTransitWork.
         Digging.Tick(Player,this);
         MiningHelper.Tick(Player,this);
-        if(Player.ownedProjectileCounts[ModContent.ProjectileType<CompanionCat>()]==0)
-            Projectile.NewProjectile(Player.GetSource_Misc("PalicoCompanion"), Vitals.Downed&&RecoveryWorld==CompanionLife.World?RecoveryPosition:Player.Center, Vector2.Zero, ModContent.ProjectileType<CompanionCat>(), 0, 0, Player.whoAmI);
+        if(Cat==null)
+            Projectile.NewProjectile(Player.GetSource_Misc("PalicoCompanion"), Vitals.Downed&&RecoveryWorld==CompanionLife.World?RecoveryPosition:Player.Center, Vector2.Zero, ModContent.ProjectileType<CompanionCat>(), 0, 0, Player.whoAmI, ai2: Slot);
     }
-    public Projectile Cat => Main.projectile.FirstOrDefault(p=>p.active && p.ModProjectile is CompanionCat c && c.OwnerIndex==Player.whoAmI);
+    int catIndex=-1;
+    bool Matches(Projectile p)=>p.active && p.ModProjectile is CompanionCat c && c.OwnerIndex==Player.whoAmI && c.Slot==Slot;
+    public Projectile Cat {
+        get {
+            if(catIndex>=0 && Matches(Main.projectile[catIndex]))return Main.projectile[catIndex];
+            foreach(var p in Main.ActiveProjectiles){
+                if(!Matches(p))continue;
+                catIndex=p.whoAmI;
+                return p;
+            }
+            return null;
+        }
+    }
     public void Recall() {if(CompanionNetwork.Client){CompanionNetwork.Action(1);return;} if(Vitals.Downed){Report(CompanionText.MessageFull("Mods.PalicoCompanion.UI.RecoveryWait"));return;}CompanionLife.Follow(this);if(Cat is { } cat) { CompanionTransitEffects.Move(cat,Player.Center);cat.netUpdate=true; Status=CompanionText.MessageFull("Mods.PalicoCompanion.UI.Following");Expression.Say(this,cat,"Recall",Terraria.GameContent.UI.EmoteID.EmoteConfused); } }
     // Only explicit, visible companion inventory sessions redirect shift-click.
     public override bool ShiftClickSlot(Item[] inventory,int context,int slot) {
+        if(Selected!=this)return Selected.ShiftClickSlot(inventory,context,slot);
         if(!PanelOpen || slot<0 || slot>=inventory.Length)return false;
         if(CompanionNetwork.Client){if(ReferenceEquals(inventory,Player.inventory)&&slot<50){CompanionNetwork.Transfer(this,true,slot,(byte)3);return true;}return false;}
         bool player=ReferenceEquals(inventory,Player.inventory)&&slot<50&&context==Terraria.UI.ItemSlot.Context.InventoryItem;
@@ -252,9 +306,11 @@ public sealed class CompanionPlayer : ModPlayer
         Chests.Revoke(chest.x,chest.y);Storage.Cancel();Status=CompanionText.MessageFull("Mods.PalicoCompanion.UI.StorageUnlinked");
     }
     public void TakeAll(){if(CompanionNetwork.Client){CompanionNetwork.Transfer(this,false);return;}CompanionInventoryOperations.Take(this,Bag).Present(this,true);}
-    public void Take(int slot) {if(CompanionNetwork.Client){CompanionNetwork.Transfer(this,false,slot);return;}
-        if(slot<0||slot>=Bag.Length)return;
-        CompanionInventoryOperations.Take(this,Bag,slot).Present(this,true);
+    public void Take(int slot)=>Take(Bag,slot);
+    internal void Take(Item[] items,int slot) {
+        if(slot<0||slot>=items.Length||items[slot].IsAir||items[slot].favorited)return;
+        if(CompanionNetwork.Client)CompanionNetwork.Transfer(this,false,slot,CompanionInventoryOperations.Group(this,items));
+        else CompanionInventoryOperations.Take(this,items,slot).Present(this,true);
     }
     public CompanionPetting Petting=>Player.GetModPlayer<CompanionPetting>();
     public void Pet()=>Petting.Begin();

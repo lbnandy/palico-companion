@@ -24,7 +24,7 @@ public sealed class CompanionDialogueClearElement : ConfigElement<bool> {
             if(!Available||cleared)return;
             if(!confirming)confirming=true;
             else {
-                CompanionLlmDialogue.Forget(Main.LocalPlayer.GetModPlayer<CompanionPlayer>());
+                CompanionLlmDialogue.Forget(Main.LocalPlayer.Palico());
                 confirming=false;cleared=true;
             }
             SoundEngine.PlaySound(SoundID.MenuTick);

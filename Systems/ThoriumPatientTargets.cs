@@ -20,7 +20,7 @@ namespace PalicoCompanion.Systems;
 [JITWhenModsEnabled("ThoriumMod")]
 public sealed class ThoriumPatientTargets:ModSystem {
     internal const int FirstPatient=256;
-    const int PatientLimit=FirstPatient+255;
+    const int PatientLimit=FirstPatient+CompanionRoster.Capacity;
     static Player[] patients;
     static Player missing;
     static ulong snapshotTick=ulong.MaxValue;
@@ -56,11 +56,9 @@ public sealed class ThoriumPatientTargets:ModSystem {
     void Patch(Type type,string name)=>hooks.Add(new ILHook(type.GetMethod(name,BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.DeclaredOnly),ExpandPatients));
     public override void Unload(){foreach(var hook in hooks)hook.Dispose();hooks.Clear();eligibility?.Dispose();eligibility=null;checkPatient=null;patients=null;missing=null;snapshotTick=ulong.MaxValue;snapshotScope=null;}
     internal static CompanionPlayer State(int id){
-        int owner=id-FirstPatient;
-        if(owner<0||owner>=Main.maxPlayers)return null;
-        var player=Main.player[owner];if(!player.active||player.dead)return null;
-        var state=player.GetModPlayer<CompanionPlayer>();
-        return state.Enabled&&!state.Stowed&&!state.Vitals.Downed&&state.Cat?.ModProjectile is CompanionCat?state:null;
+        var state=CompanionRoster.Resolve(id-FirstPatient);
+        return state is {Enabled:true, Stowed:false}&&!state.Player.dead&&!state.Vitals.Downed&&
+            state.Cat?.ModProjectile is CompanionCat?state:null;
     }
     static Player[] Patients(){
         if(snapshotTick==Main.GameUpdateCount&&snapshotScope==CompanionNativeUse.Current)return patients;

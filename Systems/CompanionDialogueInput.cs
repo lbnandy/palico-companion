@@ -21,7 +21,7 @@ public sealed class CompanionDialogueInput : ModSystem {
     internal static ModKeybind ChatKey;
     static readonly UIPanel badge=new();
     static CompanionDialogueConfig Config=>ModContent.GetInstance<CompanionDialogueConfig>();
-    static CompanionPlayer Owner=>Main.LocalPlayer.GetModPlayer<CompanionPlayer>();
+    static CompanionPlayer Owner=>Main.LocalPlayer.Palico();
     internal static bool Targeted=>selected||Main.netMode==NetmodeID.SinglePlayer&&Config.Enabled&&Config.SinglePlayerChat&&
         CompanionLlmDialogue.Available(Owner)&&CompanionExpression.ChatEnabled(Owner);
     static string L(string key)=>CompanionLlmDialogue.Text(key);
@@ -100,7 +100,7 @@ public sealed class CompanionDialogueInput : ModSystem {
         bool target=Targeted;var box=BadgeBounds();var mouse=new Point(Main.mouseX,Main.mouseY);bool hover=box.Contains(mouse);
         badge.Left.Set(box.X,0);badge.Top.Set(box.Y,0);badge.Width.Set(box.Width,0);badge.Height.Set(box.Height,0);
         badge.BackgroundColor=target?new Color(42,72,103):new Color(45,45,65);badge.Recalculate();badge.Draw(Main.spriteBatch);
-        CenteredButtonText.Draw(Main.spriteBatch,L(target?"TargetPalico":"TargetPlayers"),box,hover?Main.OurFavoriteColor:Color.White,.8f);
+        CenteredButtonText.Draw(Main.spriteBatch,target&&Owner.Other!=null?Owner.CatName:L(target?"TargetPalico":"TargetPlayers"),box,hover?Main.OurFavoriteColor:Color.White,.8f);
         if(hover){
             Main.LocalPlayer.mouseInterface=true;Main.instance.MouseText(L(target?"TargetPalicoHint":"TargetPlayersHint"));
             if(Main.mouseLeft&&Main.mouseLeftRelease){Main.mouseLeftRelease=false;Toggle();}

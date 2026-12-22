@@ -11,7 +11,7 @@ internal static class CompanionWorkAttributes {
         cat.Weapons.State==state&&cat.Weapons.AttributesReady?cat.Weapons:null;
     internal static Player Source(CompanionPlayer state)=>Context(state)?.Actor??state.Player;
     internal static float UseTime(Player owner,Item tool,bool mining=false){
-        var state=owner.GetModPlayer<CompanionPlayer>();var use=Context(state);
+        var state=owner.Palico();var use=Context(state);
         var actor=use?.Actor??owner;
         using var scope=use==null?null:new CompanionNativeUse.Scope(use,trackHealing:false);
         return CombinedHooks.TotalUseTime(tool.useTime*(mining?actor.pickSpeed:1),actor,tool);

@@ -98,9 +98,9 @@ internal static class CompanionControl {
 internal static partial class CompanionNetwork {
     const byte ControlRequest=33,ControlResult=34;
     internal static int Control(CompanionControlOp op,int index,Point cell,string name) {
-        if(!Client||Pending||CompanionSession.Closing||!Main.LocalPlayer.GetModPlayer<CompanionPlayer>().NetReady)return 0;
-        var p=Packet(ControlRequest);pending=++sequence;p.Write(pending);p.Write((byte)op);p.Write(index);p.Write(cell.X);p.Write(cell.Y);p.Write(name??"");
-        RememberRequest(p);p.Send();return pending;
+        if(!Client||Pending||CompanionSession.Closing||!Main.LocalPlayer.Palico().NetReady)return 0;
+        var p=Packet(ControlRequest);CurrentJournal.pending=++CurrentJournal.sequence;p.Write(CurrentJournal.pending);p.Write((byte)op);p.Write(index);p.Write(cell.X);p.Write(cell.Y);p.Write(name??"");
+        RememberRequest(p);p.Send();return CurrentJournal.pending;
     }
     static void ReadControl(CompanionPlayer s,BinaryReader r) {
         int id=r.ReadInt32();var op=(CompanionControlOp)r.ReadByte();int index=r.ReadInt32();var cell=new Point(r.ReadInt32(),r.ReadInt32());string name=r.ReadString();
@@ -115,7 +115,7 @@ internal static partial class CompanionNetwork {
         int id=r.ReadInt32();bool apply=MatchesPending(id);
         ReadState(r,true,apply:apply);var outcome=InventoryOutcome.Read(r);string message=r.ReadString();
         if(!apply)return;
-        FinishInventoryReply();var s=Main.LocalPlayer.GetModPlayer<CompanionPlayer>();s.Report(message);CompanionControlUI.Notify(message);outcome.Present(s);
+        FinishInventoryReply();var s=Main.LocalPlayer.Palico();s.Report(message);CompanionControlUI.Notify(message);outcome.Present(s);
         CompanionLlmDialogue.ControlResult(id,outcome.Cue==InventoryCue.Tick,message);
     }
 }
