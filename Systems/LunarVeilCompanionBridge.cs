@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using Terraria;
@@ -17,6 +18,15 @@ public sealed class LunarVeilCompanionBridge:ModSystem {
     public override void PostSetupContent(){
         if(!ModLoader.TryGetMod("Stellamod",out lunar))return;
         CompanionCrossMod.SafeThrow+=Throw;
+        // Lunar Veil stores right-click forms on the wielder. Its Show buffs
+        // live alongside the weapon family that reads them in Shoot.
+        var forms=lunar.GetContent<ModBuff>()
+            .Where(b=>b.Name.EndsWith("Show",StringComparison.Ordinal)&&b.GetType().Namespace?.StartsWith("Stellamod.Items.Weapons.",StringComparison.Ordinal)==true)
+            .ToLookup(b=>b.GetType().Namespace,b=>b.Type);
+        foreach(var item in lunar.GetContent<ModItem>()){
+            var family=item.GetType().Namespace;
+            if(forms.Contains(family))CompanionPotionBuffs.WeaponForms[item.Type]=forms[family].ToHashSet();
+        }
         var orb=lunar.Code.GetType("Stellamod.Projectiles.Summons.Orbs.OrbProjectile");
         var range=orb?.GetProperty("MaxThrowDistance");
         if(range?.PropertyType==typeof(float)&&lunar.TryFind("OrbPlayer",out orbPlayer)&&lunar.TryFind<ModBuff>("OrbMaster",out var buff))

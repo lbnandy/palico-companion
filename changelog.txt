@@ -1,8 +1,6 @@
-1.3.3 Update
-- After defeating the Eater of Worlds or Brain of Cthulhu, craft a Palico Recruitment Voucher at the Palico Workbench to permanently recruit a second palico.
-- Each palico has its own gear, inventory and progress. You can set their behavior and stat modes separately. Click a portrait to switch who you command. Both palicos can split the work when mining.
-- Multiplayer defaults to one active palico per player. The host can allow two per player in the palico settings.
-- Fixed extra pauses between attacks with the Daedalus Stormbow and other weapons.
-- Improved how palicos use shields, nails, orbs and charged weapons from Lunar Veil (Stellamod).
-- Fixed a crash when palicos swung swords with Fargo's Souls 2.0, along with multiplayer issues affecting swords, spears and the sword summoned by the Ancient Hallow Enchantment.
-- Added Inventory Drag support. Hold Shift and drag to take items from your palico's inventory without accidentally trashing them.
+1.3.4 Update
+- Fixed an issue with Homeward Journey that could cause enemies and bosses to disappear when hit by a palico.
+- Fixed an issue with Lag Remover that could remove a palico's projectiles too early due to an incorrect distance check.
+- Fixed palicos attacking in only one direction with weapons from the standalone MaomaoOathblades mod.
+- Fixed palicos using the same attack after switching weapon forms with Ish N Yire from Lunar Veil.
+- Improved AI dialogue compatibility with LM Studio and other local servers that require JSON Schema.

@@ -7,7 +7,8 @@ namespace PalicoCompanion.Systems;
 public sealed class CompanionLocalPresentationBridge : ModSystem {
     public override void Load(){
         Hook("CatalystMod","CatalystMod.CatalystPlayer",CatalystBuffs);
-        Hook("LansUnlimitedPets","LansUnlimitedPets.PetPlayer",PetBuffs);
+        Hook("LansUnlimitedPets","LansUnlimitedPets.PetPlayer",PlayerUI);
+        Hook("Stellamod","Stellamod.UI.Scripture.ScripturePlayer",PlayerUI,nameof(ModPlayer.PostUpdateEquips));
         if(ModLoader.TryGetMod("LowHealthEffects",out var effects)){
             var type=effects.Code.GetType("LowHealthEffects.PlayerHealthWatcher");
             var method=type?.GetMethod(nameof(ModPlayer.OnHurt),new[]{typeof(Player.HurtInfo)});
@@ -17,10 +18,10 @@ public sealed class CompanionLocalPresentationBridge : ModSystem {
         }
     }
 
-    static void Hook(string modName,string typeName,Action<Action<ModPlayer>,ModPlayer> hook){
+    static void Hook(string modName,string typeName,Action<Action<ModPlayer>,ModPlayer> hook,string methodName=nameof(ModPlayer.PreUpdateBuffs)){
         if(!ModLoader.TryGetMod(modName,out var mod))return;
         var type=mod.Code.GetType(typeName);
-        var method=type?.GetMethod(nameof(ModPlayer.PreUpdateBuffs),Type.EmptyTypes);
+        var method=type?.GetMethod(methodName,Type.EmptyTypes);
         if(method?.DeclaringType!=type||method?.ReturnType!=typeof(void)||
             !typeof(ModPlayer).IsAssignableFrom(type))return;
         MonoModHooks.Add(method,hook);
@@ -36,9 +37,9 @@ public sealed class CompanionLocalPresentationBridge : ModSystem {
         finally{Main.myPlayer=player;}
     }
 
-    static void PetBuffs(Action<ModPlayer> orig,ModPlayer self){
-        // Lan's builds its global pet inventory UI in PreUpdateBuffs without
-        // a local-player check. Companions have no inventory in that UI.
+    static void PlayerUI(Action<ModPlayer> orig,ModPlayer self){
+        // A companion must not rebuild the owner's pet inventory or close
+        // Lunar Veil's scripture panel, which is absent on dedicated servers.
         if(CompanionNativeUse.Current?.Actor==self.Player)return;
         orig(self);
     }

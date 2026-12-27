@@ -84,6 +84,16 @@ internal sealed class DialogueClient : IDisposable {
             (endpoint.Scheme=="https"||endpoint.Scheme=="http"&&endpoint.IsLoopback)&&
             endpoint.UserInfo.Length==0&&endpoint.Query.Length==0&&endpoint.Fragment.Length==0;
     }
+    static object ReplyFormat(object schema)=>schema==null?new{type="json_object"}:
+        new{type="json_schema",json_schema=new{name="palico_dialogue",strict=true,schema}};
+    static async Task<bool> RejectedFormat(HttpResponseMessage response,CancellationToken cancellation){
+        if(response.StatusCode is not (System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.UnprocessableEntity))return false;
+        await using var stream=await response.Content.ReadAsStreamAsync(cancellation).ConfigureAwait(false);
+        var prefix=new byte[4096];
+        int count=await stream.ReadAtLeastAsync(prefix,prefix.Length,false,cancellation).ConfigureAwait(false);
+        string error=Encoding.UTF8.GetString(prefix,0,count);
+        return error.Contains("response_format",StringComparison.OrdinalIgnoreCase);
+    }
     public async Task<DialogueReply> Complete(DialogueSettings settings,string key,
         IReadOnlyList<DialogueMessage> messages,TimeSpan timeout,CancellationToken cancellation,int outputLimit=240,bool structured=false,int textLimit=0,bool repair=false,bool allowLookup=true,bool allowActions=false) {
         if(!Valid(settings,out var endpoint))return new(null,"Configuration");
@@ -93,8 +103,6 @@ internal sealed class DialogueClient : IDisposable {
         lifetime.CancelAfter(timeout);
         var originalMessages=messages;
         try {
-            using var request=new HttpRequestMessage(HttpMethod.Post,endpoint);
-            DialogueProviders.Authenticate(request,key);
             string provider=DialogueProviders.Identify(endpoint);bool native=DialogueProviders.Messages(endpoint);
             bool openai=provider=="OpenAI";
             var schema=allowActions?replySchema:speechSchema;var compatibleSchema=allowActions?claudeSchema:claudeSpeechSchema;
@@ -112,13 +120,13 @@ internal sealed class DialogueClient : IDisposable {
                         new DialogueMessage("assistant",Data(Envelope(m.content,allowActions))):m)).ToArray();
             }
             var body=new Dictionary<string,object>{{"model",settings.Model.Trim()},{"messages",messages},{openai?"max_completion_tokens":"max_tokens",outputLimit+(structured?160:0)},{"stream",false}};
+            bool useSchema=DialogueProviders.PrefersSchema(provider,endpoint);
             if(native){
                 body["system"]=string.Join("\n\n",messages.Where(m=>m.role=="system").Select(m=>m.content));
                 body["messages"]=messages.Where(m=>m.role!="system").ToArray();
                 if(structured)body["output_config"]=new{format=new{type="json_schema",schema=compatibleSchema}};
             }else {
-                if(structured&&!repair)body["response_format"]=provider=="Claude"?new{type="json_schema",json_schema=new{name="palico_dialogue",strict=true,schema=compatibleSchema}}:
-                    openai||provider=="Gemini"?new{type="json_schema",json_schema=new{name="palico_dialogue",strict=true,schema}}:new{type="json_object"};
+                if(structured&&!repair)body["response_format"]=ReplyFormat(provider=="Claude"?compatibleSchema:useSchema?schema:null);
                 if(structured&&provider=="DeepSeek"){
                     // Thinking cannot force a function. Use JSON content for its
                     // normal response; do not mix competing output mechanisms.
@@ -132,8 +140,18 @@ internal sealed class DialogueClient : IDisposable {
                 }
             }
             DialogueProviders.Configure(native&&provider!="Claude"?"Custom":provider,settings.Model,body,settings.Thinking);
-            request.Content=new StringContent(JsonSerializer.Serialize(body),Encoding.UTF8,"application/json");
-            using var response=await http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,lifetime.Token).ConfigureAwait(false);
+            async Task<HttpResponseMessage> Send(){
+                using var request=new HttpRequestMessage(HttpMethod.Post,endpoint);
+                DialogueProviders.Authenticate(request,key);
+                request.Content=new StringContent(JsonSerializer.Serialize(body),Encoding.UTF8,"application/json");
+                return await http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,lifetime.Token).ConfigureAwait(false);
+            }
+            using var first=await Send().ConfigureAwait(false);
+            // Local ports are configurable. Retry only a rejected format, within the same timeout.
+            bool retry=provider=="Local"&&body.ContainsKey("response_format")&&await RejectedFormat(first,lifetime.Token).ConfigureAwait(false);
+            if(retry)body["response_format"]=ReplyFormat(useSchema?null:schema);
+            using var second=retry?await Send().ConfigureAwait(false):null;
+            var response=second??first;
             if(!response.IsSuccessStatusCode)return new(null,response.StatusCode switch {
                 System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden=>"Authentication",
                 System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.UnprocessableEntity=>"Configuration",

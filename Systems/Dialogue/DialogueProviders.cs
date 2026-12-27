@@ -21,6 +21,10 @@ internal static class DialogueProviders {
         new("OpenRouter","https://openrouter.ai/api/v1/chat/completions"),
         new("Local","http://127.0.0.1:1234/v1/chat/completions"),new("Custom",null)
     };
+    // The local preset targets LM Studio. Other local servers commonly use JSON mode.
+    static readonly int localPort=new Uri(Presets.Single(p=>p.Id=="Local").Endpoint).Port;
+    internal static bool PrefersSchema(string provider,Uri endpoint)=>
+        provider is "OpenAI" or "Gemini" || provider=="Local"&&endpoint.Port==localPort;
     internal static string Identify(Uri uri){
         string h=uri.Host;
         if(uri.IsLoopback)return "Local";

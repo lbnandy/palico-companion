@@ -12,6 +12,13 @@ namespace PalicoCompanion.Systems;
 // resolves the target and retains ownership of companion movement and attacks.
 public sealed class CompanionCombatBehavior:ModPlayer {
     NPC reported;CompanionNpcEpoch reportedEpoch;ulong reportedAt;
+    public override void OnHitNPC(NPC target,NPC.HitInfo hit,int damageDone){
+        // Retaliation hooks can target the temporary attacker. Once the weapon
+        // scope ends only the owner remains a valid player for the next AI tick.
+        if(target.target==Player.whoAmI&&CompanionNativeUse.Current is {} use&&use.Actor==Player&&
+            CompanionActorSlots.Owns(use,Player.whoAmI))
+            target.target=use.State.Player.whoAmI;
+    }
     public override void OnHitNPCWithItem(Item item,NPC target,NPC.HitInfo hit,int damageDone){if(damageDone>0)Report(target);}
     public override void OnHitNPCWithProj(Projectile proj,NPC target,NPC.HitInfo hit,int damageDone){if(damageDone>0&&CompanionOwnedShot.Of(proj)==null)Report(target);}
     public override void OnHitByNPC(NPC npc,Player.HurtInfo hurtInfo){if(hurtInfo.Damage>0)Report(npc);}

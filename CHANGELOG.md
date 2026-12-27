@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.4 — 2026-12-27
+
+### 简体中文
+
+- 修复与旅人归途同用时，呆猫击中敌怪或 Boss 后可能导致目标直接消失的问题。
+- 适配 Lag Remover，避免呆猫的射弹因距离判定错误被提前清除。
+- 修复呆猫使用「猫猫的誓约魔剑（独立版）」系列武器时只朝一个方向攻击的问题。
+- 修复呆猫使用 Lunar Veil 双生剑时，切换形态后攻击方式不变的问题。
+- 改进 AI 对话与 LM Studio 等本地模型服务的兼容性，支持要求使用 JSON Schema 的服务。
+
+### English
+
+- Fixed an issue with Homeward Journey that could cause enemies and bosses to disappear when hit by a palico.
+- Fixed an issue with Lag Remover that could remove a palico's projectiles too early due to an incorrect distance check.
+- Fixed palicos attacking in only one direction with weapons from the standalone MaomaoOathblades mod.
+- Fixed palicos using the same attack after switching weapon forms with Ish N Yire from Lunar Veil.
+- Improved AI dialogue compatibility with LM Studio and other local servers that require JSON Schema.
+
 ## 1.3.3 — 2026-12-23
 
 ### 简体中文

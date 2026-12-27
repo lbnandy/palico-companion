@@ -1,4 +1,5 @@
 using System;
+using System.Linq.Expressions;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
@@ -102,7 +103,26 @@ public sealed class CompanionCrossMod:ModSystem {
         if(Main.dedServ&&ModLoader.TryGetMod("Look",out var look)&&look.Version>=new System.Version(5,2))
             look.Call("SuppressItemAnimations",actor,true);
     }
+    static void BindOathbladeAim(){
+        if(!ModContent.TryFind<ModPlayer>("MaomaoOathblades/StandaloneOathPlayer",out var input))return;
+        // Standalone swords read their own PreUpdate snapshot, even with Calamity loaded.
+        // Bind only the aim fields. Running PreUpdate per projectile would tick cooldowns.
+        var type=input.GetType();
+        var world=type.GetField("mouseWorld");
+        var delta=type.GetField("mouseWorldDeltaFromPlayer");
+        if(world?.FieldType!=typeof(Vector2)||world.IsStatic||world.IsInitOnly||
+           delta?.FieldType!=typeof(Vector2)||delta.IsStatic||delta.IsInitOnly)return;
+        var state=Expression.Parameter(typeof(ModPlayer));
+        var player=Expression.Convert(state,type);
+        var aim=Expression.Parameter(typeof(Vector2));
+        var offset=Expression.Parameter(typeof(Vector2));
+        var setAim=Expression.Lambda<Action<ModPlayer,Vector2,Vector2>>(Expression.Block(
+            Expression.Assign(Expression.Field(player,world),aim),
+            Expression.Assign(Expression.Field(player,delta),offset)),state,aim,offset).Compile();
+        PrepareActor+=(actor,target)=>setAim(actor.GetModPlayer(input),target,target-actor.MountedCenter);
+    }
     public override void PostSetupContent(){
+        BindOathbladeAim();
         // Fervent Arms resets its per-player armor bonuses in PreUpdate.
         // The companion runs equipment hooks outside the full player update.
         if(ModContent.TryFind<ModPlayer>("ferventarms/MPlayer",out var ferventPlayer))
